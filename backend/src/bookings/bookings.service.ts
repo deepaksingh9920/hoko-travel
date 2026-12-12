@@ -1,0 +1,294 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import {
+  optionalDate,
+  optionalNullableString,
+  optionalUuid,
+  PaginationParams,
+  requireObject,
+  requireString,
+  requireUuid,
+} from '../common/utils/validation.util';
+import { PrismaService } from '../database/prisma.service';
+
+@Injectable()
+export class BookingsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditLogs: AuditLogsService,
+  ) {}
+
+  async create(businessId: string, userId: string, rawBody: unknown) {
+    const body = requireObject(rawBody);
+    const clientId = requireUuid(body.clientId, 'clientId');
+    const title = requireString(body.title, 'title', {
+      minLength: 2,
+      maxLength: 200,
+    });
+    const destination = optionalNullableString(body.destination, 'destination');
+    const travelStart = optionalDate(body.travelStart, 'travelStart');
+    const travelEnd = optionalDate(body.travelEnd, 'travelEnd');
+    const notes = optionalNullableString(body.notes, 'notes', {
+      maxLength: 4000,
+    });
+
+    if (
+      travelStart &&
+      travelEnd &&
+      travelEnd.getTime() < travelStart.getTime()
+    ) {
+      throw new BadRequestException(
+        'travelEnd cannot be earlier than travelStart',
+      );
+    }
+
+    return this.prisma.runInTenantContext(businessId, async (tx) => {
+      const client = await tx.client.findFirst({
+        where: { id: clientId, businessId, deletedAt: null },
+        select: { id: true, name: true },
+      });
+      if (!client) {
+        throw new NotFoundException('Client not found in this business');
+      }
+
+      const booking = await tx.booking.create({
+        data: {
+          businessId,
+          clientId: client.id,
+          title,
+          destination: destination ?? null,
+          travelStart: travelStart ?? null,
+          travelEnd: travelEnd ?? null,
+          notes: notes ?? null,
+        },
+        include: {
+          client: {
+            select: { id: true, name: true, phone: true, email: true },
+          },
+        },
+      });
+
+      await this.auditLogs.record(tx, {
+        businessId,
+        userId,
+        action: 'BOOKING_CREATED',
+        entity: 'Booking',
+        entityId: booking.id,
+        details: {
+          clientId: client.id,
+          title: booking.title,
+          destination: booking.destination,
+        },
+      });
+
+      return booking;
+    });
+  }
+
+  async list(
+    businessId: string,
+    pagination: PaginationParams,
+    filters?: { clientId?: string; upcoming?: boolean },
+  ) {
+    return this.prisma.runInTenantContext(businessId, async (tx) => {
+      const now = new Date();
+      const where: Prisma.BookingWhereInput = {
+        businessId,
+        deletedAt: null,
+        ...(filters?.clientId ? { clientId: filters.clientId } : {}),
+        ...(filters?.upcoming ? { travelStart: { gte: now } } : {}),
+        ...(pagination.search
+          ? {
+              OR: [
+                {
+                  title: {
+                    contains: pagination.search,
+                    mode: 'insensitive',
+                  },
+                },
+                {
+                  destination: {
+                    contains: pagination.search,
+                    mode: 'insensitive',
+                  },
+                },
+                {
+                  client: {
+                    name: {
+                      contains: pagination.search,
+                      mode: 'insensitive',
+                    },
+                  },
+                },
+              ],
+            }
+          : {}),
+      };
+
+      const [items, total] = await Promise.all([
+        tx.booking.findMany({
+          where,
+          orderBy: { createdAt: pagination.sortOrder },
+          skip: pagination.skip,
+          take: pagination.limit,
+          include: {
+            client: {
+              select: { id: true, name: true, phone: true, email: true },
+            },
+            _count: {
+              select: {
+                travellers: { where: { deletedAt: null } },
+                services: { where: { deletedAt: null } },
+                invoices: true,
+              },
+            },
+          },
+        }),
+        tx.booking.count({ where }),
+      ]);
+
+      return {
+        items,
+        meta: {
+          page: pagination.page,
+          limit: pagination.limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / pagination.limit)),
+        },
+      };
+    });
+  }
+
+  async getById(businessId: string, bookingId: string) {
+    return this.prisma.runInTenantContext(businessId, async (tx) => {
+      const booking = await tx.booking.findFirst({
+        where: { id: bookingId, businessId, deletedAt: null },
+        include: {
+          client: true,
+          travellers: {
+            where: { businessId, deletedAt: null },
+            orderBy: { createdAt: 'asc' },
+          },
+          services: {
+            where: { businessId, deletedAt: null },
+            orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
+          },
+          invoices: {
+            where: { businessId },
+            orderBy: { createdAt: 'desc' },
+          },
+        },
+      });
+
+      if (!booking) {
+        throw new NotFoundException('Booking not found');
+      }
+
+      return booking;
+    });
+  }
+
+  async update(
+    businessId: string,
+    userId: string,
+    bookingId: string,
+    rawBody: unknown,
+  ) {
+    const body = requireObject(rawBody);
+    const data: Prisma.BookingUpdateInput = {};
+    const changedFields: string[] = [];
+
+    const newClientId = optionalUuid(body.clientId, 'clientId');
+    if (body.title !== undefined) {
+      data.title = requireString(body.title, 'title', {
+        minLength: 2,
+        maxLength: 200,
+      });
+      changedFields.push('title');
+    }
+    if (body.destination !== undefined) {
+      data.destination =
+        optionalNullableString(body.destination, 'destination') ?? null;
+      changedFields.push('destination');
+    }
+    if (body.travelStart !== undefined) {
+      data.travelStart = optionalDate(body.travelStart, 'travelStart') ?? null;
+      changedFields.push('travelStart');
+    }
+    if (body.travelEnd !== undefined) {
+      data.travelEnd = optionalDate(body.travelEnd, 'travelEnd') ?? null;
+      changedFields.push('travelEnd');
+    }
+    if (body.notes !== undefined) {
+      data.notes =
+        optionalNullableString(body.notes, 'notes', { maxLength: 4000 }) ??
+        null;
+      changedFields.push('notes');
+    }
+
+    return this.prisma.runInTenantContext(businessId, async (tx) => {
+      const existing = await tx.booking.findFirst({
+        where: { id: bookingId, businessId, deletedAt: null },
+      });
+      if (!existing) {
+        throw new NotFoundException('Booking not found');
+      }
+
+      if (newClientId) {
+        const client = await tx.client.findFirst({
+          where: { id: newClientId, businessId, deletedAt: null },
+          select: { id: true },
+        });
+        if (!client) {
+          throw new NotFoundException('Client not found in this business');
+        }
+        data.client = { connect: { id: newClientId } };
+        changedFields.push('clientId');
+      }
+
+      const effectiveStart =
+        data.travelStart !== undefined
+          ? (data.travelStart as Date | null)
+          : existing.travelStart;
+      const effectiveEnd =
+        data.travelEnd !== undefined
+          ? (data.travelEnd as Date | null)
+          : existing.travelEnd;
+      if (
+        effectiveStart &&
+        effectiveEnd &&
+        effectiveEnd.getTime() < effectiveStart.getTime()
+      ) {
+        throw new BadRequestException(
+          'travelEnd cannot be earlier than travelStart',
+        );
+      }
+
+      const updated = await tx.booking.update({
+        where: { id: existing.id },
+        data,
+        include: {
+          client: {
+            select: { id: true, name: true, phone: true, email: true },
+          },
+        },
+      });
+
+      await this.auditLogs.record(tx, {
+        businessId,
+        userId,
+        action: 'BOOKING_UPDATED',
+        entity: 'Booking',
+        entityId: updated.id,
+        details: { changedFields },
+      });
+
+      return updated;
+    });
+  }
+}

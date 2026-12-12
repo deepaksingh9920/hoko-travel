@@ -1,0 +1,506 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { MembershipRole, SubscriptionStatus } from '@prisma/client';
+import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { AuthenticatedUser } from '../common/interfaces/auth-context.interface';
+import {
+  optionalGstin,
+  optionalNullableString,
+  optionalPhone,
+  optionalStateCode,
+  optionalUuid,
+  requireEmail,
+  requireObject,
+  requireString,
+  requireUuid,
+} from '../common/utils/validation.util';
+import { AppConfigService } from '../config/app-config.service';
+import { PrismaService } from '../database/prisma.service';
+import { SUBSCRIPTION_PLANS_CONFIG } from '../subscriptions/subscription-plans.config';
+import { AuthTokenVerifier } from './auth-provider.interface';
+import {
+  generateOpaqueToken,
+  hashOpaqueToken,
+  hashPassword,
+  verifyPassword,
+} from './password.util';
+
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const EMAIL_VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
+
+@Injectable()
+export class AuthService implements AuthTokenVerifier {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: AppConfigService,
+    private readonly auditLogs: AuditLogsService,
+  ) {}
+
+  async verifyBearerToken(token: string): Promise<AuthenticatedUser | null> {
+    const tokenHash = hashOpaqueToken(token);
+    const session = await this.prisma.userSession.findUnique({
+      where: { tokenHash },
+      include: {
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            emailVerifiedAt: true,
+          },
+        },
+      },
+    });
+
+    if (!session || session.revokedAt !== null) {
+      return null;
+    }
+
+    if (session.expiresAt.getTime() <= Date.now()) {
+      return null;
+    }
+
+    return {
+      id: session.user.id,
+      name: session.user.name,
+      email: session.user.email,
+      sessionId: session.id,
+      activeBusinessId: session.activeBusinessId,
+      emailVerifiedAt: session.user.emailVerifiedAt,
+    };
+  }
+
+  async register(rawBody: unknown) {
+    const body = requireObject(rawBody);
+    const name = requireString(body.name, 'name', {
+      minLength: 2,
+      maxLength: 120,
+    });
+    const email = requireEmail(body.email);
+    const password = requireString(body.password, 'password', {
+      minLength: 8,
+      maxLength: 128,
+    });
+    const phone = optionalPhone(body.phone);
+
+    const businessName =
+      body.businessName !== undefined && body.businessName !== null
+        ? requireString(body.businessName, 'businessName', {
+            minLength: 2,
+            maxLength: 160,
+          })
+        : undefined;
+    const businessGstin = optionalGstin(body.businessGstin, 'businessGstin');
+    const businessStateCode =
+      optionalStateCode(body.businessStateCode, 'businessStateCode') ??
+      (businessGstin ? businessGstin.slice(0, 2) : null);
+    const businessAddress = optionalNullableString(
+      body.businessAddress,
+      'businessAddress',
+    );
+    const businessPhone = optionalPhone(body.businessPhone, 'businessPhone');
+
+    const existingUser = await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true },
+    });
+    if (existingUser) {
+      throw new ConflictException('An account with this email already exists');
+    }
+
+    const passwordHash = hashPassword(password);
+    const { token: sessionToken, tokenHash: sessionTokenHash } =
+      generateOpaqueToken('ht_sess');
+    const { token: verifyToken, tokenHash: verifyTokenHash } =
+      generateOpaqueToken('ht_verify');
+    const now = new Date();
+    const sessionExpiresAt = new Date(now.getTime() + SESSION_TTL_MS);
+    const verifyExpiresAt = new Date(now.getTime() + EMAIL_VERIFY_TTL_MS);
+    const trialEndsAt = new Date(
+      now.getTime() + SUBSCRIPTION_PLANS_CONFIG.trialDays * 24 * 60 * 60 * 1000,
+    );
+
+    const result = await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          name,
+          email,
+          phone: phone ?? null,
+          passwordHash,
+          emailVerificationTokenHash: verifyTokenHash,
+          emailVerificationExpiresAt: verifyExpiresAt,
+          lastLoginAt: now,
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          emailVerifiedAt: true,
+          createdAt: true,
+        },
+      });
+
+      let createdBusiness: {
+        id: string;
+        name: string;
+        role: MembershipRole;
+      } | null = null;
+
+      if (businessName) {
+        const business = await tx.business.create({
+          data: {
+            name: businessName,
+            gstin: businessGstin ?? null,
+            stateCode: businessStateCode,
+            address: businessAddress ?? null,
+            phone: businessPhone ?? null,
+          },
+          select: { id: true, name: true },
+        });
+
+        await tx.membership.create({
+          data: {
+            businessId: business.id,
+            userId: user.id,
+            role: MembershipRole.OWNER,
+          },
+        });
+
+        await this.prisma.setTenantContext(tx, business.id);
+
+        await tx.subscription.create({
+          data: {
+            businessId: business.id,
+            status: SubscriptionStatus.TRIALING,
+            trialStartedAt: now,
+            trialEndsAt,
+            planCode: SUBSCRIPTION_PLANS_CONFIG.trialPlanCode,
+          },
+        });
+
+        await this.auditLogs.record(tx, {
+          businessId: business.id,
+          userId: user.id,
+          action: 'BUSINESS_REGISTERED',
+          entity: 'Business',
+          entityId: business.id,
+          details: { businessName: business.name },
+        });
+
+        createdBusiness = {
+          id: business.id,
+          name: business.name,
+          role: MembershipRole.OWNER,
+        };
+      }
+
+      await tx.userSession.create({
+        data: {
+          userId: user.id,
+          tokenHash: sessionTokenHash,
+          activeBusinessId: createdBusiness?.id ?? null,
+          expiresAt: sessionExpiresAt,
+        },
+      });
+
+      return { user, createdBusiness };
+    });
+
+    return {
+      token: sessionToken,
+      expiresAt: sessionExpiresAt,
+      user: result.user,
+      activeBusinessId: result.createdBusiness?.id ?? null,
+      businesses: result.createdBusiness ? [result.createdBusiness] : [],
+      emailVerification: {
+        required: true,
+        deliveryMode: 'manual_pending_integration',
+        note: 'Email delivery is not configured in V1. Integrate an approved email provider to deliver verification links.',
+        ...(this.config.isProduction
+          ? {}
+          : { devVerificationToken: verifyToken }),
+      },
+    };
+  }
+
+  async login(rawBody: unknown) {
+    const body = requireObject(rawBody);
+    const email = requireEmail(body.email);
+    const password = requireString(body.password, 'password', {
+      minLength: 1,
+      maxLength: 128,
+    });
+    const requestedBusinessId = optionalUuid(body.businessId, 'businessId');
+
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      include: {
+        memberships: {
+          where: {
+            removedAt: null,
+            business: { deletedAt: null },
+          },
+          include: {
+            business: {
+              select: { id: true, name: true },
+            },
+          },
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+    });
+
+    if (!user || !verifyPassword(password, user.passwordHash)) {
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    let activeBusinessId: string | null = null;
+    if (requestedBusinessId) {
+      const matched = user.memberships.find(
+        (m) => m.businessId === requestedBusinessId,
+      );
+      if (!matched) {
+        throw new ForbiddenException(
+          'You do not have an active membership in the requested business',
+        );
+      }
+      activeBusinessId = matched.businessId;
+    } else if (user.memberships.length > 0) {
+      activeBusinessId = user.memberships[0].businessId;
+    }
+
+    const { token: sessionToken, tokenHash: sessionTokenHash } =
+      generateOpaqueToken('ht_sess');
+    const now = new Date();
+    const sessionExpiresAt = new Date(now.getTime() + SESSION_TTL_MS);
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: user.id },
+        data: { lastLoginAt: now },
+      });
+
+      await tx.userSession.create({
+        data: {
+          userId: user.id,
+          tokenHash: sessionTokenHash,
+          activeBusinessId,
+          expiresAt: sessionExpiresAt,
+        },
+      });
+
+      if (activeBusinessId) {
+        await this.prisma.setTenantContext(tx, activeBusinessId);
+        await this.auditLogs.record(tx, {
+          businessId: activeBusinessId,
+          userId: user.id,
+          action: 'USER_LOGIN',
+          entity: 'User',
+          entityId: user.id,
+          details: { email: user.email },
+        });
+      }
+    });
+
+    return {
+      token: sessionToken,
+      expiresAt: sessionExpiresAt,
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        emailVerifiedAt: user.emailVerifiedAt,
+      },
+      activeBusinessId,
+      businesses: user.memberships.map((m) => ({
+        id: m.business.id,
+        name: m.business.name,
+        role: m.role,
+      })),
+    };
+  }
+
+  async logout(user: AuthenticatedUser): Promise<{ loggedOut: true }> {
+    await this.prisma.userSession.updateMany({
+      where: {
+        id: user.sessionId,
+        userId: user.id,
+        revokedAt: null,
+      },
+      data: {
+        revokedAt: new Date(),
+      },
+    });
+    return { loggedOut: true };
+  }
+
+  async getMe(user: AuthenticatedUser) {
+    const dbUser = await this.prisma.user.findUnique({
+      where: { id: user.id },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        emailVerifiedAt: true,
+        lastLoginAt: true,
+        createdAt: true,
+        memberships: {
+          where: {
+            removedAt: null,
+            business: { deletedAt: null },
+          },
+          include: {
+            business: {
+              select: {
+                id: true,
+                name: true,
+                gstin: true,
+                stateCode: true,
+                currency: true,
+                country: true,
+              },
+            },
+          },
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+    });
+
+    if (!dbUser) {
+      throw new UnauthorizedException('User account no longer exists');
+    }
+
+    return {
+      user: {
+        id: dbUser.id,
+        name: dbUser.name,
+        email: dbUser.email,
+        phone: dbUser.phone,
+        emailVerifiedAt: dbUser.emailVerifiedAt,
+        lastLoginAt: dbUser.lastLoginAt,
+        createdAt: dbUser.createdAt,
+      },
+      activeBusinessId: user.activeBusinessId,
+      businesses: dbUser.memberships.map((m) => ({
+        id: m.business.id,
+        name: m.business.name,
+        gstin: m.business.gstin,
+        stateCode: m.business.stateCode,
+        currency: m.business.currency,
+        role: m.role,
+      })),
+    };
+  }
+
+  async switchBusiness(user: AuthenticatedUser, rawBody: unknown) {
+    const body = requireObject(rawBody);
+    const businessId = requireUuid(body.businessId, 'businessId');
+
+    const membership = await this.prisma.membership.findFirst({
+      where: {
+        userId: user.id,
+        businessId,
+        removedAt: null,
+        business: { deletedAt: null },
+      },
+      include: {
+        business: {
+          select: { id: true, name: true },
+        },
+      },
+    });
+
+    if (!membership) {
+      throw new ForbiddenException(
+        'You do not have active membership in the selected business',
+      );
+    }
+
+    await this.prisma.userSession.update({
+      where: { id: user.sessionId },
+      data: { activeBusinessId: businessId },
+    });
+
+    return {
+      activeBusinessId: businessId,
+      business: membership.business,
+      role: membership.role,
+    };
+  }
+
+  async requestEmailVerification(user: AuthenticatedUser) {
+    if (user.emailVerifiedAt) {
+      return {
+        alreadyVerified: true,
+        emailVerifiedAt: user.emailVerifiedAt,
+      };
+    }
+
+    const { token, tokenHash } = generateOpaqueToken('ht_verify');
+    const expiresAt = new Date(Date.now() + EMAIL_VERIFY_TTL_MS);
+
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        emailVerificationTokenHash: tokenHash,
+        emailVerificationExpiresAt: expiresAt,
+      },
+    });
+
+    return {
+      alreadyVerified: false,
+      expiresAt,
+      deliveryMode: 'manual_pending_integration',
+      note: 'Email delivery is not configured in V1. Integrate an approved email provider to deliver verification tokens.',
+      ...(this.config.isProduction ? {} : { devVerificationToken: token }),
+    };
+  }
+
+  async confirmEmailVerification(rawBody: unknown) {
+    const body = requireObject(rawBody);
+    const token = requireString(body.token, 'token', {
+      minLength: 10,
+      maxLength: 256,
+    });
+    const tokenHash = hashOpaqueToken(token);
+
+    const user = await this.prisma.user.findFirst({
+      where: {
+        emailVerificationTokenHash: tokenHash,
+      },
+    });
+
+    if (
+      !user ||
+      !user.emailVerificationExpiresAt ||
+      user.emailVerificationExpiresAt.getTime() <= Date.now()
+    ) {
+      throw new BadRequestException(
+        'Invalid or expired email verification token',
+      );
+    }
+
+    const now = new Date();
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        emailVerifiedAt: now,
+        emailVerificationTokenHash: null,
+        emailVerificationExpiresAt: null,
+      },
+    });
+
+    return {
+      verified: true,
+      emailVerifiedAt: now,
+    };
+  }
+}

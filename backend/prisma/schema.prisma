@@ -1,0 +1,426 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MembershipRole {
+  OWNER
+  STAFF
+}
+
+enum PaxType {
+  ADULT
+  CHILD_WITH_BED
+  CHILD_WITHOUT_BED
+  INFANT
+}
+
+enum ServiceType {
+  FLIGHT
+  VISA
+  PASSPORT
+  HOTEL
+  PACKAGE
+}
+
+enum ServiceScope {
+  DOMESTIC
+  INTERNATIONAL
+}
+
+enum InvoiceDocType {
+  PROFORMA
+  TAX_INVOICE
+}
+
+enum GstTreatment {
+  TAXABLE
+  PASS_THROUGH
+}
+
+enum PaymentMode {
+  CASH
+  UPI
+  BANK
+  CHEQUE
+  CARD
+  OTHER
+}
+
+enum DocumentSeries {
+  PI
+  INV
+  RCP
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  TRIAL_EXPIRED
+  ACTIVE
+  GRACE
+  READ_ONLY
+}
+
+enum PurchaseKind {
+  LICENCE
+  CLOUD_PLAN
+  RENEWAL
+}
+
+model Business {
+  id                      String    @id @default(uuid()) @db.Uuid
+  name                    String
+  gstin                   String?   @db.VarChar(15)
+  stateCode               String?   @db.VarChar(2)
+  address                 String?
+  phone                   String?
+  email                   String?
+  logo                    String?
+  upiId                   String?
+  bankName                String?
+  bankAccountNo           String?
+  bankIfsc                String?   @db.VarChar(11)
+  invoicePrefix           String    @default("INV") @db.VarChar(16)
+  proformaPrefix          String    @default("PI") @db.VarChar(16)
+  receiptPrefix           String    @default("RCP") @db.VarChar(16)
+  terms                   String?
+  defaultDueDays          Int       @default(7)
+  roundOff                Boolean   @default(true)
+  country                 String    @default("IN") @db.VarChar(2)
+  currency                String    @default("INR") @db.VarChar(3)
+  locale                  String    @default("en-IN") @db.VarChar(16)
+  timezone                String    @default("Asia/Kolkata") @db.VarChar(64)
+  financialYearStartMonth Int       @default(4)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+  deletedAt               DateTime?
+
+  memberships      Membership[]
+  clients          Client[]
+  bookings         Booking[]
+  travellers       Traveller[]
+  bookingServices  BookingService[]
+  invoices         Invoice[]
+  invoiceLines     InvoiceLine[]
+  paymentSchedules PaymentSchedule[]
+  payments         Payment[]
+  numberCounters   NumberCounter[]
+  subscription     Subscription?
+  purchases        Purchase[]
+  auditLogs        AuditLog[]
+
+  @@index([deletedAt])
+}
+
+model User {
+  id                         String    @id @default(uuid()) @db.Uuid
+  name                       String
+  email                      String    @unique
+  phone                      String?
+  passwordHash               String
+  emailVerifiedAt            DateTime?
+  emailVerificationTokenHash String?
+  emailVerificationExpiresAt DateTime?
+  lastLoginAt                DateTime?
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
+
+  memberships Membership[]
+  sessions    UserSession[]
+  auditLogs   AuditLog[]
+}
+
+model UserSession {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @db.Uuid
+  tokenHash        String    @unique
+  activeBusinessId String?   @db.Uuid
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+}
+
+model Membership {
+  id         String         @id @default(uuid()) @db.Uuid
+  businessId String         @db.Uuid
+  userId     String         @db.Uuid
+  role       MembershipRole
+  invitedBy  String?        @db.Uuid
+  removedAt  DateTime?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Note: active-only uniqueness (WHERE removedAt IS NULL) is enforced in SQL migration.
+  @@index([businessId, removedAt])
+  @@index([userId, removedAt])
+}
+
+model Client {
+  id         String    @id @default(uuid()) @db.Uuid
+  businessId String    @db.Uuid
+  name       String
+  phone      String?
+  email      String?
+  gstin      String?   @db.VarChar(15)
+  stateCode  String?   @db.VarChar(2)
+  address    String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+
+  business Business  @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  bookings Booking[]
+  invoices Invoice[]
+
+  @@index([businessId, deletedAt])
+  @@index([businessId, name])
+  @@index([businessId, phone])
+  @@index([businessId, email])
+}
+
+model Booking {
+  id          String    @id @default(uuid()) @db.Uuid
+  businessId  String    @db.Uuid
+  clientId    String    @db.Uuid
+  title       String
+  destination String?
+  travelStart DateTime?
+  travelEnd   DateTime?
+  notes       String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  business   Business         @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  client     Client           @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  travellers Traveller[]
+  services   BookingService[]
+  invoices   Invoice[]
+
+  @@index([businessId, deletedAt])
+  @@index([businessId, clientId])
+  @@index([businessId, travelStart])
+}
+
+model Traveller {
+  id             String    @id @default(uuid()) @db.Uuid
+  businessId     String    @db.Uuid
+  bookingId      String    @db.Uuid
+  name           String
+  paxType        PaxType
+  dateOfBirth    DateTime? @db.Date
+  passportNo     String?
+  passportExpiry DateTime? @db.Date
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  booking  Booking  @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+
+  @@index([businessId, bookingId, deletedAt])
+}
+
+model BookingService {
+  id          String       @id @default(uuid()) @db.Uuid
+  businessId  String       @db.Uuid
+  bookingId   String       @db.Uuid
+  serviceType ServiceType
+  scope       ServiceScope
+  description String
+  details     Json
+  position    Int          @default(0)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  deletedAt   DateTime?
+
+  business     Business      @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  booking      Booking       @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  invoiceLines InvoiceLine[]
+
+  @@index([businessId, bookingId, deletedAt, position])
+}
+
+model Invoice {
+  id               String         @id @default(uuid()) @db.Uuid
+  businessId       String         @db.Uuid
+  bookingId        String         @db.Uuid
+  clientId         String         @db.Uuid
+  docType          InvoiceDocType
+  number           String
+  proformaNumber   String?
+  convertedAt      DateTime?
+  lastReminderAt   DateTime?
+  cancelledAt      DateTime?
+  invoiceDate      DateTime
+  dueDate          DateTime
+  placeOfSupply    String?        @db.VarChar(2)
+  currency         String         @default("INR") @db.VarChar(3)
+  subtotal         Int
+  passThroughTotal Int
+  discountTotal    Int
+  cgst             Int
+  sgst             Int
+  igst             Int
+  tcs              Int
+  roundOff         Int
+  total            Int
+  notes            String?
+  idempotencyKey   String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  business         Business          @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  booking          Booking           @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  client           Client            @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  lines            InvoiceLine[]
+  paymentSchedules PaymentSchedule[]
+  payments         Payment[]
+
+  @@unique([businessId, number])
+  @@unique([businessId, proformaNumber])
+  @@unique([businessId, idempotencyKey])
+  @@index([businessId, docType])
+  @@index([businessId, dueDate])
+  @@index([businessId, bookingId])
+  @@index([businessId, clientId])
+}
+
+model InvoiceLine {
+  id           String       @id @default(uuid()) @db.Uuid
+  businessId   String       @db.Uuid
+  invoiceId    String       @db.Uuid
+  serviceId    String?      @db.Uuid
+  position     Int          @default(0)
+  description  String
+  hsnSac       String?      @db.VarChar(16)
+  quantity     Int
+  rate         Int
+  discount     Int          @default(0)
+  gstTreatment GstTreatment
+  gstRate      Int          @default(0)
+  taxableValue Int
+  taxAmount    Int
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  business Business        @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  invoice  Invoice         @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  service  BookingService? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+
+  @@index([businessId, invoiceId, position])
+}
+
+model PaymentSchedule {
+  id         String   @id @default(uuid()) @db.Uuid
+  businessId String   @db.Uuid
+  invoiceId  String   @db.Uuid
+  label      String
+  dueDate    DateTime
+  amount     Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  invoice  Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, invoiceId, dueDate])
+}
+
+model Payment {
+  id             String      @id @default(uuid()) @db.Uuid
+  businessId     String      @db.Uuid
+  invoiceId      String      @db.Uuid
+  paymentDate    DateTime
+  amount         Int
+  mode           PaymentMode
+  currency       String      @default("INR") @db.VarChar(3)
+  reference      String?
+  note           String?
+  receiptNumber  String
+  idempotencyKey String?
+  voidedAt       DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  invoice  Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@unique([businessId, receiptNumber])
+  @@unique([businessId, idempotencyKey])
+  @@index([businessId, invoiceId, voidedAt])
+  @@index([businessId, paymentDate])
+}
+
+model NumberCounter {
+  businessId    String         @db.Uuid
+  series        DocumentSeries
+  financialYear String         @db.VarChar(9)
+  lastNumber    Int            @default(0)
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+
+  @@id([businessId, series, financialYear])
+}
+
+model Subscription {
+  businessId         String             @id @db.Uuid
+  status             SubscriptionStatus @default(TRIALING)
+  trialStartedAt     DateTime
+  trialEndsAt        DateTime
+  licencePaidAt      DateTime?
+  cloudPlanUntil     DateTime?
+  planCode           String?
+  providerCustomerId String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+}
+
+model Purchase {
+  id                String       @id @default(uuid()) @db.Uuid
+  businessId        String       @db.Uuid
+  kind              PurchaseKind
+  amount            Int
+  gst               Int
+  providerPaymentId String?
+  ourInvoiceNumber  String?
+  paidAt            DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+
+  @@index([businessId, paidAt])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  businessId String   @db.Uuid
+  userId     String?  @db.Uuid
+  action     String
+  entity     String
+  entityId   String
+  at         DateTime @default(now())
+  details    Json
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  user     User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([businessId, at])
+  @@index([businessId, entity, entityId])
+}
