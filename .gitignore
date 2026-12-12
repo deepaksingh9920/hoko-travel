@@ -7,3 +7,4 @@ node_modules/
 dist/
 coverage/
 deploy.ps1
+deploy.py
