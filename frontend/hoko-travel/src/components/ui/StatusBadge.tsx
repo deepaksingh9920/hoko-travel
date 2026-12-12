@@ -13,25 +13,27 @@ export function PaymentStatusBadge({
 }) {
   if (cancelled) {
     return (
-      <span className="inline-flex items-center rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-0.5 text-[11.5px] font-extrabold text-muted">
+        <span className="h-[5px] w-[5px] rounded-full bg-current" />
         CANCELLED
       </span>
     );
   }
 
   const map: Record<DerivedPaymentStatus, string> = {
-    PAID: 'bg-emerald-100 text-emerald-800',
-    PARTIAL: 'bg-sky-100 text-sky-800',
-    OVERDUE_PARTIAL: 'bg-amber-100 text-amber-900',
-    OVERDUE: 'bg-rose-100 text-rose-800',
-    UNPAID: 'bg-slate-100 text-slate-700',
+    PAID: 'bg-success-soft text-success',
+    PARTIAL: 'bg-accent-soft text-accent',
+    OVERDUE_PARTIAL: 'bg-warning-soft text-warning',
+    OVERDUE: 'bg-danger-soft text-danger',
+    UNPAID: 'bg-surface-2 text-muted',
   };
 
   const label = status ?? 'UNPAID';
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${map[label]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-extrabold ${map[label]}`}
     >
+      <span className="h-[5px] w-[5px] rounded-full bg-current" />
       {label}
     </span>
   );
@@ -43,17 +45,18 @@ export function SubscriptionStatusBadge({
   status: SubscriptionStatus;
 }) {
   const map: Record<SubscriptionStatus, string> = {
-    TRIALING: 'bg-indigo-100 text-indigo-800',
-    TRIAL_EXPIRED: 'bg-rose-100 text-rose-800',
-    ACTIVE: 'bg-emerald-100 text-emerald-800',
-    GRACE: 'bg-amber-100 text-amber-900',
-    READ_ONLY: 'bg-rose-100 text-rose-800',
+    TRIALING: 'bg-primary-soft text-primary',
+    TRIAL_EXPIRED: 'bg-danger-soft text-danger',
+    ACTIVE: 'bg-success-soft text-success',
+    GRACE: 'bg-warning-soft text-warning',
+    READ_ONLY: 'bg-danger-soft text-danger',
   };
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${map[status]}`}
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-extrabold ${map[status]}`}
     >
+      <span className="h-[5px] w-[5px] rounded-full bg-current" />
       {status}
     </span>
   );
@@ -62,10 +65,10 @@ export function SubscriptionStatusBadge({
 export function RoleBadge({ role }: { role: MembershipRole }) {
   return (
     <span
-      className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.06em] ${
         role === 'OWNER'
-          ? 'bg-slate-900 text-white'
-          : 'bg-slate-100 text-slate-700'
+          ? 'bg-primary-soft text-primary'
+          : 'bg-surface-2 text-muted'
       }`}
     >
       {role}

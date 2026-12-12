@@ -58,16 +58,13 @@ export function BookingsPage({
   const [notes, setNotes] = useState('');
   const [savingBooking, setSavingBooking] = useState(false);
 
-  // Inline quick-create client inside booking form
   const [quickClientMode, setQuickClientMode] = useState(false);
   const [quickClientName, setQuickClientName] = useState('');
   const [quickClientPhone, setQuickClientPhone] = useState('');
 
-  // Detail state
   const [detail, setDetail] = useState<Booking | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
 
-  // Traveller form
   const [editingTraveller, setEditingTraveller] = useState<Traveller | null>(
     null,
   );
@@ -79,7 +76,6 @@ export function BookingsPage({
   const [savingTrav, setSavingTrav] = useState(false);
   const [removingTrav, setRemovingTrav] = useState<Traveller | null>(null);
 
-  // Service form (strictly matching backend service-details.validator.ts)
   const [editingService, setEditingService] =
     useState<BookingServiceItem | null>(null);
   const [serviceType, setServiceType] = useState<ServiceType>('FLIGHT');
@@ -90,7 +86,6 @@ export function BookingsPage({
     null,
   );
 
-  // Dynamic service detail inputs
   const [origin, setOrigin] = useState('BOM');
   const [svcDestination, setSvcDestination] = useState('DXB');
   const [airline, setAirline] = useState('');
@@ -405,7 +400,9 @@ export function BookingsPage({
       details = {
         packageName: packageName.trim(),
         nights: Number(nights) || 1,
-        ...(svcDestination.trim() ? { destination: svcDestination.trim() } : {}),
+        ...(svcDestination.trim()
+          ? { destination: svcDestination.trim() }
+          : {}),
         ...(inclusions.length > 0 ? { inclusions } : {}),
       };
     }
@@ -458,20 +455,17 @@ export function BookingsPage({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="animate-enter space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">Bookings</h1>
-          <p className="text-xs text-slate-500">
-            Manage trips, travellers, and service details (Flight, Visa,
-            Passport, Hotel, Holiday Package)
-          </p>
-        </div>
+        <p className="text-xs text-muted">
+          Manage trips, travellers, and service details (Flight, Visa, Passport,
+          Hotel, Holiday Package)
+        </p>
         <button
           type="button"
           disabled={!writeAllowed}
           onClick={openCreateBooking}
-          className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+          className="hk-btn hk-btn-md hk-btn-primary"
         >
           + New Booking
         </button>
@@ -480,51 +474,58 @@ export function BookingsPage({
       {error && <ErrorBanner message={error} />}
 
       {showBookingForm && (
-        <section className="rounded-xl border border-slate-300 bg-white p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-slate-900">
-              {editingBooking ? `Edit Booking: ${editingBooking.title}` : 'Create Booking'}
+        <section className="animate-enter hk-card">
+          <div className="flex items-center justify-between border-b border-border px-6 py-4">
+            <h2 className="text-[14px] font-extrabold text-text">
+              {editingBooking
+                ? `Edit Booking: ${editingBooking.title}`
+                : 'Create Booking'}
             </h2>
             <button
               type="button"
               onClick={() => setShowBookingForm(false)}
-              className="text-xs text-slate-500"
+              className="hk-btn hk-btn-sm hk-btn-ghost"
             >
               Close
             </button>
           </div>
-          <form onSubmit={handleSaveBooking} className="grid gap-3 sm:grid-cols-2">
+          <form
+            onSubmit={handleSaveBooking}
+            className="grid gap-4 p-6 sm:grid-cols-2"
+          >
             <div className="sm:col-span-2">
-              <div className="mb-1 flex items-center justify-between">
-                <label className="text-xs font-medium text-slate-700">
+              <div className="mb-1.5 flex items-center justify-between">
+                <label className="text-xs font-semibold text-text-2">
                   Client *
                 </label>
                 {!editingBooking && (
                   <button
                     type="button"
                     onClick={() => setQuickClientMode((v) => !v)}
-                    className="text-xs font-medium text-indigo-700 underline"
+                    className="text-xs font-semibold text-primary hover:underline"
                   >
-                    {quickClientMode ? 'Select existing client' : '+ Quick-create client'}
+                    {quickClientMode
+                      ? 'Select existing client'
+                      : '+ Quick-create client'}
                   </button>
                 )}
               </div>
               {quickClientMode ? (
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid gap-2.5 sm:grid-cols-2">
                   <input
                     type="text"
                     required
                     value={quickClientName}
                     onChange={(e) => setQuickClientName(e.target.value)}
                     placeholder="New Client Name *"
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="hk-input"
                   />
                   <input
                     type="tel"
                     value={quickClientPhone}
                     onChange={(e) => setQuickClientPhone(e.target.value)}
                     placeholder="Phone (optional)"
-                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="hk-input num"
                   />
                 </div>
               ) : (
@@ -532,7 +533,7 @@ export function BookingsPage({
                   required
                   value={clientId}
                   onChange={(e) => setClientId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="hk-input"
                 >
                   {clients.length === 0 && (
                     <option value="">No clients available</option>
@@ -547,7 +548,7 @@ export function BookingsPage({
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 Booking Title *
               </label>
               <input
@@ -556,12 +557,12 @@ export function BookingsPage({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Dubai Family Holiday"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="hk-input"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 Destination
               </label>
               <input
@@ -569,43 +570,43 @@ export function BookingsPage({
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
                 placeholder="Dubai, UAE"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="hk-input"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 Travel Start
               </label>
               <input
                 type="date"
                 value={travelStart}
                 onChange={(e) => setTravelStart(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="hk-input num"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 Travel End
               </label>
               <input
                 type="date"
                 value={travelEnd}
                 onChange={(e) => setTravelEnd(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="hk-input num"
               />
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 Notes
               </label>
               <textarea
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="hk-textarea"
               />
             </div>
 
@@ -613,7 +614,7 @@ export function BookingsPage({
               <button
                 type="submit"
                 disabled={savingBooking}
-                className="rounded-lg bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                className="hk-btn hk-btn-md hk-btn-primary"
               >
                 {savingBooking
                   ? 'Saving...'
@@ -624,7 +625,7 @@ export function BookingsPage({
               <button
                 type="button"
                 onClick={() => setShowBookingForm(false)}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-xs"
+                className="hk-btn hk-btn-md hk-btn-outline"
               >
                 Cancel
               </button>
@@ -635,29 +636,32 @@ export function BookingsPage({
 
       {/* Booking Detail Panel */}
       {selectedBookingId && (
-        <section className="rounded-xl border border-indigo-200 bg-white p-5">
+        <section className="animate-enter hk-card border-primary-border p-6">
           {loadingDetail || !detail ? (
             <LoadingSkeleton rows={3} />
           ) : (
             <div className="space-y-6">
-              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-base font-bold text-slate-900">
+                    <h2 className="font-display text-base font-bold text-text">
                       {detail.title}
                     </h2>
-                    <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-600">
+                    <span className="num rounded-md bg-surface-2 px-2 py-0.5 text-[11px] font-semibold text-muted">
                       {detail.id.slice(0, 8)}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-slate-600">
-                    Client: <strong>{detail.client?.name}</strong> ·
-                    Destination: {detail.destination || '—'} ·{' '}
+                  <p className="mt-1 text-xs text-muted">
+                    Client:{' '}
+                    <strong className="text-text-2">
+                      {detail.client?.name}
+                    </strong>{' '}
+                    · Destination: {detail.destination || '—'} ·{' '}
                     {formatDate(detail.travelStart)} to{' '}
                     {formatDate(detail.travelEnd)}
                   </p>
                   {detail.notes && (
-                    <p className="mt-1 text-xs text-slate-500">{detail.notes}</p>
+                    <p className="mt-1 text-xs text-muted">{detail.notes}</p>
                   )}
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -665,21 +669,21 @@ export function BookingsPage({
                     type="button"
                     disabled={!writeAllowed}
                     onClick={() => openEditBooking(detail)}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+                    className="hk-btn hk-btn-sm hk-btn-outline"
                   >
                     Edit Booking
                   </button>
                   <button
                     type="button"
                     onClick={() => navigateTo('invoices')}
-                    className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white"
+                    className="hk-btn hk-btn-sm hk-btn-primary"
                   >
                     Go to Invoices →
                   </button>
                   <button
                     type="button"
                     onClick={() => navigateTo('bookings')}
-                    className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-600"
+                    className="hk-btn hk-btn-sm hk-btn-ghost"
                   >
                     Back to List
                   </button>
@@ -688,12 +692,12 @@ export function BookingsPage({
 
               {/* Travellers */}
               <div>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <h3 className="mb-2.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-faint">
                   Travellers ({detail.travellers?.length ?? 0})
                 </h3>
                 <form
                   onSubmit={handleSaveTraveller}
-                  className="mb-3 grid gap-2 rounded-lg bg-slate-50 p-3 sm:grid-cols-6"
+                  className="mb-3 grid gap-2 rounded-[var(--radius-ctrl)] border border-border bg-surface-2/60 p-3 sm:grid-cols-6"
                 >
                   <input
                     type="text"
@@ -702,13 +706,13 @@ export function BookingsPage({
                     value={travName}
                     onChange={(e) => setTravName(e.target.value)}
                     placeholder="Full Name *"
-                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:col-span-2"
+                    className="hk-input-sm sm:col-span-2"
                   />
                   <select
                     disabled={!writeAllowed}
                     value={paxType}
                     onChange={(e) => setPaxType(e.target.value as PaxType)}
-                    className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                    className="hk-input-sm"
                   >
                     <option value="ADULT">Adult</option>
                     <option value="CHILD_WITH_BED">Child with bed</option>
@@ -721,7 +725,7 @@ export function BookingsPage({
                     value={dateOfBirth}
                     onChange={(e) => setDateOfBirth(e.target.value)}
                     title="Date of birth"
-                    className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                    className="hk-input-sm num"
                   />
                   <input
                     type="password"
@@ -730,21 +734,21 @@ export function BookingsPage({
                     value={passportNo}
                     onChange={(e) => setPassportNo(e.target.value)}
                     placeholder="Passport No"
-                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                    className="hk-input-sm num"
                   />
-                  <div className="flex gap-1">
+                  <div className="flex gap-1.5">
                     <input
                       type="date"
                       disabled={!writeAllowed}
                       value={passportExpiry}
                       onChange={(e) => setPassportExpiry(e.target.value)}
                       title="Passport expiry"
-                      className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                      className="hk-input-sm num min-w-0 flex-1"
                     />
                     <button
                       type="submit"
                       disabled={savingTrav || !writeAllowed}
-                      className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+                      className="hk-btn hk-btn-sm hk-btn-primary shrink-0"
                     >
                       {editingTraveller ? 'Save' : 'Add'}
                     </button>
@@ -752,23 +756,21 @@ export function BookingsPage({
                 </form>
 
                 {!detail.travellers || detail.travellers.length === 0 ? (
-                  <p className="text-xs text-slate-500">
-                    No travellers added yet.
-                  </p>
+                  <p className="text-xs text-muted">No travellers added yet.</p>
                 ) : (
-                  <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
+                  <div className="divide-y divide-border rounded-[var(--radius-ctrl)] border border-border">
                     {detail.travellers.map((t) => (
                       <div
                         key={t.id}
-                        className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
                       >
                         <div>
-                          <span className="font-semibold text-slate-900">
+                          <span className="font-semibold text-text">
                             {t.name}
                           </span>{' '}
-                          · <span className="text-slate-600">{t.paxType}</span> ·
+                          · <span className="text-muted">{t.paxType}</span> ·
                           DOB: {formatDate(t.dateOfBirth)} · Passport:{' '}
-                          <span className="font-mono">
+                          <span className="num">
                             {maskPassport(t.passportNo)}
                           </span>{' '}
                           (Exp: {formatDate(t.passportExpiry)})
@@ -778,7 +780,7 @@ export function BookingsPage({
                             type="button"
                             disabled={!writeAllowed}
                             onClick={() => startEditTraveller(t)}
-                            className="rounded border border-slate-300 px-2 py-0.5 text-[11px]"
+                            className="hk-btn hk-btn-sm hk-btn-outline h-7 px-2.5 text-[11px]"
                           >
                             Edit
                           </button>
@@ -786,7 +788,7 @@ export function BookingsPage({
                             type="button"
                             disabled={!writeAllowed}
                             onClick={() => setRemovingTrav(t)}
-                            className="rounded border border-rose-200 px-2 py-0.5 text-[11px] text-rose-700"
+                            className="hk-btn hk-btn-sm hk-btn-danger h-7 px-2.5 text-[11px]"
                           >
                             Remove
                           </button>
@@ -797,14 +799,14 @@ export function BookingsPage({
                 )}
               </div>
 
-              {/* Booking Services (5 dynamic types) */}
+              {/* Booking Services */}
               <div>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <h3 className="mb-2.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-faint">
                   Booking Services ({detail.services?.length ?? 0})
                 </h3>
                 <form
                   onSubmit={handleSaveService}
-                  className="mb-3 space-y-2.5 rounded-lg bg-slate-50 p-3"
+                  className="mb-3 space-y-2.5 rounded-[var(--radius-ctrl)] border border-border bg-surface-2/60 p-3.5"
                 >
                   <div className="grid gap-2 sm:grid-cols-3">
                     <select
@@ -813,7 +815,7 @@ export function BookingsPage({
                       onChange={(e) =>
                         setServiceType(e.target.value as ServiceType)
                       }
-                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                      className="hk-input-sm"
                     >
                       <option value="FLIGHT">Flight</option>
                       <option value="VISA">Visa</option>
@@ -825,7 +827,7 @@ export function BookingsPage({
                       disabled={!writeAllowed}
                       value={scope}
                       onChange={(e) => setScope(e.target.value as ServiceScope)}
-                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                      className="hk-input-sm"
                     >
                       <option value="INTERNATIONAL">INTERNATIONAL</option>
                       <option value="DOMESTIC">DOMESTIC</option>
@@ -837,7 +839,7 @@ export function BookingsPage({
                       value={svcDesc}
                       onChange={(e) => setSvcDesc(e.target.value)}
                       placeholder="Service description *"
-                      className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                      className="hk-input-sm"
                     />
                   </div>
 
@@ -849,7 +851,7 @@ export function BookingsPage({
                         value={origin}
                         onChange={(e) => setOrigin(e.target.value)}
                         placeholder="Origin (BOM) *"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm"
                       />
                       <input
                         type="text"
@@ -857,35 +859,35 @@ export function BookingsPage({
                         value={svcDestination}
                         onChange={(e) => setSvcDestination(e.target.value)}
                         placeholder="Destination (DXB) *"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm"
                       />
                       <input
                         type="text"
                         value={airline}
                         onChange={(e) => setAirline(e.target.value)}
                         placeholder="Airline"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm"
                       />
                       <input
                         type="text"
                         value={flightNumber}
                         onChange={(e) => setFlightNumber(e.target.value)}
                         placeholder="Flight #"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm num"
                       />
                       <input
                         type="text"
                         value={pnr}
                         onChange={(e) => setPnr(e.target.value)}
                         placeholder="PNR"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm num"
                       />
                       <input
                         type="text"
                         value={cabinClass}
                         onChange={(e) => setCabinClass(e.target.value)}
                         placeholder="Cabin Class"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm"
                       />
                     </div>
                   )}
@@ -898,7 +900,7 @@ export function BookingsPage({
                         value={visaCountry}
                         onChange={(e) => setVisaCountry(e.target.value)}
                         placeholder="Country *"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm"
                       />
                       <input
                         type="text"
@@ -906,14 +908,14 @@ export function BookingsPage({
                         value={visaType}
                         onChange={(e) => setVisaType(e.target.value)}
                         placeholder="Visa Type *"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm"
                       />
                       <input
                         type="text"
                         value={processingType}
                         onChange={(e) => setProcessingType(e.target.value)}
                         placeholder="Processing Type"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm"
                       />
                       <input
                         type="number"
@@ -921,7 +923,7 @@ export function BookingsPage({
                         value={applicantCount}
                         onChange={(e) => setApplicantCount(e.target.value)}
                         placeholder="Applicants"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm num"
                       />
                     </div>
                   )}
@@ -931,7 +933,7 @@ export function BookingsPage({
                       <select
                         value={passportAppType}
                         onChange={(e) => setPassportAppType(e.target.value)}
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm"
                       >
                         <option value="NEW">NEW</option>
                         <option value="RENEWAL">RENEWAL</option>
@@ -943,7 +945,7 @@ export function BookingsPage({
                         value={officeCity}
                         onChange={(e) => setOfficeCity(e.target.value)}
                         placeholder="PSK / Office City"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm"
                       />
                     </div>
                   )}
@@ -956,7 +958,7 @@ export function BookingsPage({
                         value={hotelName}
                         onChange={(e) => setHotelName(e.target.value)}
                         placeholder="Hotel Name *"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:col-span-2"
+                        className="hk-input-sm sm:col-span-2"
                       />
                       <input
                         type="text"
@@ -964,7 +966,7 @@ export function BookingsPage({
                         value={hotelCity}
                         onChange={(e) => setHotelCity(e.target.value)}
                         placeholder="City *"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm"
                       />
                       <input
                         type="date"
@@ -972,7 +974,7 @@ export function BookingsPage({
                         value={checkIn}
                         onChange={(e) => setCheckIn(e.target.value)}
                         title="Check-in *"
-                        className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                        className="hk-input-sm num"
                       />
                       <input
                         type="date"
@@ -980,23 +982,23 @@ export function BookingsPage({
                         value={checkOut}
                         onChange={(e) => setCheckOut(e.target.value)}
                         title="Check-out *"
-                        className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                        className="hk-input-sm num"
                       />
-                      <div className="flex gap-1">
+                      <div className="flex gap-1.5">
                         <input
                           type="number"
                           min={1}
                           value={rooms}
                           onChange={(e) => setRooms(e.target.value)}
                           placeholder="Rooms"
-                          className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                          className="hk-input-sm num w-16"
                         />
                         <input
                           type="text"
                           value={mealPlan}
                           onChange={(e) => setMealPlan(e.target.value)}
                           placeholder="Meal"
-                          className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                          className="hk-input-sm min-w-0 flex-1"
                         />
                       </div>
                     </div>
@@ -1010,7 +1012,7 @@ export function BookingsPage({
                         value={packageName}
                         onChange={(e) => setPackageName(e.target.value)}
                         placeholder="Package Name *"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm"
                       />
                       <input
                         type="number"
@@ -1019,21 +1021,21 @@ export function BookingsPage({
                         value={nights}
                         onChange={(e) => setNights(e.target.value)}
                         placeholder="Nights *"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm num"
                       />
                       <input
                         type="text"
                         value={svcDestination}
                         onChange={(e) => setSvcDestination(e.target.value)}
                         placeholder="Destination"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm"
                       />
                       <input
                         type="text"
                         value={inclusionsText}
                         onChange={(e) => setInclusionsText(e.target.value)}
                         placeholder="Inclusions (comma-separated)"
-                        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                        className="hk-input-sm"
                       />
                     </div>
                   )}
@@ -1042,7 +1044,7 @@ export function BookingsPage({
                     <button
                       type="submit"
                       disabled={savingSvc || !writeAllowed}
-                      className="rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50"
+                      className="hk-btn hk-btn-sm hk-btn-primary"
                     >
                       {savingSvc
                         ? 'Saving...'
@@ -1057,7 +1059,7 @@ export function BookingsPage({
                           setEditingService(null);
                           setSvcDesc('');
                         }}
-                        className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs"
+                        className="hk-btn hk-btn-sm hk-btn-outline"
                       >
                         Cancel Edit
                       </button>
@@ -1066,7 +1068,7 @@ export function BookingsPage({
                 </form>
 
                 {!detail.services || detail.services.length === 0 ? (
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted">
                     No services added to this booking yet.
                   </p>
                 ) : (
@@ -1074,13 +1076,16 @@ export function BookingsPage({
                     {detail.services.map((s) => (
                       <div
                         key={s.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-ctrl)] border border-border px-3.5 py-2.5 text-xs"
                       >
                         <div>
-                          <p className="font-semibold text-slate-900">
-                            [{s.serviceType} · {s.scope}] {s.description}
+                          <p className="font-semibold text-text">
+                            <span className="mr-1.5 rounded-full bg-primary-soft px-2 py-0.5 text-[10.5px] font-extrabold text-primary">
+                              {s.serviceType} · {s.scope}
+                            </span>
+                            {s.description}
                           </p>
-                          <p className="text-[11px] text-slate-500">
+                          <p className="num mt-1 text-[11px] text-muted">
                             {JSON.stringify(s.details)}
                           </p>
                         </div>
@@ -1089,7 +1094,7 @@ export function BookingsPage({
                             type="button"
                             disabled={!writeAllowed}
                             onClick={() => startEditService(s)}
-                            className="rounded border border-slate-300 px-2 py-0.5 text-[11px]"
+                            className="hk-btn hk-btn-sm hk-btn-outline h-7 px-2.5 text-[11px]"
                           >
                             Edit
                           </button>
@@ -1097,7 +1102,7 @@ export function BookingsPage({
                             type="button"
                             disabled={!writeAllowed}
                             onClick={() => setDeletingSvc(s)}
-                            className="rounded border border-rose-200 px-2 py-0.5 text-[11px] text-rose-700"
+                            className="hk-btn hk-btn-sm hk-btn-danger h-7 px-2.5 text-[11px]"
                           >
                             Delete
                           </button>
@@ -1110,27 +1115,28 @@ export function BookingsPage({
 
               {/* Linked Invoices */}
               <div>
-                <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <h3 className="mb-2.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-faint">
                   Booking Invoices ({detail.invoices?.length ?? 0})
                 </h3>
                 {!detail.invoices || detail.invoices.length === 0 ? (
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-muted">
                     No invoices linked to this booking yet.
                   </p>
                 ) : (
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     {detail.invoices.map((inv) => (
                       <button
                         key={inv.id}
                         type="button"
                         onClick={() => navigateTo('invoices', inv.id)}
-                        className="flex w-full items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-left text-xs hover:bg-slate-50"
+                        className="flex w-full items-center justify-between rounded-[var(--radius-ctrl)] border border-border px-3.5 py-2.5 text-left text-xs transition-colors hover:bg-surface-2"
                       >
-                        <span className="font-semibold text-slate-900">
-                          {inv.number} ({inv.docType})
+                        <span className="font-semibold text-text">
+                          <span className="num">{inv.number}</span> (
+                          {inv.docType})
                         </span>
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold">
+                        <div className="flex items-center gap-2.5">
+                          <span className="num font-bold text-text">
                             {formatPaise(inv.total)}
                           </span>
                           <PaymentStatusBadge
@@ -1149,23 +1155,23 @@ export function BookingsPage({
       )}
 
       {/* Bookings List */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4">
+      <section className="hk-card">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             setPage(1);
             setAppliedSearch(search.trim());
           }}
-          className="mb-4 flex flex-wrap items-center gap-2"
+          className="flex flex-wrap items-center gap-2.5 border-b border-border px-4 py-3.5"
         >
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by booking title, destination, or client..."
-            className="min-w-[220px] flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+            className="hk-input-sm min-w-[220px] flex-1"
           />
-          <label className="flex items-center gap-1.5 text-xs text-slate-700">
+          <label className="flex items-center gap-1.5 text-xs font-semibold text-text-2">
             <input
               type="checkbox"
               checked={upcomingOnly}
@@ -1173,66 +1179,83 @@ export function BookingsPage({
                 setUpcomingOnly(e.target.checked);
                 setPage(1);
               }}
+              className="accent-primary"
             />
             Upcoming only
           </label>
-          <button
-            type="submit"
-            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-          >
+          <button type="submit" className="hk-btn hk-btn-sm hk-btn-outline">
             Search
           </button>
         </form>
 
         {loading ? (
-          <LoadingSkeleton rows={4} />
+          <div className="p-4">
+            <LoadingSkeleton rows={4} />
+          </div>
         ) : bookings.length === 0 ? (
-          <EmptyState
-            title="No bookings found"
-            description="Create a booking to start adding travellers, services, and invoices."
-          />
+          <div className="p-4">
+            <EmptyState
+              title="No bookings found"
+              description="Create a booking to start adding travellers, services, and invoices."
+            />
+          </div>
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500">
-                    <th className="py-2 pr-3 font-semibold">Ref / Title</th>
-                    <th className="py-2 pr-3 font-semibold">Client</th>
-                    <th className="py-2 pr-3 font-semibold">Destination</th>
-                    <th className="py-2 pr-3 font-semibold">Travel Dates</th>
-                    <th className="py-2 pr-3 font-semibold">Summary</th>
-                    <th className="py-2 text-right font-semibold">Actions</th>
+                  <tr className="bg-surface-2/50">
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Ref / Title
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Client
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Destination
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Travel Dates
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Summary
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-right text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody>
                   {bookings.map((b) => (
-                    <tr key={b.id} className="hover:bg-slate-50">
-                      <td className="py-2.5 pr-3">
-                        <p className="font-semibold text-slate-900">{b.title}</p>
-                        <p className="font-mono text-[10px] text-slate-400">
+                    <tr
+                      key={b.id}
+                      className="transition-colors hover:bg-surface-2"
+                    >
+                      <td className="border-t border-border px-4 py-[15px] text-[13px]">
+                        <p className="font-semibold text-text">{b.title}</p>
+                        <p className="num text-[10.5px] text-faint">
                           {b.id.slice(0, 8)}
                         </p>
                       </td>
-                      <td className="py-2.5 pr-3 text-slate-700">
+                      <td className="border-t border-border px-4 py-[15px] text-[13px] text-text-2">
                         {b.client?.name || '—'}
                       </td>
-                      <td className="py-2.5 pr-3 text-slate-600">
+                      <td className="border-t border-border px-4 py-[15px] text-[13px] text-muted">
                         {b.destination || '—'}
                       </td>
-                      <td className="py-2.5 pr-3 text-slate-600">
+                      <td className="border-t border-border px-4 py-[15px] text-[13px] text-muted">
                         {formatDate(b.travelStart)} – {formatDate(b.travelEnd)}
                       </td>
-                      <td className="py-2.5 pr-3 text-slate-600">
+                      <td className="num border-t border-border px-4 py-[15px] text-[12.5px] text-muted">
                         {b._count?.travellers ?? 0} pax ·{' '}
                         {b._count?.services ?? 0} svc ·{' '}
                         {b._count?.invoices ?? 0} inv
                       </td>
-                      <td className="py-2.5 text-right">
+                      <td className="border-t border-border px-4 py-[15px] text-right">
                         <button
                           type="button"
                           onClick={() => navigateTo('bookings', b.id)}
-                          className="rounded border border-slate-300 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-100"
+                          className="hk-btn hk-btn-sm hk-btn-outline h-7 px-3 text-[11.5px]"
                         >
                           Open
                         </button>

@@ -36,7 +36,9 @@ export function ReportsPage() {
       .catch((err: unknown) => {
         if (!active) return;
         setError(
-          err instanceof ApiError ? err.message : 'Failed to load report data',
+          err instanceof ApiError
+            ? err.message
+            : 'Failed to load report data',
         );
       })
       .finally(() => {
@@ -104,36 +106,34 @@ export function ReportsPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="animate-enter space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">Reports</h1>
-          <p className="text-xs text-slate-500">
-            Business-scoped registers built from live `/invoices` and
-            `/receipts` endpoints
-          </p>
-        </div>
+        <p className="text-xs text-muted">
+          Business-scoped registers built from live <code>/invoices</code> and{' '}
+          <code>/receipts</code> endpoints
+        </p>
         <button
           type="button"
           onClick={() => window.print()}
-          className="no-print rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          className="no-print hk-btn hk-btn-sm hk-btn-outline"
         >
           Print Report
         </button>
       </div>
 
-      <div className="no-print rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+      <div className="no-print rounded-[var(--radius-ctrl)] border border-border bg-warning-soft px-4 py-2.5 text-xs text-warning">
         <strong>Backend API Note:</strong> Dedicated server-side{' '}
-        <code>/reports/*</code> and CSV/Excel export endpoints are not yet
-        exposed by the V1 backend. Tables below reflect up to 100 latest
-        business-scoped records from <code>/invoices</code> and{' '}
-        <code>/receipts</code>.
+        <code className="num">/reports/*</code> and CSV/Excel export endpoints
+        are not yet exposed by the V1 backend. Tables below reflect up to 100
+        latest business-scoped records from{' '}
+        <code className="num">/invoices</code> and{' '}
+        <code className="num">/receipts</code>.
       </div>
 
       {error && <ErrorBanner message={error} />}
 
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5">
+        <div className="inline-flex flex-wrap gap-1 rounded-[var(--radius-card)] border border-border bg-surface p-1">
           {(
             [
               ['sales', 'Sales Register'],
@@ -146,10 +146,10 @@ export function ReportsPage() {
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
+              className={`rounded-[9px] px-3 py-1.5 text-xs transition-colors ${
                 tab === key
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-white text-slate-700 hover:bg-slate-100'
+                  ? 'bg-primary-soft font-bold text-primary'
+                  : 'font-semibold text-muted hover:text-text'
               }`}
             >
               {label}
@@ -157,27 +157,27 @@ export function ReportsPage() {
           ))}
         </div>
 
-        <div className="flex flex-wrap gap-2 text-xs">
+        <div className="flex flex-wrap gap-2">
           <input
             type="date"
             value={fromDate}
             onChange={(e) => setFromDate(e.target.value)}
             aria-label="From date"
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+            className="hk-input-sm num"
           />
           <input
             type="date"
             value={toDate}
             onChange={(e) => setToDate(e.target.value)}
             aria-label="To date"
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+            className="hk-input-sm num"
           />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search client or #..."
-            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+            className="hk-input-sm"
           />
         </div>
       </div>
@@ -185,39 +185,66 @@ export function ReportsPage() {
       {loading ? (
         <LoadingSkeleton rows={5} />
       ) : tab === 'sales' ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">
-            Sales Register ({filteredInvoices.length})
-          </h2>
+        <section className="hk-card">
+          <div className="border-b border-border px-5 py-3.5">
+            <h2 className="text-[14px] font-extrabold text-text">
+              Sales Register ({filteredInvoices.length})
+            </h2>
+          </div>
           {filteredInvoices.length === 0 ? (
-            <EmptyState
-              title="No matching invoices"
-              description="Adjust your date range or search query."
-            />
+            <div className="p-4">
+              <EmptyState
+                title="No matching invoices"
+                description="Adjust your date range or search query."
+              />
+            </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500">
-                    <th className="py-2 pr-3">Date</th>
-                    <th className="py-2 pr-3">Number</th>
-                    <th className="py-2 pr-3">Type</th>
-                    <th className="py-2 pr-3">Client</th>
-                    <th className="py-2 pr-3 text-right">Total</th>
-                    <th className="py-2 text-right">Status</th>
+                  <tr className="bg-surface-2/50">
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                      Date
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                      Number
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                      Type
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                      Client
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-right text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                      Total
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-right text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                      Status
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody>
                   {filteredInvoices.map((inv) => (
-                    <tr key={inv.id}>
-                      <td className="py-2 pr-3">{formatDate(inv.invoiceDate)}</td>
-                      <td className="py-2 pr-3 font-semibold">{inv.number}</td>
-                      <td className="py-2 pr-3">{inv.docType}</td>
-                      <td className="py-2 pr-3">{inv.client?.name}</td>
-                      <td className="py-2 pr-3 text-right font-semibold">
+                    <tr
+                      key={inv.id}
+                      className="transition-colors hover:bg-surface-2"
+                    >
+                      <td className="border-t border-border px-4 py-[15px] text-[13px] text-muted">
+                        {formatDate(inv.invoiceDate)}
+                      </td>
+                      <td className="num border-t border-border px-4 py-[15px] text-[13px] font-semibold text-text">
+                        {inv.number}
+                      </td>
+                      <td className="border-t border-border px-4 py-[15px] text-[13px] text-text-2">
+                        {inv.docType}
+                      </td>
+                      <td className="border-t border-border px-4 py-[15px] text-[13px] text-text-2">
+                        {inv.client?.name}
+                      </td>
+                      <td className="num border-t border-border px-4 py-[15px] text-right text-[13px] font-bold text-text">
                         {formatPaise(inv.total)}
                       </td>
-                      <td className="py-2 text-right">
+                      <td className="border-t border-border px-4 py-[15px] text-right">
                         <PaymentStatusBadge
                           status={inv.paymentStatus}
                           cancelled={Boolean(inv.cancelledAt)}
@@ -231,65 +258,99 @@ export function ReportsPage() {
           )}
         </section>
       ) : tab === 'gst' ? (
-        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4">
-          <h2 className="text-sm font-semibold text-slate-900">
+        <section className="hk-card p-6">
+          <h2 className="mb-4 text-[14px] font-extrabold text-text">
             GST Summary (Active Tax Invoices: {activeTaxInvoices.length})
           </h2>
-          <div className="grid gap-3 sm:grid-cols-4">
-            <div className="rounded-lg bg-slate-50 p-3 text-xs">
-              <p className="text-slate-500">Taxable Value</p>
-              <p className="mt-1 text-base font-bold text-slate-900">
+          <div className="grid gap-4 sm:grid-cols-4">
+            <div className="rounded-[var(--radius-ctrl)] border border-border bg-surface-2/60 p-4">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">
+                Taxable Value
+              </p>
+              <p className="num mt-1.5 font-display text-xl font-bold text-text">
                 {formatPaise(gstSummary.taxableSubtotal)}
               </p>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3 text-xs">
-              <p className="text-slate-500">CGST + SGST</p>
-              <p className="mt-1 text-base font-bold text-slate-900">
+            <div className="rounded-[var(--radius-ctrl)] border border-border bg-surface-2/60 p-4">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">
+                CGST + SGST
+              </p>
+              <p className="num mt-1.5 font-display text-xl font-bold text-text">
                 {formatPaise(gstSummary.cgst + gstSummary.sgst)}
               </p>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3 text-xs">
-              <p className="text-slate-500">IGST</p>
-              <p className="mt-1 text-base font-bold text-slate-900">
+            <div className="rounded-[var(--radius-ctrl)] border border-border bg-surface-2/60 p-4">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">
+                IGST
+              </p>
+              <p className="num mt-1.5 font-display text-xl font-bold text-text">
                 {formatPaise(gstSummary.igst)}
               </p>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3 text-xs">
-              <p className="text-slate-500">Pass-Through / TCS</p>
-              <p className="mt-1 text-base font-bold text-slate-900">
-                {formatPaise(gstSummary.passThrough)} / {formatPaise(gstSummary.tcs)}
+            <div className="rounded-[var(--radius-ctrl)] border border-border bg-surface-2/60 p-4">
+              <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">
+                Pass-Through / TCS
+              </p>
+              <p className="num mt-1.5 font-display text-xl font-bold text-text">
+                {formatPaise(gstSummary.passThrough)} /{' '}
+                {formatPaise(gstSummary.tcs)}
               </p>
             </div>
           </div>
         </section>
       ) : tab === 'receipts' ? (
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">
-            Receipts Register ({filteredReceipts.length})
-          </h2>
+        <section className="hk-card">
+          <div className="border-b border-border px-5 py-3.5">
+            <h2 className="text-[14px] font-extrabold text-text">
+              Receipts Register ({filteredReceipts.length})
+            </h2>
+          </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
-                  <th className="py-2 pr-3">Date</th>
-                  <th className="py-2 pr-3">Receipt #</th>
-                  <th className="py-2 pr-3">Invoice</th>
-                  <th className="py-2 pr-3">Client</th>
-                  <th className="py-2 pr-3">Mode</th>
-                  <th className="py-2 text-right">Amount</th>
+                <tr className="bg-surface-2/50">
+                  <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                    Date
+                  </th>
+                  <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                    Receipt #
+                  </th>
+                  <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                    Invoice
+                  </th>
+                  <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                    Client
+                  </th>
+                  <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                    Mode
+                  </th>
+                  <th className="px-4 pt-3.5 pb-2.5 text-right text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                    Amount
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {filteredReceipts.map((r) => (
-                  <tr key={r.id}>
-                    <td className="py-2 pr-3">{formatDate(r.paymentDate)}</td>
-                    <td className="py-2 pr-3 font-semibold">
+                  <tr
+                    key={r.id}
+                    className="transition-colors hover:bg-surface-2"
+                  >
+                    <td className="border-t border-border px-4 py-[15px] text-[13px] text-muted">
+                      {formatDate(r.paymentDate)}
+                    </td>
+                    <td className="num border-t border-border px-4 py-[15px] text-[13px] font-semibold text-text">
                       {r.receiptNumber} {r.voidedAt ? '(VOID)' : ''}
                     </td>
-                    <td className="py-2 pr-3">{r.invoice?.number}</td>
-                    <td className="py-2 pr-3">{r.invoice?.client?.name}</td>
-                    <td className="py-2 pr-3">{r.mode}</td>
-                    <td className="py-2 text-right font-semibold">
+                    <td className="num border-t border-border px-4 py-[15px] text-[13px] text-text-2">
+                      {r.invoice?.number}
+                    </td>
+                    <td className="border-t border-border px-4 py-[15px] text-[13px] text-text-2">
+                      {r.invoice?.client?.name}
+                    </td>
+                    <td className="border-t border-border px-4 py-[15px] text-[13px] text-muted">
+                      {r.mode}
+                    </td>
+                    <td className="num border-t border-border px-4 py-[15px] text-right text-[13px] font-bold text-text">
                       {formatPaise(r.amount)}
                     </td>
                   </tr>
@@ -299,37 +360,58 @@ export function ReportsPage() {
           </div>
         </section>
       ) : (
-        <section className="rounded-xl border border-slate-200 bg-white p-4">
-          <h2 className="mb-3 text-sm font-semibold text-slate-900">
-            Outstanding Statement ({outstandingInvoices.length})
-          </h2>
+        <section className="hk-card">
+          <div className="border-b border-border px-5 py-3.5">
+            <h2 className="text-[14px] font-extrabold text-text">
+              Outstanding Statement ({outstandingInvoices.length})
+            </h2>
+          </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-500">
-                  <th className="py-2 pr-3">Invoice #</th>
-                  <th className="py-2 pr-3">Client</th>
-                  <th className="py-2 pr-3">Next Due</th>
-                  <th className="py-2 pr-3 text-right">Total</th>
-                  <th className="py-2 pr-3 text-right">Paid</th>
-                  <th className="py-2 text-right">Outstanding</th>
+                <tr className="bg-surface-2/50">
+                  <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                    Invoice #
+                  </th>
+                  <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                    Client
+                  </th>
+                  <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                    Next Due
+                  </th>
+                  <th className="px-4 pt-3.5 pb-2.5 text-right text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                    Total
+                  </th>
+                  <th className="px-4 pt-3.5 pb-2.5 text-right text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                    Paid
+                  </th>
+                  <th className="px-4 pt-3.5 pb-2.5 text-right text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint">
+                    Outstanding
+                  </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody>
                 {outstandingInvoices.map((inv) => (
-                  <tr key={inv.id}>
-                    <td className="py-2 pr-3 font-semibold">{inv.number}</td>
-                    <td className="py-2 pr-3">{inv.client?.name}</td>
-                    <td className="py-2 pr-3">
+                  <tr
+                    key={inv.id}
+                    className="transition-colors hover:bg-surface-2"
+                  >
+                    <td className="num border-t border-border px-4 py-[15px] text-[13px] font-semibold text-text">
+                      {inv.number}
+                    </td>
+                    <td className="border-t border-border px-4 py-[15px] text-[13px] text-text-2">
+                      {inv.client?.name}
+                    </td>
+                    <td className="border-t border-border px-4 py-[15px] text-[13px] text-muted">
                       {formatDate(inv.nextDueDate ?? inv.dueDate)}
                     </td>
-                    <td className="py-2 pr-3 text-right">
+                    <td className="num border-t border-border px-4 py-[15px] text-right text-[13px]">
                       {formatPaise(inv.total)}
                     </td>
-                    <td className="py-2 pr-3 text-right">
+                    <td className="num border-t border-border px-4 py-[15px] text-right text-[13px]">
                       {formatPaise(inv.paidAmount)}
                     </td>
-                    <td className="py-2 text-right font-bold text-rose-700">
+                    <td className="num border-t border-border px-4 py-[15px] text-right text-[13px] font-bold text-danger">
                       {formatPaise(inv.outstandingAmount)}
                     </td>
                   </tr>

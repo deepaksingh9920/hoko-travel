@@ -86,7 +86,7 @@ export function BusinessSettingsPage({
 
   if (role !== 'OWNER') {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+      <div className="rounded-[var(--radius-card)] border border-border bg-warning-soft p-6 text-sm font-medium text-warning">
         <strong>Access Restricted:</strong> Only business <strong>OWNER</strong>{' '}
         accounts can access or edit Business Settings.
       </div>
@@ -148,24 +148,18 @@ export function BusinessSettingsPage({
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-lg font-bold text-slate-900">Business Settings</h1>
-        <p className="text-xs text-slate-500">
-          Manage GST registration, bank & UPI details, numbering prefixes, and
-          invoice defaults.
-        </p>
-      </div>
+    <div className="animate-enter space-y-6">
+      <p className="text-xs text-muted">
+        Manage GST registration, bank &amp; UPI details, numbering prefixes, and
+        invoice defaults.
+      </p>
 
       {error && <ErrorBanner message={error} />}
 
-      <form
-        onSubmit={handleSave}
-        className="space-y-6 rounded-xl border border-slate-200 bg-white p-6"
-      >
+      <form onSubmit={handleSave} className="hk-card space-y-6 p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-text-2">
               Business Name *
             </label>
             <input
@@ -174,11 +168,11 @@ export function BusinessSettingsPage({
               disabled={!writeAllowed}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+              className="hk-input"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-text-2">
               GSTIN
             </label>
             <input
@@ -187,18 +181,18 @@ export function BusinessSettingsPage({
               disabled={!writeAllowed}
               value={gstin}
               onChange={(e) => setGstin(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase disabled:bg-slate-50"
+              className="hk-input num uppercase"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-text-2">
               State
             </label>
             <select
               disabled={!writeAllowed}
               value={stateCode}
               onChange={(e) => setStateCode(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+              className="hk-input"
             >
               <option value="">Select state...</option>
               {INDIAN_STATES.map((s) => (
@@ -209,7 +203,7 @@ export function BusinessSettingsPage({
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-text-2">
               Phone
             </label>
             <input
@@ -217,11 +211,11 @@ export function BusinessSettingsPage({
               disabled={!writeAllowed}
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+              className="hk-input num"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-text-2">
               Email
             </label>
             <input
@@ -229,11 +223,11 @@ export function BusinessSettingsPage({
               disabled={!writeAllowed}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+              className="hk-input"
             />
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
+            <label className="mb-1.5 block text-xs font-semibold text-text-2">
               Address
             </label>
             <input
@@ -241,18 +235,18 @@ export function BusinessSettingsPage({
               disabled={!writeAllowed}
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+              className="hk-input"
             />
           </div>
         </div>
 
-        <div className="border-t border-slate-100 pt-4">
-          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Bank & UPI Details
+        <div className="border-t border-border pt-5">
+          <h2 className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.12em] text-faint">
+            Bank &amp; UPI Details
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 UPI ID
               </label>
               <input
@@ -260,11 +254,11 @@ export function BusinessSettingsPage({
                 disabled={!writeAllowed}
                 value={upiId}
                 onChange={(e) => setUpiId(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+                className="hk-input"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 Bank Name
               </label>
               <input
@@ -272,11 +266,11 @@ export function BusinessSettingsPage({
                 disabled={!writeAllowed}
                 value={bankName}
                 onChange={(e) => setBankName(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+                className="hk-input"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 Bank Account No
               </label>
               <input
@@ -284,11 +278,11 @@ export function BusinessSettingsPage({
                 disabled={!writeAllowed}
                 value={bankAccountNo}
                 onChange={(e) => setBankAccountNo(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+                className="hk-input num"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 IFSC Code
               </label>
               <input
@@ -297,19 +291,19 @@ export function BusinessSettingsPage({
                 disabled={!writeAllowed}
                 value={bankIfsc}
                 onChange={(e) => setBankIfsc(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase disabled:bg-slate-50"
+                className="hk-input num uppercase"
               />
             </div>
           </div>
         </div>
 
-        <div className="border-t border-slate-100 pt-4">
-          <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Document Prefixes & Billing Defaults
+        <div className="border-t border-border pt-5">
+          <h2 className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.12em] text-faint">
+            Document Prefixes &amp; Billing Defaults
           </h2>
           <div className="grid gap-4 sm:grid-cols-4">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 Invoice Prefix
               </label>
               <input
@@ -318,11 +312,11 @@ export function BusinessSettingsPage({
                 disabled={!writeAllowed}
                 value={invoicePrefix}
                 onChange={(e) => setInvoicePrefix(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase disabled:bg-slate-50"
+                className="hk-input num uppercase"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 Proforma Prefix
               </label>
               <input
@@ -331,11 +325,11 @@ export function BusinessSettingsPage({
                 disabled={!writeAllowed}
                 value={proformaPrefix}
                 onChange={(e) => setProformaPrefix(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase disabled:bg-slate-50"
+                className="hk-input num uppercase"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 Receipt Prefix
               </label>
               <input
@@ -344,11 +338,11 @@ export function BusinessSettingsPage({
                 disabled={!writeAllowed}
                 value={receiptPrefix}
                 onChange={(e) => setReceiptPrefix(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase disabled:bg-slate-50"
+                className="hk-input num uppercase"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 Default Due Days
               </label>
               <input
@@ -358,55 +352,60 @@ export function BusinessSettingsPage({
                 disabled={!writeAllowed}
                 value={defaultDueDays}
                 onChange={(e) => setDefaultDueDays(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+                className="hk-input num"
               />
             </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-4 flex items-center gap-2">
             <input
               id="roundOffToggle"
               type="checkbox"
               disabled={!writeAllowed}
               checked={roundOff}
               onChange={(e) => setRoundOff(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-300"
+              className="h-4 w-4 accent-primary"
             />
-            <label htmlFor="roundOffToggle" className="text-xs text-slate-700">
+            <label htmlFor="roundOffToggle" className="text-xs font-medium text-text-2">
               Enable automatic nearest-rupee round-off on invoices
             </label>
           </div>
 
-          <div className="mt-3">
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-              Terms & Conditions
+          <div className="mt-4">
+            <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              Terms &amp; Conditions
             </label>
             <textarea
               rows={3}
               disabled={!writeAllowed}
               value={terms}
               onChange={(e) => setTerms(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-50"
+              className="hk-textarea"
             />
           </div>
         </div>
 
         {business && (
-          <div className="grid gap-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-600 sm:grid-cols-5">
+          <div className="grid gap-3 rounded-[var(--radius-ctrl)] border border-border bg-surface-2/60 p-3.5 text-xs text-muted sm:grid-cols-5">
             <div>
-              Country: <strong>{business.country}</strong>
+              Country: <strong className="text-text">{business.country}</strong>
             </div>
             <div>
-              Currency: <strong>{business.currency}</strong>
+              Currency:{' '}
+              <strong className="text-text">{business.currency}</strong>
             </div>
             <div>
-              Locale: <strong>{business.locale}</strong>
+              Locale: <strong className="text-text">{business.locale}</strong>
             </div>
             <div>
-              Timezone: <strong>{business.timezone}</strong>
+              Timezone:{' '}
+              <strong className="text-text">{business.timezone}</strong>
             </div>
             <div>
-              FY Start Month: <strong>April ({business.financialYearStartMonth})</strong>
+              FY Start:{' '}
+              <strong className="num text-text">
+                April ({business.financialYearStartMonth})
+              </strong>
             </div>
           </div>
         )}
@@ -414,7 +413,7 @@ export function BusinessSettingsPage({
         <button
           type="submit"
           disabled={saving || !writeAllowed}
-          className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+          className="hk-btn hk-btn-md hk-btn-primary"
         >
           {saving ? 'Saving...' : 'Save Business Settings'}
         </button>

@@ -48,7 +48,7 @@ export function SubscriptionPage({ role }: { role: MembershipRole }) {
 
   if (role !== 'OWNER') {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+      <div className="rounded-[var(--radius-card)] border border-border bg-warning-soft p-6 text-sm font-medium text-warning">
         <strong>Access Restricted:</strong> Only business <strong>OWNER</strong>{' '}
         accounts can view Subscription and billing plan details.
       </div>
@@ -68,69 +68,77 @@ export function SubscriptionPage({ role }: { role: MembershipRole }) {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-lg font-bold text-slate-900">
-          Subscription & Trial
-        </h1>
-        <p className="text-xs text-slate-500">
-          Server-enforced subscription status and plan catalog
-        </p>
-      </div>
+    <div className="animate-enter space-y-6">
+      <p className="text-xs text-muted">
+        Server-enforced subscription status and plan catalog
+      </p>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
+      <section className="hk-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-medium text-slate-500">Current State</p>
-            <div className="mt-1 flex items-center gap-2">
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-faint">
+              Current State
+            </p>
+            <div className="mt-1.5 flex items-center gap-2.5">
               <SubscriptionStatusBadge status={subscription.effectiveStatus} />
-              <span className="text-sm font-semibold text-slate-900">
-                Plan: {subscription.planCode || 'TRIAL'}
+              <span className="font-display text-sm font-bold text-text">
+                Plan: <span className="num">{subscription.planCode || 'TRIAL'}</span>
               </span>
             </div>
           </div>
           <div className="text-right text-xs">
-            <p className="text-slate-600">
+            <p className="text-muted">
               Write Operations:{' '}
               <strong
                 className={
-                  subscription.writeAllowed
-                    ? 'text-emerald-700'
-                    : 'text-rose-700'
+                  subscription.writeAllowed ? 'text-success' : 'text-danger'
                 }
               >
                 {subscription.writeAllowed ? 'Enabled' : 'Disabled (Read-Only)'}
               </strong>
             </p>
-            <p className="text-slate-500">
+            <p className="mt-0.5 text-muted">
               Trial Days Remaining:{' '}
-              <strong>{subscription.trialDaysRemaining}</strong>
+              <strong className="num text-text">
+                {subscription.trialDaysRemaining}
+              </strong>
             </p>
           </div>
         </div>
 
-        <div className="mt-4 grid gap-3 border-t border-slate-100 pt-4 text-xs text-slate-600 sm:grid-cols-4">
+        <div className="mt-5 grid gap-3 border-t border-border pt-4 text-xs text-muted sm:grid-cols-4">
           <div>
-            Trial Started: <strong>{formatDate(subscription.trialStartedAt)}</strong>
+            Trial Started:{' '}
+            <strong className="text-text">
+              {formatDate(subscription.trialStartedAt)}
+            </strong>
           </div>
           <div>
-            Trial Ends: <strong>{formatDate(subscription.trialEndsAt)}</strong>
+            Trial Ends:{' '}
+            <strong className="text-text">
+              {formatDate(subscription.trialEndsAt)}
+            </strong>
           </div>
           <div>
-            Licence Paid: <strong>{formatDate(subscription.licencePaidAt)}</strong>
+            Licence Paid:{' '}
+            <strong className="text-text">
+              {formatDate(subscription.licencePaidAt)}
+            </strong>
           </div>
           <div>
             Cloud Plan Until:{' '}
-            <strong>{formatDate(subscription.cloudPlanUntil)}</strong>
+            <strong className="text-text">
+              {formatDate(subscription.cloudPlanUntil)}
+            </strong>
           </div>
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <h2 className="mb-1 text-sm font-semibold text-slate-900">
+      <section className="hk-card p-6">
+        <h2 className="mb-1 text-[14px] font-extrabold text-text">
           Configured Plans Catalog
         </h2>
-        <p className="mb-4 text-xs text-slate-500">
+        <p className="mb-4 text-xs text-muted">
           Online payment gateway checkout and automated renewals are not enabled
           in V1.
         </p>
@@ -138,21 +146,21 @@ export function SubscriptionPage({ role }: { role: MembershipRole }) {
           {subscription.plansCatalog.map((plan) => (
             <div
               key={plan.code}
-              className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+              className="rounded-[var(--radius-card)] border border-border bg-surface-2/60 p-5"
             >
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-slate-900">
+                <span className="font-display text-sm font-bold text-text">
                   {plan.name}
                 </span>
-                <span className="text-sm font-bold text-slate-900">
+                <span className="num font-display text-base font-bold text-primary">
                   {formatPaise(plan.pricePaise)}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-muted">
                 Billing Cycle: {plan.billingCycleMonths} month(s) · Code:{' '}
-                {plan.code}
+                <span className="num">{plan.code}</span>
               </p>
-              <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-slate-700">
+              <ul className="mt-3 list-disc space-y-1 pl-4 text-xs text-text-2">
                 {plan.features.map((f) => (
                   <li key={f}>{f}</li>
                 ))}
@@ -162,28 +170,29 @@ export function SubscriptionPage({ role }: { role: MembershipRole }) {
         </div>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+      <section className="hk-card p-6">
+        <h2 className="mb-3 text-[14px] font-extrabold text-text">
           Purchase History ({purchases.length})
         </h2>
         {purchases.length === 0 ? (
-          <p className="text-xs text-slate-500">No purchases recorded yet.</p>
+          <p className="text-xs text-muted">No purchases recorded yet.</p>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-border">
             {purchases.map((p) => (
               <div
                 key={p.id}
-                className="flex items-center justify-between py-2 text-xs"
+                className="flex items-center justify-between py-2.5 text-xs"
               >
                 <div>
-                  <p className="font-semibold text-slate-900">
-                    {p.kind} · {p.ourInvoiceNumber || p.id}
+                  <p className="font-semibold text-text">
+                    {p.kind} ·{' '}
+                    <span className="num">{p.ourInvoiceNumber || p.id}</span>
                   </p>
-                  <p className="text-slate-500">
+                  <p className="text-muted">
                     Paid: {formatDate(p.paidAt ?? p.createdAt)}
                   </p>
                 </div>
-                <span className="font-semibold text-slate-900">
+                <span className="num font-bold text-text">
                   {formatPaise(p.amount + p.gst)}
                 </span>
               </div>

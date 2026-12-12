@@ -192,31 +192,18 @@ export function App() {
   return (
     <>
       {booting ? (
-        <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm text-slate-600">
+        <div className="flex min-h-screen items-center justify-center bg-bg text-sm text-muted">
           Loading Hoko Travel...
         </div>
       ) : !user ? (
-        <div className="min-h-screen bg-slate-50 px-4 py-6">
-          <div className="mx-auto max-w-lg text-right text-xs">
-            <span
-              className={`inline-block rounded-full px-2.5 py-0.5 font-medium ${
-                healthOk === true
-                  ? 'bg-emerald-50 text-emerald-700'
-                  : healthOk === false
-                    ? 'bg-rose-50 text-rose-700'
-                    : 'bg-slate-200 text-slate-600'
-              }`}
-            >
-              {healthText}
-            </span>
-          </div>
-          <AuthPage
-            sessionNotice={sessionNotice}
-            onAuthenticated={(res) => void handleAuthenticated(res)}
-          />
-        </div>
+        <AuthPage
+          sessionNotice={sessionNotice}
+          healthText={healthText}
+          healthOk={healthOk}
+          onAuthenticated={(res) => void handleAuthenticated(res)}
+        />
       ) : !activeBusinessId || creatingBusiness ? (
-        <div className="min-h-screen bg-slate-50 p-4 sm:p-8">
+        <div className="min-h-screen bg-bg p-4 sm:p-8">
           <OnboardingPage
             onBusinessCreated={(id) => void handleBusinessCreated(id)}
             onCancel={

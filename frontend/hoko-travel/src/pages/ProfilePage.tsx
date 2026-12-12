@@ -137,20 +137,15 @@ export function ProfilePage({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">
-            Account Profile
-          </h1>
-          <p className="text-xs text-slate-500">
-            Manage your personal account details and email verification
-          </p>
-        </div>
+    <div className="animate-enter space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-muted">
+          Manage your personal account details and email verification
+        </p>
         <button
           type="button"
           onClick={onLogout}
-          className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+          className="hk-btn hk-btn-sm hk-btn-danger"
         >
           Sign Out
         </button>
@@ -158,11 +153,11 @@ export function ProfilePage({
 
       {error && <ErrorBanner message={error} />}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
+      <section className="hk-card p-6">
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 Full Name *
               </label>
               <input
@@ -170,40 +165,40 @@ export function ProfilePage({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="hk-input"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 Phone
               </label>
               <input
                 type="tel"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="hk-input num"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 Email (Read-Only in V1)
               </label>
               <input
                 type="email"
                 disabled
                 value={profile?.email ?? ''}
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500"
+                className="hk-input"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-slate-700">
+              <label className="mb-1.5 block text-xs font-semibold text-text-2">
                 Last Login
               </label>
               <input
                 type="text"
                 disabled
                 value={formatDate(profile?.lastLoginAt)}
-                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500"
+                className="hk-input"
               />
             </div>
           </div>
@@ -211,24 +206,24 @@ export function ProfilePage({
           <button
             type="submit"
             disabled={saving}
-            className="rounded-lg bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            className="hk-btn hk-btn-md hk-btn-primary"
           >
             {saving ? 'Saving...' : 'Update Profile'}
           </button>
         </form>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-5">
-        <h2 className="mb-2 text-sm font-semibold text-slate-900">
+      <section className="hk-card p-6">
+        <h2 className="mb-2 text-[14px] font-extrabold text-text">
           Email Verification
         </h2>
         {profile?.emailVerifiedAt ? (
-          <p className="text-xs text-emerald-700">
+          <p className="text-xs font-semibold text-success">
             Verified on {formatDate(profile.emailVerifiedAt)}.
           </p>
         ) : (
           <div className="space-y-3">
-            <p className="text-xs text-amber-800">
+            <p className="text-xs text-warning">
               Verification pending. Automated email delivery is not configured
               in V1; generate a verification token below and confirm it.
             </p>
@@ -236,12 +231,12 @@ export function ProfilePage({
               type="button"
               disabled={verifying}
               onClick={() => void handleRequestVerification()}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="hk-btn hk-btn-sm hk-btn-outline"
             >
               Generate Verification Token
             </button>
             {verifyInfo && (
-              <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs text-slate-700">
+              <div className="rounded-[var(--radius-ctrl)] border border-border bg-surface-2 p-3 text-xs text-text-2">
                 {verifyInfo}
               </div>
             )}
@@ -252,12 +247,12 @@ export function ProfilePage({
                 value={verifyToken}
                 onChange={(e) => setVerifyToken(e.target.value)}
                 placeholder="Paste verification token..."
-                className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                className="hk-input-sm num flex-1"
               />
               <button
                 type="submit"
                 disabled={verifying}
-                className="rounded-lg bg-slate-900 px-4 py-1.5 text-xs font-semibold text-white"
+                className="hk-btn hk-btn-sm hk-btn-primary"
               >
                 Verify
               </button>
@@ -266,9 +261,9 @@ export function ProfilePage({
         )}
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-600">
-        <strong>Security & Credentials Note:</strong> Email change and password
-        change endpoints are not exposed by the V1 backend API yet.
+      <section className="rounded-[var(--radius-card)] border border-border bg-surface-2/60 p-4 text-xs text-muted">
+        <strong>Security &amp; Credentials Note:</strong> Email change and
+        password change endpoints are not exposed by the V1 backend API yet.
       </section>
     </div>
   );

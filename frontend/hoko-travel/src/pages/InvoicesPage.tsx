@@ -60,7 +60,6 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
 
-  // Builder state
   const [showBuilder, setShowBuilder] = useState(false);
   const [bookingId, setBookingId] = useState('');
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
@@ -205,7 +204,12 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
     for (let i = 0; i < schedules.length; i++) {
       const s = schedules[i];
       const amtPaise = parseRupeesToPaise(s.amountRupees);
-      if (!s.label.trim() || !s.dueDate || Number.isNaN(amtPaise) || amtPaise <= 0) {
+      if (
+        !s.label.trim() ||
+        !s.dueDate ||
+        Number.isNaN(amtPaise) ||
+        amtPaise <= 0
+      ) {
         setError(`Invalid payment schedule row ${i + 1}.`);
         return;
       }
@@ -265,7 +269,10 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
         );
       } else {
         await api.cancelInvoice(confirmAction.invoice.id);
-        onNotify('success', `Invoice ${confirmAction.invoice.number} cancelled.`);
+        onNotify(
+          'success',
+          `Invoice ${confirmAction.invoice.number} cancelled.`,
+        );
       }
       setConfirmAction(null);
       setRefreshTick((t) => t + 1);
@@ -280,20 +287,17 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="animate-enter space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">Invoices</h1>
-          <p className="text-xs text-slate-500">
-            Proforma & GST Tax Invoices with server-calculated CGST/SGST/IGST,
-            TCS, and round-off
-          </p>
-        </div>
+        <p className="text-xs text-muted">
+          Proforma &amp; GST Tax Invoices with server-calculated CGST/SGST/IGST,
+          TCS, and round-off
+        </p>
         <button
           type="button"
           disabled={!writeAllowed || bookings.length === 0}
           onClick={() => setShowBuilder((v) => !v)}
-          className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+          className="hk-btn hk-btn-md hk-btn-primary"
         >
           {showBuilder ? 'Hide Builder' : '+ Create Invoice'}
         </button>
@@ -302,13 +306,13 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
       {error && <ErrorBanner message={error} />}
 
       {showBuilder && (
-        <section className="rounded-xl border border-slate-300 bg-white p-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <section className="animate-enter hk-card">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-6 py-4">
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="text-[14px] font-extrabold text-text">
                 Create Proforma or Tax Invoice
               </h2>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11.5px] text-muted">
                 {taxRules?.disclaimer ??
                   'Server recalculates every amount in integer paise.'}
               </p>
@@ -317,24 +321,25 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
               <button
                 type="button"
                 onClick={populateLinesFromServices}
-                className="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-800 hover:bg-indigo-100"
+                className="hk-btn hk-btn-sm hk-btn-outline"
               >
-                Import Services from Booking ({selectedBooking.services?.length ?? 0})
+                Import Services from Booking (
+                {selectedBooking.services?.length ?? 0})
               </button>
             )}
           </div>
 
-          <form onSubmit={handleCreateInvoice} className="space-y-4">
+          <form onSubmit={handleCreateInvoice} className="space-y-5 p-6">
             <div className="grid gap-3 sm:grid-cols-4">
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-semibold text-text-2">
                   Booking *
                 </label>
                 <select
                   required
                   value={bookingId}
                   onChange={(e) => setBookingId(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="hk-input-sm w-full"
                 >
                   {bookings.map((b) => (
                     <option key={b.id} value={b.id}>
@@ -344,26 +349,26 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-semibold text-text-2">
                   Document Type
                 </label>
                 <select
                   value={docType}
                   onChange={(e) => setDocType(e.target.value as InvoiceDocType)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="hk-input-sm w-full"
                 >
                   <option value="PROFORMA">PROFORMA (PI)</option>
                   <option value="TAX_INVOICE">TAX_INVOICE (INV)</option>
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-semibold text-text-2">
                   Place of Supply
                 </label>
                 <select
                   value={placeOfSupply}
                   onChange={(e) => setPlaceOfSupply(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs"
+                  className="hk-input-sm w-full"
                 >
                   <option value="">Auto from Client/Agency</option>
                   {INDIAN_STATES.map((s) => (
@@ -376,9 +381,9 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
             </div>
 
             {/* Invoice Lines */}
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                <h3 className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-faint">
                   Invoice Lines
                 </h3>
                 <button
@@ -398,7 +403,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                       },
                     ])
                   }
-                  className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700"
+                  className="hk-btn hk-btn-sm hk-btn-outline"
                 >
                   + Add Line
                 </button>
@@ -407,7 +412,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
               {lines.map((line, idx) => (
                 <div
                   key={idx}
-                  className="grid gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2.5 sm:grid-cols-8"
+                  className="grid gap-2 rounded-[var(--radius-ctrl)] border border-border bg-surface-2/60 p-3 sm:grid-cols-8"
                 >
                   <input
                     type="text"
@@ -416,12 +421,14 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                     onChange={(e) =>
                       setLines((prev) =>
                         prev.map((row, i) =>
-                          i === idx ? { ...row, description: e.target.value } : row,
+                          i === idx
+                            ? { ...row, description: e.target.value }
+                            : row,
                         ),
                       )
                     }
                     placeholder="Description *"
-                    className="rounded border border-slate-300 bg-white px-2 py-1.5 text-xs sm:col-span-2"
+                    className="hk-input-sm sm:col-span-2"
                   />
                   <input
                     type="text"
@@ -434,7 +441,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                       )
                     }
                     placeholder="HSN/SAC"
-                    className="rounded border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                    className="hk-input-sm num"
                   />
                   <input
                     type="number"
@@ -450,7 +457,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                     }
                     placeholder="Qty"
                     title="Quantity"
-                    className="rounded border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                    className="hk-input-sm num"
                   />
                   <input
                     type="text"
@@ -459,13 +466,15 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                     onChange={(e) =>
                       setLines((prev) =>
                         prev.map((row, i) =>
-                          i === idx ? { ...row, rateRupees: e.target.value } : row,
+                          i === idx
+                            ? { ...row, rateRupees: e.target.value }
+                            : row,
                         ),
                       )
                     }
                     placeholder="Rate (INR)"
                     title="Unit Rate in INR"
-                    className="rounded border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                    className="hk-input-sm num"
                   />
                   <input
                     type="text"
@@ -481,7 +490,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                     }
                     placeholder="Disc (INR)"
                     title="Discount in INR"
-                    className="rounded border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                    className="hk-input-sm num"
                   />
                   <select
                     value={line.gstTreatment}
@@ -497,12 +506,12 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                         ),
                       )
                     }
-                    className="rounded border border-slate-300 bg-white px-2 py-1.5 text-xs"
+                    className="hk-input-sm"
                   >
                     <option value="TAXABLE">TAXABLE</option>
                     <option value="PASS_THROUGH">PASS_THROUGH</option>
                   </select>
-                  <div className="flex gap-1">
+                  <div className="flex gap-1.5">
                     <input
                       type="text"
                       disabled={line.gstTreatment === 'PASS_THROUGH'}
@@ -522,7 +531,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                       }
                       placeholder="GST %"
                       title="GST Rate %"
-                      className="min-w-0 flex-1 rounded border border-slate-300 bg-white px-2 py-1.5 text-xs disabled:bg-slate-100"
+                      className="hk-input-sm num min-w-0 flex-1"
                     />
                     {lines.length > 1 && (
                       <button
@@ -530,7 +539,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                         onClick={() =>
                           setLines((prev) => prev.filter((_, i) => i !== idx))
                         }
-                        className="rounded border border-rose-200 px-2 text-xs text-rose-700"
+                        className="hk-btn hk-btn-sm hk-btn-danger px-2.5"
                       >
                         ✕
                       </button>
@@ -541,9 +550,9 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
             </div>
 
             {/* Optional Payment Schedule */}
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+                <h3 className="text-[11px] font-extrabold uppercase tracking-[0.12em] text-faint">
                   Payment Schedule (Optional)
                 </h3>
                 <button
@@ -558,7 +567,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                       },
                     ])
                   }
-                  className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700"
+                  className="hk-btn hk-btn-sm hk-btn-outline"
                 >
                   + Add Schedule Row
                 </button>
@@ -577,7 +586,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                       )
                     }
                     placeholder="Label (Advance / Balance)"
-                    className="rounded border border-slate-300 px-2.5 py-1.5 text-xs"
+                    className="hk-input-sm"
                   />
                   <input
                     type="date"
@@ -590,7 +599,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                         ),
                       )
                     }
-                    className="rounded border border-slate-300 px-2.5 py-1.5 text-xs"
+                    className="hk-input-sm num"
                   />
                   <input
                     type="text"
@@ -604,14 +613,14 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                       )
                     }
                     placeholder="Amount (INR)"
-                    className="rounded border border-slate-300 px-2.5 py-1.5 text-xs"
+                    className="hk-input-sm num"
                   />
                   <button
                     type="button"
                     onClick={() =>
                       setSchedules((prev) => prev.filter((_, i) => i !== idx))
                     }
-                    className="rounded border border-rose-200 px-2.5 py-1.5 text-xs text-rose-700"
+                    className="hk-btn hk-btn-sm hk-btn-danger"
                   >
                     Remove
                   </button>
@@ -621,29 +630,29 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
 
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-semibold text-text-2">
                   Due Date (optional)
                 </label>
                 <input
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                  className="hk-input-sm num w-full"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-semibold text-text-2">
                   TCS % (configurable rule)
                 </label>
                 <input
                   type="text"
                   value={tcsPercent}
                   onChange={(e) => setTcsPercent(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                  className="hk-input-sm num w-full"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium text-slate-700">
+                <label className="mb-1.5 block text-xs font-semibold text-text-2">
                   Notes
                 </label>
                 <input
@@ -651,7 +660,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Optional invoice notes"
-                  className="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+                  className="hk-input-sm w-full"
                 />
               </div>
             </div>
@@ -659,7 +668,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              className="hk-btn hk-btn-md hk-btn-primary"
             >
               {submitting
                 ? 'Calculating & Saving on Server...'
@@ -670,21 +679,21 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
       )}
 
       {/* Invoice Listing */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4">
+      <section className="hk-card">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             setPage(1);
             setAppliedSearch(search.trim());
           }}
-          className="mb-4 flex flex-wrap gap-2"
+          className="flex flex-wrap gap-2 border-b border-border px-4 py-3.5"
         >
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search invoice number or client..."
-            className="min-w-[220px] flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+            className="hk-input-sm min-w-[220px] flex-1"
           />
           <select
             value={docTypeFilter}
@@ -692,89 +701,107 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
               setDocTypeFilter(e.target.value as '' | InvoiceDocType);
               setPage(1);
             }}
-            className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs"
+            className="hk-input-sm"
           >
             <option value="">All Types</option>
             <option value="PROFORMA">Proforma</option>
             <option value="TAX_INVOICE">Tax Invoice</option>
           </select>
-          <button
-            type="submit"
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-          >
+          <button type="submit" className="hk-btn hk-btn-sm hk-btn-outline">
             Filter
           </button>
         </form>
 
         {loading ? (
-          <LoadingSkeleton rows={5} />
+          <div className="p-4">
+            <LoadingSkeleton rows={5} />
+          </div>
         ) : invoices.length === 0 ? (
-          <EmptyState
-            title="No invoices found"
-            description="Create a proforma or tax invoice for a booking."
-          />
+          <div className="p-4">
+            <EmptyState
+              title="No invoices found"
+              description="Create a proforma or tax invoice for a booking."
+            />
+          </div>
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500">
-                    <th className="py-2 pr-3 font-semibold">Invoice #</th>
-                    <th className="py-2 pr-3 font-semibold">Client / Booking</th>
-                    <th className="py-2 pr-3 font-semibold">Dates</th>
-                    <th className="py-2 pr-3 font-semibold">Total</th>
-                    <th className="py-2 pr-3 font-semibold">Paid / Due</th>
-                    <th className="py-2 pr-3 font-semibold">Status</th>
-                    <th className="py-2 text-right font-semibold">Actions</th>
+                  <tr className="bg-surface-2/50">
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Invoice #
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Client / Booking
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Dates
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Total
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Paid / Due
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Status
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-right text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody>
                   {invoices.map((inv) => (
-                    <tr key={inv.id} className="hover:bg-slate-50">
-                      <td className="py-2.5 pr-3">
+                    <tr
+                      key={inv.id}
+                      className="transition-colors hover:bg-surface-2"
+                    >
+                      <td className="border-t border-border px-4 py-[15px] text-[13px]">
                         <button
                           type="button"
                           onClick={() => navigateTo('invoices', inv.id)}
-                          className="font-semibold text-indigo-700 hover:underline"
+                          className="num font-bold text-primary hover:underline"
                         >
                           {inv.number}
                         </button>
-                        <p className="text-[10px] text-slate-500">
+                        <p className="text-[10.5px] text-muted">
                           {inv.docType}
                           {inv.proformaNumber
                             ? ` (from ${inv.proformaNumber})`
                             : ''}
                         </p>
                       </td>
-                      <td className="py-2.5 pr-3">
-                        <p className="font-medium text-slate-900">
+                      <td className="border-t border-border px-4 py-[15px] text-[13px]">
+                        <p className="font-semibold text-text">
                           {inv.client?.name}
                         </p>
-                        <p className="text-slate-500">{inv.booking?.title}</p>
+                        <p className="text-muted">{inv.booking?.title}</p>
                       </td>
-                      <td className="py-2.5 pr-3 text-slate-600">
+                      <td className="border-t border-border px-4 py-[15px] text-[12.5px] text-muted">
                         <p>Inv: {formatDate(inv.invoiceDate)}</p>
                         <p>Due: {formatDate(inv.dueDate)}</p>
                       </td>
-                      <td className="py-2.5 pr-3 font-semibold text-slate-900">
+                      <td className="num border-t border-border px-4 py-[15px] text-[13px] font-bold text-text">
                         {formatPaise(inv.total)}
                       </td>
-                      <td className="py-2.5 pr-3 text-slate-700">
+                      <td className="num border-t border-border px-4 py-[15px] text-[12.5px] text-text-2">
                         <p>Paid: {formatPaise(inv.paidAmount)}</p>
                         <p>Due: {formatPaise(inv.outstandingAmount)}</p>
                       </td>
-                      <td className="py-2.5 pr-3">
+                      <td className="border-t border-border px-4 py-[15px]">
                         <PaymentStatusBadge
                           status={inv.paymentStatus}
                           cancelled={Boolean(inv.cancelledAt)}
                         />
                       </td>
-                      <td className="py-2.5 text-right">
-                        <div className="inline-flex flex-wrap justify-end gap-1">
+                      <td className="border-t border-border px-4 py-[15px] text-right">
+                        <div className="inline-flex flex-wrap justify-end gap-1.5">
                           <button
                             type="button"
                             onClick={() => navigateTo('invoices', inv.id)}
-                            className="rounded border border-slate-300 px-2 py-1 text-[11px] font-medium text-slate-700"
+                            className="hk-btn hk-btn-sm hk-btn-outline h-7 px-2.5 text-[11px]"
                           >
                             View
                           </button>
@@ -783,9 +810,12 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                               type="button"
                               disabled={!writeAllowed}
                               onClick={() =>
-                                setConfirmAction({ kind: 'convert', invoice: inv })
+                                setConfirmAction({
+                                  kind: 'convert',
+                                  invoice: inv,
+                                })
                               }
-                              className="rounded border border-indigo-200 bg-indigo-50 px-2 py-1 text-[11px] font-medium text-indigo-700 disabled:opacity-40"
+                              className="hk-btn hk-btn-sm hk-btn-primary h-7 px-2.5 text-[11px]"
                             >
                               Convert
                             </button>
@@ -795,9 +825,12 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                               type="button"
                               disabled={!writeAllowed}
                               onClick={() =>
-                                setConfirmAction({ kind: 'cancel', invoice: inv })
+                                setConfirmAction({
+                                  kind: 'cancel',
+                                  invoice: inv,
+                                })
                               }
-                              className="rounded border border-rose-200 px-2 py-1 text-[11px] text-rose-700 disabled:opacity-40"
+                              className="hk-btn hk-btn-sm hk-btn-danger h-7 px-2.5 text-[11px]"
                             >
                               Cancel
                             </button>

@@ -4,7 +4,7 @@ export function LoadingSkeleton({ rows = 4 }: { rows?: number }) {
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="h-12 animate-pulse rounded-xl border border-slate-200 bg-slate-100"
+          className="skeleton-shimmer h-12 rounded-[var(--radius-ctrl)] border border-border"
         />
       ))}
     </div>
@@ -21,9 +21,9 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
-      <p className="text-sm font-semibold text-slate-900">{title}</p>
-      <p className="mt-1 text-xs text-slate-500">{description}</p>
+    <div className="rounded-[var(--radius-card)] border border-dashed border-border-strong bg-surface-2/60 p-8 text-center">
+      <p className="font-display text-sm font-bold text-text">{title}</p>
+      <p className="mt-1 text-xs text-muted">{description}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -39,14 +39,14 @@ export function ErrorBanner({
   return (
     <div
       role="alert"
-      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-ctrl)] border border-border bg-danger-soft px-4 py-3 text-xs font-semibold text-danger"
     >
       <span>{message}</span>
       {onRetry && (
         <button
           type="button"
           onClick={onRetry}
-          className="rounded-lg border border-rose-300 bg-white px-3 py-1 font-medium text-rose-800 hover:bg-rose-100"
+          className="hk-btn hk-btn-sm hk-btn-outline"
         >
           Retry
         </button>
@@ -67,17 +67,18 @@ export function PaginationBar({
   onPageChange: (nextPage: number) => void;
 }) {
   return (
-    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-600">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface-2/50 px-4 py-3 text-xs text-muted">
       <span>
-        Page <strong>{page}</strong> of <strong>{totalPages}</strong> ({total}{' '}
-        records)
+        Page <strong className="num text-text">{page}</strong> of{' '}
+        <strong className="num text-text">{totalPages}</strong> (
+        <span className="num">{total}</span> records)
       </span>
       <div className="flex gap-2">
         <button
           type="button"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+          className="hk-btn hk-btn-sm hk-btn-outline"
         >
           Previous
         </button>
@@ -85,7 +86,7 @@ export function PaginationBar({
           type="button"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-1 font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+          className="hk-btn hk-btn-sm hk-btn-outline"
         >
           Next
         </button>

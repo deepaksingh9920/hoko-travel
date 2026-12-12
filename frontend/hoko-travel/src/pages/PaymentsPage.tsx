@@ -38,7 +38,6 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
   const [error, setError] = useState<string | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
 
-  // Record payment form
   const [selectedInvoiceId, setSelectedInvoiceId] = useState('');
   const [amountRupees, setAmountRupees] = useState('');
   const [mode, setMode] = useState<PaymentMode>('UPI');
@@ -47,7 +46,6 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
   const [note, setNote] = useState('');
   const [recording, setRecording] = useState(false);
 
-  // Receipt detail modal
   const [receiptDetail, setReceiptDetail] = useState<ReceiptDetail | null>(
     null,
   );
@@ -74,8 +72,8 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
           const nextId = valid ? prev : payable[0]?.id ?? '';
           const nextInv = payable.find((i) => i.id === nextId);
           if (nextInv) {
-            setAmountRupees((cur) =>
-              cur || paiseToRupeeInput(nextInv.outstandingAmount),
+            setAmountRupees(
+              (cur) => cur || paiseToRupeeInput(nextInv.outstandingAmount),
             );
           }
           return nextId;
@@ -173,26 +171,21 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-lg font-bold text-slate-900">
-          Payments & Receipts
-        </h1>
-        <p className="text-xs text-slate-500">
-          Record advance, partial, or balance payments and view official
-          numbered receipts (`RCP/...`)
-        </p>
-      </div>
+    <div className="animate-enter space-y-6">
+      <p className="text-xs text-muted">
+        Record advance, partial, or balance payments and view official numbered
+        receipts (<span className="num">RCP/...</span>)
+      </p>
 
       {error && <ErrorBanner message={error} />}
 
       {/* Record Payment Card */}
-      <section className="no-print rounded-xl border border-slate-200 bg-white p-5">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+      <section className="no-print hk-card p-6">
+        <h2 className="mb-3 text-[14px] font-extrabold text-text">
           Record Payment
         </h2>
         {openInvoices.length === 0 ? (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted">
             No unpaid or partially paid invoices awaiting collection.
           </p>
         ) : (
@@ -201,7 +194,7 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
             className="grid gap-3 sm:grid-cols-6"
           >
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-[11px] font-medium text-slate-600">
+              <label className="mb-1 block text-[11px] font-semibold text-muted">
                 Invoice *
               </label>
               <select
@@ -216,7 +209,7 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
                     setAmountRupees(paiseToRupeeInput(inv.outstandingAmount));
                   }
                 }}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs"
+                className="hk-input-sm w-full"
               >
                 {openInvoices.map((inv) => (
                   <option key={inv.id} value={inv.id}>
@@ -227,7 +220,7 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-slate-600">
+              <label className="mb-1 block text-[11px] font-semibold text-muted">
                 Amount (INR) *
               </label>
               <input
@@ -236,18 +229,18 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
                 disabled={!writeAllowed}
                 value={amountRupees}
                 onChange={(e) => setAmountRupees(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs"
+                className="hk-input-sm num w-full"
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-slate-600">
+              <label className="mb-1 block text-[11px] font-semibold text-muted">
                 Mode *
               </label>
               <select
                 disabled={!writeAllowed}
                 value={mode}
                 onChange={(e) => setMode(e.target.value as PaymentMode)}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs"
+                className="hk-input-sm w-full"
               >
                 <option value="UPI">UPI</option>
                 <option value="BANK">BANK</option>
@@ -258,7 +251,7 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-medium text-slate-600">
+              <label className="mb-1 block text-[11px] font-semibold text-muted">
                 Payment Date
               </label>
               <input
@@ -266,14 +259,14 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
                 disabled={!writeAllowed}
                 value={paymentDate}
                 onChange={(e) => setPaymentDate(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-2 text-xs"
+                className="hk-input-sm num w-full"
               />
             </div>
             <div className="flex items-end">
               <button
                 type="submit"
                 disabled={recording || !writeAllowed}
-                className="w-full rounded-lg bg-emerald-700 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+                className="hk-btn hk-btn-sm hk-btn-primary h-[36px] w-full"
               >
                 {recording ? 'Saving...' : 'Issue Receipt'}
               </button>
@@ -284,7 +277,7 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
               value={reference}
               onChange={(e) => setReference(e.target.value)}
               placeholder="Transaction Reference / UTR"
-              className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs sm:col-span-3"
+              className="hk-input-sm sm:col-span-3"
             />
             <input
               type="text"
@@ -292,7 +285,7 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Note (e.g. Balance settlement)"
-              className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs sm:col-span-3"
+              className="hk-input-sm sm:col-span-3"
             />
           </form>
         )}
@@ -300,17 +293,17 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
 
       {/* Receipt Printable Detail */}
       {receiptDetail && (
-        <article className="print-container rounded-2xl border border-emerald-300 bg-white p-6 shadow-xs">
-          <div className="mb-4 flex items-start justify-between border-b border-slate-200 pb-3">
+        <article className="animate-enter print-container hk-card border-primary-border p-6">
+          <div className="mb-4 flex items-start justify-between border-b border-border pb-3">
             <div>
-              <p className="text-xs font-semibold uppercase text-emerald-700">
+              <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-success">
                 Payment Receipt
               </p>
-              <h2 className="text-lg font-bold text-slate-900">
+              <h2 className="num font-display text-lg font-bold text-text">
                 {receiptDetail.receiptNumber}
               </h2>
               {receiptDetail.voidedAt && (
-                <span className="mt-1 inline-block rounded bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-800">
+                <span className="mt-1 inline-block rounded-full bg-danger-soft px-2.5 py-0.5 text-xs font-extrabold text-danger">
                   VOIDED ON {formatDate(receiptDetail.voidedAt)}
                 </span>
               )}
@@ -319,14 +312,14 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700"
+                className="hk-btn hk-btn-sm hk-btn-outline"
               >
                 Print Receipt
               </button>
               <button
                 type="button"
                 onClick={() => setReceiptDetail(null)}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-600"
+                className="hk-btn hk-btn-sm hk-btn-ghost"
               >
                 Close
               </button>
@@ -335,39 +328,44 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
 
           <div className="grid gap-4 text-xs sm:grid-cols-3">
             <div>
-              <p className="font-semibold text-slate-500">Issued By</p>
-              <p className="font-bold text-slate-900">
+              <p className="text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-faint">
+                Issued By
+              </p>
+              <p className="mt-1 font-bold text-text">
                 {receiptDetail.business.name}
               </p>
-              <p className="text-slate-500">
+              <p className="num text-muted">
                 {receiptDetail.business.gstin || ''}
               </p>
-              <p className="text-slate-500">
+              <p className="text-muted">
                 {receiptDetail.business.address || ''}
               </p>
             </div>
             <div>
-              <p className="font-semibold text-slate-500">Received From</p>
-              <p className="font-bold text-slate-900">
+              <p className="text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-faint">
+                Received From
+              </p>
+              <p className="mt-1 font-bold text-text">
                 {receiptDetail.invoice.client.name}
               </p>
-              <p className="text-slate-500">
-                Invoice: {receiptDetail.invoice.number}
+              <p className="text-muted">
+                Invoice:{' '}
+                <span className="num">{receiptDetail.invoice.number}</span>
               </p>
-              <p className="text-slate-500">
+              <p className="text-muted">
                 Booking: {receiptDetail.invoice.booking.title}
               </p>
             </div>
             <div className="sm:text-right">
-              <p className="text-slate-500">Amount Received</p>
-              <p className="text-xl font-bold text-emerald-700">
+              <p className="text-muted">Amount Received</p>
+              <p className="num font-display text-xl font-bold text-success">
                 {formatPaise(receiptDetail.amount)}
               </p>
-              <p className="text-slate-600">
+              <p className="text-text-2">
                 {formatDate(receiptDetail.paymentDate)} · {receiptDetail.mode}
               </p>
               {receiptDetail.reference && (
-                <p className="text-slate-500">Ref: {receiptDetail.reference}</p>
+                <p className="num text-muted">Ref: {receiptDetail.reference}</p>
               )}
             </div>
           </div>
@@ -375,95 +373,107 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
       )}
 
       {/* Receipts Table */}
-      <section className="no-print rounded-xl border border-slate-200 bg-white p-4">
+      <section className="no-print hk-card">
         <form
           onSubmit={(e) => {
             e.preventDefault();
             setPage(1);
             setAppliedSearch(search.trim());
           }}
-          className="mb-4 flex gap-2"
+          className="flex gap-2 border-b border-border px-4 py-3.5"
         >
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search receipt number or invoice number..."
-            className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+            className="hk-input-sm flex-1"
           />
-          <button
-            type="submit"
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700"
-          >
+          <button type="submit" className="hk-btn hk-btn-sm hk-btn-outline">
             Search
           </button>
         </form>
 
         {loading ? (
-          <LoadingSkeleton rows={4} />
+          <div className="p-4">
+            <LoadingSkeleton rows={4} />
+          </div>
         ) : receipts.length === 0 ? (
-          <EmptyState
-            title="No receipts yet"
-            description="Record a payment against any invoice to generate a numbered receipt."
-          />
+          <div className="p-4">
+            <EmptyState
+              title="No receipts yet"
+              description="Record a payment against any invoice to generate a numbered receipt."
+            />
+          </div>
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500">
-                    <th className="py-2 pr-3 font-semibold">Receipt #</th>
-                    <th className="py-2 pr-3 font-semibold">Invoice / Client</th>
-                    <th className="py-2 pr-3 font-semibold">Date & Mode</th>
-                    <th className="py-2 pr-3 font-semibold">Amount</th>
-                    <th className="py-2 text-right font-semibold">Actions</th>
+                  <tr className="bg-surface-2/50">
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Receipt #
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Invoice / Client
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Date &amp; Mode
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Amount
+                    </th>
+                    <th className="px-4 pt-3.5 pb-2.5 text-right text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-faint whitespace-nowrap">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody>
                   {receipts.map((r) => (
-                    <tr key={r.id} className="hover:bg-slate-50">
-                      <td className="py-2.5 pr-3 font-semibold text-slate-900">
+                    <tr
+                      key={r.id}
+                      className="transition-colors hover:bg-surface-2"
+                    >
+                      <td className="num border-t border-border px-4 py-[15px] text-[13px] font-semibold text-text">
                         {r.receiptNumber}{' '}
                         {r.voidedAt && (
-                          <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] text-rose-800">
+                          <span className="ml-1 rounded-full bg-danger-soft px-2 py-0.5 text-[10px] font-extrabold text-danger">
                             VOIDED
                           </span>
                         )}
                       </td>
-                      <td className="py-2.5 pr-3">
+                      <td className="border-t border-border px-4 py-[15px] text-[13px]">
                         <button
                           type="button"
                           onClick={() =>
                             r.invoice?.id &&
                             navigateTo('invoices', r.invoice.id)
                           }
-                          className="font-medium text-indigo-700 hover:underline"
+                          className="num font-bold text-primary hover:underline"
                         >
                           {r.invoice?.number}
                         </button>
-                        <p className="text-slate-500">
-                          {r.invoice?.client?.name}
-                        </p>
+                        <p className="text-muted">{r.invoice?.client?.name}</p>
                       </td>
-                      <td className="py-2.5 pr-3 text-slate-600">
+                      <td className="border-t border-border px-4 py-[15px] text-[13px] text-muted">
                         {formatDate(r.paymentDate)} · {r.mode}
                         {r.reference ? ` (${r.reference})` : ''}
                       </td>
                       <td
-                        className={`py-2.5 pr-3 font-semibold ${
+                        className={`num border-t border-border px-4 py-[15px] text-[13px] font-bold ${
                           r.voidedAt
-                            ? 'text-slate-400 line-through'
-                            : 'text-emerald-700'
+                            ? 'text-faint line-through'
+                            : 'text-success'
                         }`}
                       >
                         {formatPaise(r.amount)}
                       </td>
-                      <td className="py-2.5 text-right">
+                      <td className="border-t border-border px-4 py-[15px] text-right">
                         <div className="inline-flex gap-1.5">
                           <button
                             type="button"
                             onClick={() => void openReceipt(r.id)}
-                            className="rounded border border-slate-300 px-2 py-1 text-[11px] font-medium text-slate-700"
+                            className="hk-btn hk-btn-sm hk-btn-outline h-7 px-2.5 text-[11px]"
                           >
                             View Receipt
                           </button>
@@ -472,7 +482,7 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
                               type="button"
                               disabled={!writeAllowed}
                               onClick={() => setVoidTarget(r)}
-                              className="rounded border border-rose-200 px-2 py-1 text-[11px] text-rose-700 disabled:opacity-40"
+                              className="hk-btn hk-btn-sm hk-btn-danger h-7 px-2.5 text-[11px]"
                             >
                               Void
                             </button>

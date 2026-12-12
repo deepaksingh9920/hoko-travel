@@ -55,7 +55,9 @@ export function TeamPage({
       .catch((err: unknown) => {
         if (!active) return;
         setError(
-          err instanceof ApiError ? err.message : 'Failed to load team members',
+          err instanceof ApiError
+            ? err.message
+            : 'Failed to load team members',
         );
       })
       .finally(() => {
@@ -69,7 +71,7 @@ export function TeamPage({
 
   if (role !== 'OWNER') {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+      <div className="rounded-[var(--radius-card)] border border-border bg-warning-soft p-6 text-sm font-medium text-warning">
         <strong>Access Restricted:</strong> Only business <strong>OWNER</strong>{' '}
         accounts can manage team members and roles.
       </div>
@@ -138,18 +140,15 @@ export function TeamPage({
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-lg font-bold text-slate-900">Team Management</h1>
-        <p className="text-xs text-slate-500">
-          Invite staff or co-owners and manage active memberships.
-        </p>
-      </div>
+    <div className="animate-enter space-y-6">
+      <p className="text-xs text-muted">
+        Invite staff or co-owners and manage active memberships.
+      </p>
 
       {error && <ErrorBanner message={error} />}
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">
+      <section className="hk-card p-6">
+        <h2 className="mb-3 text-[14px] font-extrabold text-text">
           Invite Team Member
         </h2>
         <form
@@ -163,7 +162,7 @@ export function TeamPage({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Email address *"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+            className="hk-input-sm"
           />
           <input
             type="text"
@@ -171,7 +170,7 @@ export function TeamPage({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Full name (if new user)"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+            className="hk-input-sm"
           />
           <input
             type="tel"
@@ -179,13 +178,13 @@ export function TeamPage({
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="Phone (optional)"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+            className="hk-input-sm num"
           />
           <select
             disabled={!writeAllowed}
             value={inviteRole}
             onChange={(e) => setInviteRole(e.target.value as MembershipRole)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-xs"
+            className="hk-input-sm"
           >
             <option value="STAFF">STAFF</option>
             <option value="OWNER">OWNER</option>
@@ -193,46 +192,53 @@ export function TeamPage({
           <button
             type="submit"
             disabled={inviting || !writeAllowed}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            className="hk-btn hk-btn-sm hk-btn-primary h-[36px]"
           >
             {inviting ? 'Inviting...' : 'Invite Member'}
           </button>
         </form>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-white p-4">
-        <h2 className="mb-3 text-sm font-semibold text-slate-900">
-          Active Members ({members.length})
-        </h2>
+      <section className="hk-card">
+        <div className="border-b border-border px-6 py-4">
+          <h2 className="text-[14px] font-extrabold text-text">
+            Active Members ({members.length})
+          </h2>
+        </div>
         {loading ? (
-          <LoadingSkeleton rows={3} />
+          <div className="p-4">
+            <LoadingSkeleton rows={3} />
+          </div>
         ) : members.length === 0 ? (
-          <EmptyState
-            title="No team members"
-            description="Invite staff members using the form above."
-          />
+          <div className="p-4">
+            <EmptyState
+              title="No team members"
+              description="Invite staff members using the form above."
+            />
+          </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-border px-6">
             {members.map((m) => (
               <div
                 key={m.id}
-                className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs"
+                className="flex flex-wrap items-center justify-between gap-3 py-3.5 text-xs"
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold text-text">
                       {m.user.name}
                     </span>
                     <RoleBadge role={m.role} />
                     {m.user.id === currentUserId && (
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">
+                      <span className="rounded-full bg-surface-2 px-2 py-0.5 text-[10px] font-bold text-muted">
                         You
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 text-slate-500">
-                    {m.user.email} · {m.user.phone || 'No phone'} · Joined{' '}
-                    {formatDate(m.createdAt)}
+                  <p className="mt-1 text-muted">
+                    {m.user.email} ·{' '}
+                    <span className="num">{m.user.phone || 'No phone'}</span> ·
+                    Joined {formatDate(m.createdAt)}
                   </p>
                 </div>
 
@@ -244,7 +250,7 @@ export function TeamPage({
                     onChange={(e) =>
                       void handleRoleChange(m, e.target.value as MembershipRole)
                     }
-                    className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs"
+                    className="hk-input-sm h-8"
                   >
                     <option value="STAFF">STAFF</option>
                     <option value="OWNER">OWNER</option>
@@ -253,7 +259,7 @@ export function TeamPage({
                     type="button"
                     disabled={!writeAllowed}
                     onClick={() => setRemovingMember(m)}
-                    className="rounded-lg border border-rose-200 px-2.5 py-1 text-rose-700 hover:bg-rose-50 disabled:opacity-40"
+                    className="hk-btn hk-btn-sm hk-btn-danger h-8 px-2.5 text-[11px]"
                   >
                     Remove
                   </button>
