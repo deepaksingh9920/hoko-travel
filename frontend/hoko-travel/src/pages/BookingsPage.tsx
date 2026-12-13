@@ -455,7 +455,16 @@ export function BookingsPage({
   };
 
   return (
-    <div className="animate-enter space-y-6">
+    <div className="animate-enter space-y-5">
+      <section className="page-hero p-5 sm:p-6">
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="section-kicker mb-1.5">Operations</p>
+            <h2 className="page-title">Bookings</h2>
+            <p className="mt-2 text-[13px] leading-6 text-muted">Track trips, travellers, and service items for every client booking.</p>
+          </div>
+        </div>
+      </section>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted">
           Manage trips, travellers, and service details (Flight, Visa, Passport,
@@ -548,7 +557,7 @@ export function BookingsPage({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Booking Title *
               </label>
               <input
@@ -562,7 +571,7 @@ export function BookingsPage({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Destination
               </label>
               <input
@@ -575,7 +584,7 @@ export function BookingsPage({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Travel Start
               </label>
               <input
@@ -587,7 +596,7 @@ export function BookingsPage({
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Travel End
               </label>
               <input
@@ -599,7 +608,7 @@ export function BookingsPage({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Notes
               </label>
               <textarea

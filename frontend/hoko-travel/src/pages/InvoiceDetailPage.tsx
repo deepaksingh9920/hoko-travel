@@ -197,7 +197,7 @@ export function InvoiceDetailPage({
   }, []);
 
   return (
-    <div className="animate-enter space-y-6">
+    <div className="animate-enter space-y-5">
       {/* Action Toolbar */}
       <div className="no-print flex flex-wrap items-center justify-between gap-3">
         <button
@@ -545,7 +545,7 @@ export function InvoiceDetailPage({
             <form onSubmit={handleRecordPayment} className="space-y-3">
               <div className="grid gap-2.5 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-text-2">
+                  <label className="field-label">
                     Amount (INR, max {formatPaise(invoice.outstandingAmount)}) *
                   </label>
                   <input
@@ -558,7 +558,7 @@ export function InvoiceDetailPage({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-text-2">
+                  <label className="field-label">
                     Mode *
                   </label>
                   <select

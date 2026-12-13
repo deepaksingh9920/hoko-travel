@@ -139,8 +139,8 @@ html[data-accent="magenta"] {
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
 
-  --font-display: "Lexend", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -446,27 +446,99 @@ html[data-accent="magenta"] {
 /* Auth Left Hero Surface */
 .auth-hero-gradient {
   background:
-    radial-gradient(
-      circle at 85% 15%,
-      rgba(255, 176, 112, 0.2),
-      transparent 48%
-    ),
-    radial-gradient(
-      circle at 18% 15%,
-      var(--primary),
-      var(--primary-hover) 52%,
-      color-mix(in srgb, var(--primary-hover) 55%, #000) 100%
-    );
+    radial-gradient(900px 500px at 10% -10%, rgba(255, 220, 186, 0.35), transparent 60%),
+    radial-gradient(700px 420px at 90% 10%, rgba(255, 164, 94, 0.28), transparent 55%),
+    linear-gradient(160deg, #b84a1a 0%, #8f3412 45%, #5a1f10 100%);
 }
 
 .auth-dot-grid {
-  background-image: radial-gradient(
-    rgba(255, 255, 255, 0.07) 1px,
-    transparent 1px
-  );
-  background-size: 26px 26px;
-  opacity: 0.5;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,0.9), rgba(0,0,0,0.25));
 }
+
+.auth-orbit {
+  position: absolute;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.12), rgba(255,255,255,0.02));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+  pointer-events: none;
+}
+
+/* App atmosphere */
+.app-atmosphere {
+  background:
+    radial-gradient(1200px 500px at 15% -10%, color-mix(in srgb, var(--primary) 10%, transparent), transparent 60%),
+    radial-gradient(900px 420px at 90% 0%, rgba(8, 145, 178, 0.08), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 92%, var(--surface-2)) 100%);
+}
+[data-theme="dark"] .app-atmosphere {
+  background:
+    radial-gradient(1000px 420px at 10% -10%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 60%),
+    radial-gradient(800px 360px at 95% 0%, rgba(8, 145, 178, 0.12), transparent 60%),
+    linear-gradient(180deg, #100e14 0%, #131118 100%);
+}
+
+.page-hero {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-card) + 4px);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--primary) 10%, var(--surface)) 0%, var(--surface) 45%, color-mix(in srgb, var(--accent) 6%, var(--surface)) 100%);
+  box-shadow: var(--shadow-sm);
+}
+.page-hero::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  top: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 92%, var(--surface-2)) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
+  transition: transform 180ms var(--ease-premium), box-shadow 180ms var(--ease-premium), border-color 180ms var(--ease-premium);
+}
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-strong);
+}
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 30%, transparent));
+  opacity: 0.75;
+}
+
+.table-wrap { overflow-x: auto; }
+.data-table { width: 100%; min-width: 640px; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+.data-table thead th {
+  padding: 11px 16px; text-align: left; font-size: 10.5px; font-weight: 800;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+  background: color-mix(in srgb, var(--surface-2) 72%, var(--surface)); border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.data-table tbody td { padding: 13px 16px; color: var(--text-2); border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent); vertical-align: middle; }
+.data-table tbody tr:hover td { background: color-mix(in srgb, var(--primary) 3%, var(--surface)); color: var(--text); }
+.data-table tbody tr:last-child td { border-bottom: none; }
+
+.field-label { display: block; margin-bottom: 6px; font-size: 11.5px; font-weight: 700; color: var(--text-2); letter-spacing: 0.01em; }
+.section-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--primary); }
+.page-title { font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 30px); line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; color: var(--text); }
+.surface-inset { border: 1px solid var(--border); background: color-mix(in srgb, var(--surface-2) 55%, var(--surface)); border-radius: var(--radius-ctrl); }
 
 @media (prefers-reduced-motion: reduce) {
   *,

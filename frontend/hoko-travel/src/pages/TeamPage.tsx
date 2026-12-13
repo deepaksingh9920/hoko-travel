@@ -140,7 +140,14 @@ export function TeamPage({
   };
 
   return (
-    <div className="animate-enter space-y-6">
+    <div className="animate-enter space-y-5">
+      <section className="page-hero p-5 sm:p-6">
+        <div className="relative z-10">
+          <p className="section-kicker mb-1.5">Administration</p>
+          <h2 className="page-title">Team</h2>
+          <p className="mt-2 text-[13px] leading-6 text-muted">Invite staff, manage roles, and control access to this agency.</p>
+        </div>
+      </section>
       <p className="text-xs text-muted">
         Invite staff or co-owners and manage active memberships.
       </p>

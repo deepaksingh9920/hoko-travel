@@ -179,20 +179,17 @@ export function ClientsPage({
   };
 
   return (
-    <div className="animate-enter space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted">
-          Manage individual and corporate B2B travel clients (GSTIN optional)
-        </p>
-        <button
-          type="button"
-          disabled={!writeAllowed}
-          onClick={openCreateForm}
-          className="hk-btn hk-btn-md hk-btn-primary"
-        >
-          + Add Client
-        </button>
-      </div>
+    <div className="animate-enter space-y-5">
+      <section className="page-hero p-5 sm:p-6">
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="section-kicker mb-1.5">Operations</p>
+            <h2 className="page-title">Clients</h2>
+            <p className="mt-2 text-[13px] leading-6 text-muted">Manage individual and corporate travel clients, contacts, and GST details.</p>
+          </div>
+          <button type="button" disabled={!writeAllowed} onClick={openCreateForm} className="hk-btn hk-btn-md hk-btn-primary">+ Add client</button>
+        </div>
+      </section>
 
       {error && <ErrorBanner message={error} />}
 
@@ -214,7 +211,7 @@ export function ClientsPage({
           </div>
           <form onSubmit={handleSave} className="grid gap-4 p-6 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Client Name *
               </label>
               <input
@@ -227,7 +224,7 @@ export function ClientsPage({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Phone
               </label>
               <input
@@ -239,7 +236,7 @@ export function ClientsPage({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Email
               </label>
               <input
@@ -251,7 +248,7 @@ export function ClientsPage({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 GSTIN (optional for individuals)
               </label>
               <input
@@ -264,7 +261,7 @@ export function ClientsPage({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 State
               </label>
               <select
@@ -281,7 +278,7 @@ export function ClientsPage({
               </select>
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Address
               </label>
               <input

@@ -306,7 +306,7 @@ export function AppShell({
             const items = visibleNav.filter((i) => i.group === group);
             return (
               <div key={group}>
-                {!collapsed && (
+                {!collapsed && group !== 'OVERVIEW' && (
                   <div className="px-2.5 pt-[18px] pb-[7px] text-[10px] font-extrabold uppercase tracking-[0.15em] text-faint">
                     {group}
                   </div>
@@ -441,14 +441,18 @@ export function AppShell({
       </aside>
 
       {/* Main Column */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="app-atmosphere flex min-w-0 flex-1 flex-col">
         {/* Top Header Bar */}
-        <header className="no-print flex h-[58px] shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 min-[822px]:h-[66px] min-[822px]:px-[34px]">
+        <header className="no-print flex h-[58px] shrink-0 items-center justify-between gap-3 border-b border-border bg-surface px-4 min-[822px]:h-[66px] min-[822px]:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="hidden text-[10px] font-extrabold uppercase tracking-[0.18em] text-faint sm:inline">
-              {currentItem.group}
-            </span>
-            <span className="hidden h-4 w-px bg-border sm:inline-block" />
+            {currentItem.group !== 'OVERVIEW' && (
+              <>
+                <span className="hidden text-[10px] font-extrabold uppercase tracking-[0.18em] text-faint sm:inline">
+                  {currentItem.group}
+                </span>
+                <span className="hidden h-4 w-px bg-border sm:inline-block" />
+              </>
+            )}
             <div className="min-w-0">
               <div className="flex items-baseline gap-2">
                 <h1 className="truncate font-display text-[18px] font-bold tracking-[-0.02em] text-text min-[822px]:text-[22px]">
@@ -564,9 +568,9 @@ export function AppShell({
         {/* Scrollable Workspace Content */}
         <main
           id="main-content"
-          className="flex-1 overflow-y-auto p-4 pb-24 min-[822px]:px-[34px] min-[822px]:py-7 print:overflow-visible print:p-0"
+          className="flex-1 overflow-y-auto px-4 pt-4 pb-24 min-[822px]:p-6 print:overflow-visible print:p-0"
         >
-          <div className="mx-auto w-full max-w-6xl">{children}</div>
+          <div className="w-full min-w-0">{children}</div>
         </main>
       </div>
 

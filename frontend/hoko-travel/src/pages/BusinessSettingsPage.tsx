@@ -148,7 +148,14 @@ export function BusinessSettingsPage({
   };
 
   return (
-    <div className="animate-enter space-y-6">
+    <div className="animate-enter space-y-5">
+      <section className="page-hero p-5 sm:p-6">
+        <div className="relative z-10">
+          <p className="section-kicker mb-1.5">Administration</p>
+          <h2 className="page-title">Business settings</h2>
+          <p className="mt-2 text-[13px] leading-6 text-muted">Agency profile, GST, bank details, and document numbering.</p>
+        </div>
+      </section>
       <p className="text-xs text-muted">
         Manage GST registration, bank &amp; UPI details, numbering prefixes, and
         invoice defaults.
@@ -159,7 +166,7 @@ export function BusinessSettingsPage({
       <form onSubmit={handleSave} className="hk-card space-y-6 p-6">
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-text-2">
+            <label className="field-label">
               Business Name *
             </label>
             <input
@@ -172,7 +179,7 @@ export function BusinessSettingsPage({
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-text-2">
+            <label className="field-label">
               GSTIN
             </label>
             <input
@@ -185,7 +192,7 @@ export function BusinessSettingsPage({
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-text-2">
+            <label className="field-label">
               State
             </label>
             <select
@@ -203,7 +210,7 @@ export function BusinessSettingsPage({
             </select>
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-text-2">
+            <label className="field-label">
               Phone
             </label>
             <input
@@ -215,7 +222,7 @@ export function BusinessSettingsPage({
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-text-2">
+            <label className="field-label">
               Email
             </label>
             <input
@@ -227,7 +234,7 @@ export function BusinessSettingsPage({
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-text-2">
+            <label className="field-label">
               Address
             </label>
             <input
@@ -246,7 +253,7 @@ export function BusinessSettingsPage({
           </h2>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 UPI ID
               </label>
               <input
@@ -258,7 +265,7 @@ export function BusinessSettingsPage({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Bank Name
               </label>
               <input
@@ -270,7 +277,7 @@ export function BusinessSettingsPage({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Bank Account No
               </label>
               <input
@@ -282,7 +289,7 @@ export function BusinessSettingsPage({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 IFSC Code
               </label>
               <input
@@ -303,7 +310,7 @@ export function BusinessSettingsPage({
           </h2>
           <div className="grid gap-4 sm:grid-cols-4">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Invoice Prefix
               </label>
               <input
@@ -316,7 +323,7 @@ export function BusinessSettingsPage({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Proforma Prefix
               </label>
               <input
@@ -329,7 +336,7 @@ export function BusinessSettingsPage({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Receipt Prefix
               </label>
               <input
@@ -342,7 +349,7 @@ export function BusinessSettingsPage({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Default Due Days
               </label>
               <input
@@ -372,7 +379,7 @@ export function BusinessSettingsPage({
           </div>
 
           <div className="mt-4">
-            <label className="mb-1.5 block text-xs font-semibold text-text-2">
+            <label className="field-label">
               Terms &amp; Conditions
             </label>
             <textarea

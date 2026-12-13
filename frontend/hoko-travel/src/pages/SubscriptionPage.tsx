@@ -68,10 +68,14 @@ export function SubscriptionPage({ role }: { role: MembershipRole }) {
   }
 
   return (
-    <div className="animate-enter space-y-6">
-      <p className="text-xs text-muted">
-        Server-enforced subscription status and plan catalog
-      </p>
+    <div className="animate-enter space-y-5">
+      <section className="page-hero p-5 sm:p-6">
+        <div className="relative z-10">
+          <p className="section-kicker mb-1.5">Administration</p>
+          <h2 className="page-title">Subscription</h2>
+          <p className="mt-2 text-[13px] leading-6 text-muted">Your plan status, trial period, and available plans.</p>
+        </div>
+      </section>
 
       <section className="hk-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">

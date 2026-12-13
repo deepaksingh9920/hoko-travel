@@ -287,7 +287,16 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
   };
 
   return (
-    <div className="animate-enter space-y-6">
+    <div className="animate-enter space-y-5">
+      <section className="page-hero p-5 sm:p-6">
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="section-kicker mb-1.5">Billing</p>
+            <h2 className="page-title">Invoices</h2>
+            <p className="mt-2 text-[13px] leading-6 text-muted">Create proforma and tax invoices, track dues, and convert to final bills.</p>
+          </div>
+        </div>
+      </section>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted">
           Proforma &amp; GST Tax Invoices with server-calculated CGST/SGST/IGST,
@@ -332,7 +341,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
           <form onSubmit={handleCreateInvoice} className="space-y-5 p-6">
             <div className="grid gap-3 sm:grid-cols-4">
               <div className="sm:col-span-2">
-                <label className="mb-1.5 block text-xs font-semibold text-text-2">
+                <label className="field-label">
                   Booking *
                 </label>
                 <select
@@ -349,7 +358,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-text-2">
+                <label className="field-label">
                   Document Type
                 </label>
                 <select
@@ -362,7 +371,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                 </select>
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-text-2">
+                <label className="field-label">
                   Place of Supply
                 </label>
                 <select
@@ -630,7 +639,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
 
             <div className="grid gap-3 sm:grid-cols-3">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-text-2">
+                <label className="field-label">
                   Due Date (optional)
                 </label>
                 <input
@@ -641,7 +650,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-text-2">
+                <label className="field-label">
                   TCS % (configurable rule)
                 </label>
                 <input
@@ -652,7 +661,7 @@ export function InvoicesPage({ writeAllowed, onNotify }: InvoicesPageProps) {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-text-2">
+                <label className="field-label">
                   Notes
                 </label>
                 <input

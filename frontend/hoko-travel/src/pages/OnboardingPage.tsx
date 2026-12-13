@@ -82,30 +82,24 @@ export function OnboardingPage({
   };
 
   return (
-    <div className="animate-enter hk-card mx-auto max-w-3xl shadow-[var(--shadow-md)]">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border px-6 py-5">
-        <div>
-          <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-primary">
-            15-Day Free Trial
-          </span>
-          <h1 className="mt-0.5 font-display text-xl font-bold tracking-[-0.02em] text-text">
-            Agency Onboarding
-          </h1>
-          <p className="mt-1 text-xs text-muted">
-            Configure your travel agency profile, GST registration, bank/UPI
-            details, and document numbering prefixes.
-          </p>
+    <div className="animate-enter mx-auto max-w-4xl space-y-5">
+      <section className="page-hero p-6 sm:p-7">
+        <div className="relative z-10 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary-soft px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-primary">
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" />15-day free trial
+            </span>
+            <h1 className="mt-3 page-title">Set up your travel agency</h1>
+            <p className="mt-2 max-w-2xl text-[13px] leading-6 text-muted">
+              Add your business details, GST and bank info, and document prefixes. You can change these later in Settings.
+            </p>
+          </div>
+          {onCancel && (
+            <button type="button" onClick={onCancel} className="hk-btn hk-btn-sm hk-btn-outline">Cancel</button>
+          )}
         </div>
-        {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="hk-btn hk-btn-sm hk-btn-outline"
-          >
-            Cancel
-          </button>
-        )}
-      </div>
+      </section>
+      <div className="hk-card shadow-[var(--shadow-md)]">
 
       <form onSubmit={handleSubmit} className="space-y-6 p-6">
         {error && (
@@ -119,7 +113,7 @@ export function OnboardingPage({
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-xs font-semibold text-text-2">
+            <label className="field-label">
               Business Name *
             </label>
             <input
@@ -133,7 +127,7 @@ export function OnboardingPage({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-text-2">
+            <label className="field-label">
               GSTIN (optional)
             </label>
             <input
@@ -147,7 +141,7 @@ export function OnboardingPage({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-text-2">
+            <label className="field-label">
               State
             </label>
             <select
@@ -164,7 +158,7 @@ export function OnboardingPage({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-text-2">
+            <label className="field-label">
               Phone
             </label>
             <input
@@ -177,7 +171,7 @@ export function OnboardingPage({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-text-2">
+            <label className="field-label">
               Business Email
             </label>
             <input
@@ -190,7 +184,7 @@ export function OnboardingPage({
           </div>
 
           <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-xs font-semibold text-text-2">
+            <label className="field-label">
               Office Address
             </label>
             <input
@@ -246,7 +240,7 @@ export function OnboardingPage({
           </h2>
           <div className="grid gap-3 sm:grid-cols-4">
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-muted">
+              <label className="field-label">
                 Tax Invoice Prefix
               </label>
               <input
@@ -258,7 +252,7 @@ export function OnboardingPage({
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-muted">
+              <label className="field-label">
                 Proforma Prefix
               </label>
               <input
@@ -270,7 +264,7 @@ export function OnboardingPage({
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-muted">
+              <label className="field-label">
                 Receipt Prefix
               </label>
               <input
@@ -282,7 +276,7 @@ export function OnboardingPage({
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-muted">
+              <label className="field-label">
                 Default Due Days
               </label>
               <input
@@ -296,7 +290,7 @@ export function OnboardingPage({
             </div>
           </div>
           <div className="mt-3">
-            <label className="mb-1.5 block text-xs font-semibold text-text-2">
+            <label className="field-label">
               Terms &amp; Conditions
             </label>
             <textarea
@@ -313,9 +307,10 @@ export function OnboardingPage({
           disabled={saving}
           className="hk-btn hk-btn-lg hk-btn-primary w-full"
         >
-          {saving ? 'Creating Agency...' : 'Complete Agency Onboarding'}
+          {saving ? 'Creating agency...' : 'Complete agency setup'}
         </button>
       </form>
+      </div>
     </div>
   );
 }

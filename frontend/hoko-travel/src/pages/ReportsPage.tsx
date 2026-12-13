@@ -106,20 +106,17 @@ export function ReportsPage() {
   );
 
   return (
-    <div className="animate-enter space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted">
-          Business-scoped registers built from live <code>/invoices</code> and{' '}
-          <code>/receipts</code> endpoints
-        </p>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="no-print hk-btn hk-btn-sm hk-btn-outline"
-        >
-          Print Report
-        </button>
-      </div>
+    <div className="animate-enter space-y-5">
+      <section className="page-hero p-5 sm:p-6">
+        <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="section-kicker mb-1.5">Billing & reports</p>
+            <h2 className="page-title">Reports</h2>
+            <p className="mt-2 text-[13px] leading-6 text-muted">Sales, GST, receipts, and outstanding registers from live invoice and receipt data.</p>
+          </div>
+          <button type="button" onClick={() => window.print()} className="no-print hk-btn hk-btn-sm hk-btn-outline">Print report</button>
+        </div>
+      </section>
 
       <div className="no-print rounded-[var(--radius-ctrl)] border border-border bg-warning-soft px-4 py-2.5 text-xs text-warning">
         <strong>Backend API Note:</strong> Dedicated server-side{' '}

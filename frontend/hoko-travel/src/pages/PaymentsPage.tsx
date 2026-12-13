@@ -171,11 +171,14 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
   };
 
   return (
-    <div className="animate-enter space-y-6">
-      <p className="text-xs text-muted">
-        Record advance, partial, or balance payments and view official numbered
-        receipts (<span className="num">RCP/...</span>)
-      </p>
+    <div className="animate-enter space-y-5">
+      <section className="page-hero p-5 sm:p-6">
+        <div className="relative z-10">
+          <p className="section-kicker mb-1.5">Billing</p>
+          <h2 className="page-title">Payments & receipts</h2>
+          <p className="mt-2 text-[13px] leading-6 text-muted">Record advance, partial, or balance payments and issue numbered receipts (<span className="num">RCP/...</span>).</p>
+        </div>
+      </section>
 
       {error && <ErrorBanner message={error} />}
 
@@ -194,7 +197,7 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
             className="grid gap-3 sm:grid-cols-6"
           >
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-[11px] font-semibold text-muted">
+              <label className="field-label">
                 Invoice *
               </label>
               <select
@@ -220,7 +223,7 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-muted">
+              <label className="field-label">
                 Amount (INR) *
               </label>
               <input
@@ -233,7 +236,7 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
               />
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-muted">
+              <label className="field-label">
                 Mode *
               </label>
               <select
@@ -251,7 +254,7 @@ export function PaymentsPage({ writeAllowed, onNotify }: PaymentsPageProps) {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-[11px] font-semibold text-muted">
+              <label className="field-label">
                 Payment Date
               </label>
               <input

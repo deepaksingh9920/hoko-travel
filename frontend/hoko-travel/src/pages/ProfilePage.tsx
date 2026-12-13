@@ -137,7 +137,14 @@ export function ProfilePage({
   };
 
   return (
-    <div className="animate-enter space-y-6">
+    <div className="animate-enter space-y-5">
+      <section className="page-hero p-5 sm:p-6">
+        <div className="relative z-10">
+          <p className="section-kicker mb-1.5">Account</p>
+          <h2 className="page-title">Your profile</h2>
+          <p className="mt-2 text-[13px] leading-6 text-muted">Manage your name, contact details, and email verification.</p>
+        </div>
+      </section>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted">
           Manage your personal account details and email verification
@@ -157,7 +164,7 @@ export function ProfilePage({
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Full Name *
               </label>
               <input
@@ -169,7 +176,7 @@ export function ProfilePage({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Phone
               </label>
               <input
@@ -180,7 +187,7 @@ export function ProfilePage({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Email (Read-Only in V1)
               </label>
               <input
@@ -191,7 +198,7 @@ export function ProfilePage({
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-text-2">
+              <label className="field-label">
                 Last Login
               </label>
               <input
