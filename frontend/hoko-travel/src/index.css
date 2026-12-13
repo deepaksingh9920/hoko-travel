@@ -141,7 +141,7 @@ html[data-accent="magenta"] {
 
   --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 @layer base {
@@ -184,9 +184,10 @@ html[data-accent="magenta"] {
   }
 }
 
+/* Numerals use the theme sans with tabular figures for clean alignment */
 .num {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 .skip-to-content {
