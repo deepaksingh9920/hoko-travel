@@ -89,13 +89,8 @@ export function ProfilePage({
       if (res.alreadyVerified) {
         setVerifyInfo('Email is already verified.');
       } else {
-        setVerifyInfo(
-          `${res.note ?? ''}${
-            res.devVerificationToken
-              ? ` Dev token: ${res.devVerificationToken}`
-              : ''
-          }`,
-        );
+        const parts = [res.note, res.devVerificationToken ? `Dev token: ${res.devVerificationToken}` : null].filter(Boolean);
+        setVerifyInfo(parts.join(' '));
         if (res.devVerificationToken) {
           setVerifyToken(res.devVerificationToken);
         }
@@ -231,8 +226,8 @@ export function ProfilePage({
         ) : (
           <div className="space-y-3">
             <p className="text-xs text-warning">
-              Verification pending. Automated email delivery is not configured
-              in V1; generate a verification token below and confirm it.
+              Verification pending. Send a verification email below, then open
+              the link or paste the token from your inbox.
             </p>
             <button
               type="button"
@@ -240,7 +235,7 @@ export function ProfilePage({
               onClick={() => void handleRequestVerification()}
               className="hk-btn hk-btn-sm hk-btn-outline"
             >
-              Generate Verification Token
+              {verifying ? 'Sending...' : 'Send Verification Email'}
             </button>
             {verifyInfo && (
               <div className="rounded-[var(--radius-ctrl)] border border-border bg-surface-2 p-3 text-xs text-text-2">
