@@ -87,6 +87,8 @@ Verification emails are delivered over SMTP (Hostinger by default). Configure th
 
 When `SMTP_PASSWORD` is blank, outbound email is disabled and the API keeps the manual token flow so local development still works.
 
+For `deploy.py`, add the same `SMTP_*` values (and optionally `FRONTEND_URL`) to `.deploy.env`. The deploy script writes them into the server `.env` on fresh installs and safely appends any missing keys on existing installs without overwriting values you already set.
+
 ## Validation & Test Commands
 
 ```bash
