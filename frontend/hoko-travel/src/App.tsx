@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppShell } from './components/layout/AppShell';
 import { ToastBanner, type ToastMessage } from './components/ui/ToastBanner';
 import {
@@ -78,6 +78,53 @@ export function App() {
     });
     return () => onUnauthorized(null);
   }, []);
+
+  const verificationHandled = useRef(false);
+
+  useEffect(() => {
+    if (verificationHandled.current) {
+      return;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('verifyToken');
+    if (!token) {
+      return;
+    }
+    verificationHandled.current = true;
+
+    params.delete('verifyToken');
+    const query = params.toString();
+    window.history.replaceState(
+      {},
+      '',
+      `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`,
+    );
+
+    api
+      .confirmEmailVerification(token)
+      .then((res) => {
+        if (getStoredToken()) {
+          setUser((prev) =>
+            prev ? { ...prev, emailVerifiedAt: res.emailVerifiedAt } : prev,
+          );
+          notify('success', 'Email address verified.');
+        } else {
+          setSessionNotice(
+            `Email verified on ${new Date(res.emailVerifiedAt).toLocaleString('en-IN')}. You can sign in.`,
+          );
+        }
+      })
+      .catch((err: unknown) => {
+        const message =
+          err instanceof ApiError ? err.message : 'Email verification failed.';
+        if (getStoredToken()) {
+          notify('error', message);
+        } else {
+          setSessionNotice(`Email verification failed: ${message}`);
+        }
+      });
+  }, [notify]);
 
   const refreshSubscriptionState = useCallback(async () => {
     try {

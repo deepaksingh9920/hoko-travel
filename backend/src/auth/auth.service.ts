@@ -21,6 +21,7 @@ import {
 } from '../common/utils/validation.util';
 import { AppConfigService } from '../config/app-config.service';
 import { PrismaService } from '../database/prisma.service';
+import { MailService } from '../mail/mail.service';
 import { SUBSCRIPTION_PLANS_CONFIG } from '../subscriptions/subscription-plans.config';
 import { AuthTokenVerifier } from './auth-provider.interface';
 import {
@@ -39,6 +40,7 @@ export class AuthService implements AuthTokenVerifier {
     private readonly prisma: PrismaService,
     private readonly config: AppConfigService,
     private readonly auditLogs: AuditLogsService,
+    private readonly mail: MailService,
   ) {}
 
   async verifyBearerToken(token: string): Promise<AuthenticatedUser | null> {
@@ -212,6 +214,13 @@ export class AuthService implements AuthTokenVerifier {
       return { user, createdBusiness };
     });
 
+    const emailSent = await this.mail.sendVerificationEmail({
+      to: result.user.email,
+      name: result.user.name,
+      token: verifyToken,
+      expiresAt: verifyExpiresAt,
+    });
+
     return {
       token: sessionToken,
       expiresAt: sessionExpiresAt,
@@ -220,8 +229,8 @@ export class AuthService implements AuthTokenVerifier {
       businesses: result.createdBusiness ? [result.createdBusiness] : [],
       emailVerification: {
         required: true,
-        deliveryMode: 'manual_pending_integration',
-        note: 'Email delivery is not configured in V1. Integrate an approved email provider to deliver verification links.',
+        deliveryMode: emailSent ? 'email' : 'manual_pending_integration',
+        note: this.verificationDeliveryNote(emailSent, result.user.email),
         ...(this.config.isProduction
           ? {}
           : { devVerificationToken: verifyToken }),
@@ -455,13 +464,30 @@ export class AuthService implements AuthTokenVerifier {
       },
     });
 
+    const emailSent = await this.mail.sendVerificationEmail({
+      to: user.email,
+      name: user.name,
+      token,
+      expiresAt,
+    });
+
     return {
       alreadyVerified: false,
       expiresAt,
-      deliveryMode: 'manual_pending_integration',
-      note: 'Email delivery is not configured in V1. Integrate an approved email provider to deliver verification tokens.',
+      deliveryMode: emailSent ? 'email' : 'manual_pending_integration',
+      note: this.verificationDeliveryNote(emailSent, user.email),
       ...(this.config.isProduction ? {} : { devVerificationToken: token }),
     };
+  }
+
+  private verificationDeliveryNote(sent: boolean, email: string): string {
+    if (sent) {
+      return `We sent a verification link to ${email}. Check your inbox and spam folder.`;
+    }
+    if (this.mail.isConfigured) {
+      return 'We could not send the verification email right now. Please try again in a few minutes.';
+    }
+    return 'Email delivery is not configured. Add SMTP settings to send verification links automatically.';
   }
 
   async confirmEmailVerification(rawBody: unknown) {

@@ -148,7 +148,7 @@ export function AuthPage({ sessionNotice, healthText, healthOk, onAuthenticated 
             <form onSubmit={handleSubmit} className="space-y-4">
               {mode === 'verify' ? (
                 <>
-                  <p className="text-xs leading-6 text-muted">Enter the verification token issued during registration. Automated email delivery is coming in V1.</p>
+                  <p className="text-xs leading-6 text-muted">Paste the verification token from your email. Opening the link in the email verifies your address automatically.</p>
                   <div><label className="field-label">Verification token *</label><input type="text" required value={verifyToken} onChange={(e) => setVerifyToken(e.target.value)} placeholder="ht_verify_..." className="hk-input num" /></div>
                 </>
               ) : (

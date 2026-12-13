@@ -71,9 +71,21 @@ API base URL: `http://localhost:3000/api/v1`
 - Proforma invoices convert into tax invoices on the same `Invoice` record while preserving `proformaNumber`.
 - Payment status (`PAID`, `PARTIAL`, `OVERDUE_PARTIAL`, `OVERDUE`, `UNPAID`) is derived dynamically from active payments and payment schedules (cancelled invoices have `null` status).
 
-## Email Verification Note (V1)
+## Email Verification
 
-Email delivery is intentionally not wired to an external SMTP/email provider in V1. `/api/v1/auth/register` and `/api/v1/auth/verify-email/request` generate and store hashed verification tokens and document `deliveryMode: "manual_pending_integration"` (returning `devVerificationToken` only outside production).
+Verification emails are delivered over SMTP (Hostinger by default). Configure these variables in `.env`:
+
+- `SMTP_HOST` (e.g. `smtp.hostinger.com`)
+- `SMTP_PORT` (default `465`; automatically falls back to `587` STARTTLS on failure)
+- `SMTP_USERNAME`
+- `SMTP_PASSWORD`
+- `SMTP_FROM_NAME` (default `Hoko Travel`)
+- `SMTP_FROM_EMAIL`
+- `FRONTEND_URL` (public web app URL used in verification links; falls back to the first `CORS_ORIGIN`)
+
+`/api/v1/auth/register` and `/api/v1/auth/verify-email/request` generate and store hashed verification tokens, then send a branded verification email. The response reports `deliveryMode: "email"` when the email is accepted by SMTP, or `"manual_pending_integration"` when SMTP is not configured. `devVerificationToken` is returned only outside production.
+
+When `SMTP_PASSWORD` is blank, outbound email is disabled and the API keeps the manual token flow so local development still works.
 
 ## Validation & Test Commands
 
