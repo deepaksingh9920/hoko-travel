@@ -87,6 +87,20 @@ Verification emails are delivered over SMTP (Hostinger by default). Configure th
 
 When `SMTP_PASSWORD` is blank, outbound email is disabled and the API keeps the manual token flow so local development still works.
 
+### Testing email delivery
+
+Send a one-off test message through the configured SMTP settings:
+
+```bash
+npm run test:email -- you@example.com
+```
+
+The recipient is optional and defaults to `SMTP_USERNAME`. The script loads `backend/.env`, prints the SMTP host and sender, and exits non-zero if delivery fails. On a deployed server you can run the compiled version instead:
+
+```bash
+node dist/mail/send-test-email.js you@example.com
+```
+
 For `deploy.py`, add the same `SMTP_*` values (and optionally `FRONTEND_URL`) to `.deploy.env`. The deploy script writes them into the server `.env` on fresh installs and safely appends any missing keys on existing installs without overwriting values you already set.
 
 ## Validation & Test Commands
