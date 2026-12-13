@@ -6,6 +6,8 @@ import { formatDate, formatIndianCount, formatPaise } from '../lib/format';
 import { navigateTo } from '../lib/router';
 import type { DashboardSummary, Invoice } from '../lib/types';
 
+const TODAY = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
 export function DashboardPage() {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [recentInvoices, setRecentInvoices] = useState<Invoice[]>([]);
@@ -39,7 +41,6 @@ export function DashboardPage() {
   const outstanding = summary.totalOutstandingAmount;
   const totalFlow = collected + outstanding;
   const collectedPct = totalFlow > 0 ? Math.max(6, Math.round((collected / totalFlow) * 100)) : 50;
-  const today = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   return (
     <div className="animate-enter space-y-6">
@@ -49,7 +50,7 @@ export function DashboardPage() {
             <p className="section-kicker mb-2">Agency overview</p>
             <h2 className="page-title">Your business at a glance</h2>
             <p className="mt-2 max-w-2xl text-[13px] leading-6 text-muted">Track collections, overdue invoices, and upcoming departures. All figures in <span className="num font-semibold text-text-2">{summary.currency}</span>.</p>
-            <p className="mt-3 text-[11px] font-semibold text-faint">{today}</p>
+            <p className="mt-3 text-[11px] font-semibold text-faint">{TODAY}</p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={() => navigateTo('invoices')} className="hk-btn hk-btn-sm hk-btn-primary">View invoices</button>
