@@ -16,6 +16,28 @@ import {
 } from '../common/utils/validation.util';
 import { PrismaService } from '../database/prisma.service';
 
+interface InvoiceMoneyRow {
+  total: number;
+  cancelledAt: Date | null;
+  payments: { amount: number }[];
+}
+
+/** Frontend contract: booking money aggregates (non-cancelled, non-void). */
+function moneyTotals(invoices: InvoiceMoneyRow[]) {
+  let totalInvoicedPaise = 0;
+  let totalPaidPaise = 0;
+  for (const inv of invoices) {
+    if (inv.cancelledAt) continue;
+    totalInvoicedPaise += inv.total;
+    totalPaidPaise += inv.payments.reduce((s, p) => s + p.amount, 0);
+  }
+  return {
+    totalInvoicedPaise,
+    totalPaidPaise,
+    balanceDuePaise: Math.max(0, totalInvoicedPaise - totalPaidPaise),
+  };
+}
+
 @Injectable()
 export class BookingsService {
   constructor(
@@ -147,13 +169,27 @@ export class BookingsService {
                 invoices: true,
               },
             },
+            invoices: {
+              where: { cancelledAt: null },
+              select: {
+                total: true,
+                cancelledAt: true,
+                payments: {
+                  where: { voidedAt: null },
+                  select: { amount: true },
+                },
+              },
+            },
           },
         }),
         tx.booking.count({ where }),
       ]);
 
       return {
-        items,
+        items: items.map(({ invoices, ...booking }) => ({
+          ...booking,
+          ...moneyTotals(invoices),
+        })),
         meta: {
           page: pagination.page,
           limit: pagination.limit,
@@ -181,6 +217,12 @@ export class BookingsService {
           invoices: {
             where: { businessId },
             orderBy: { createdAt: 'desc' },
+            include: {
+              payments: {
+                where: { voidedAt: null },
+                select: { amount: true },
+              },
+            },
           },
         },
       });
@@ -189,7 +231,7 @@ export class BookingsService {
         throw new NotFoundException('Booking not found');
       }
 
-      return booking;
+      return { ...booking, ...moneyTotals(booking.invoices) };
     });
   }
 
