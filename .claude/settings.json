@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./backend/.env)",
+      "Read(./frontend/hoko-travel-app/.env.development)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path // .tool_input.path // empty' | grep -Eq '(^|/)(\\.env($|\\..*)|package-lock\\.json|pnpm-lock\\.yaml|yarn\\.lock)$' && echo 'Blocked: env/lock file edits require explicit user action' >&2 && exit 2 || exit 0"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=$(jq -r '.tool_input.file_path // .tool_input.path // empty'); echo \"$f\" | grep -Eq 'frontend/hoko-travel-app/src/.*\\.(ts|tsx)$' || exit 0; cd frontend/hoko-travel-app && npx -y oxlint --quiet \"$f\" 2>&1 | tail -20"
+          }
+        ]
+      }
+    ]
+  }
+}
