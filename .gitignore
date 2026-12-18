@@ -1,0 +1,10 @@
+.env
+.env.local
+.env.*.local
+.deploy.env
+*.tar.gz
+node_modules/
+dist/
+coverage/
+deploy.ps1
+deploy.py

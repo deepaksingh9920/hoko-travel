@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>try{var t=localStorage.getItem('hoko_theme'),a=localStorage.getItem('hoko_accent');if(t==='dark')document.documentElement.classList.add('dark');if(a&&a!=='lagoon')document.documentElement.dataset.accent=a}catch(e){}</script>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Hoko Travel — Bookings v7 (Preview)</title>
+  <link rel="stylesheet" href="./tokens.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail" aria-label="Main navigation">
+      <span class="brand-mark" title="Hoko Travel" style="background:#ecfdf5;color:#0f766e"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span>
+      <a class="rail-link" href="./dashboard.html" aria-label="Dashboard" title="Dashboard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></a>
+      <a class="rail-link" href="#" aria-label="Clients" title="Clients"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-5 7-5s7 1.5 7 5"/></svg></a>
+      <a class="rail-link active" aria-current="page" href="./bookings.html" aria-label="Bookings" title="Bookings"><span class="count-badge" style="background:#d97706">3</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></a>
+      <a class="rail-link" href="./invoices.html" aria-label="Invoices" title="Invoices"><span class="count-badge" style="background:var(--danger)">7</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></a>
+      <a class="rail-link" href="#" aria-label="Payments & Receipts" title="Payments & Receipts"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg></a>
+      <a class="rail-link" href="#" aria-label="Reports" title="Reports"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg></a>
+      <a class="rail-link" href="#" aria-label="Team" title="Team"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="3"/><path d="M3 19c0-3 2.5-4.5 6-4.5s6 1.5 6 4.5M16 5.5a3 3 0 0 1 0 5.6M18.5 14.7c1.7.8 2.5 2.1 2.5 4.3"/></svg></a>
+      <a class="rail-link" href="#" aria-label="Business Settings" title="Business Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></a>
+      <a class="rail-link" href="#" aria-label="Subscription" title="Subscription"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 3 2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8Z"/></svg></a>
+      <a class="rail-link" href="#" title="Profile" aria-label="Profile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-5 7-5s7 1.5 7 5"/></svg></a>
+      <div style="flex:1"></div>
+      <span class="brand-mark" style="width:40px;height:40px;border-radius:50%;background:var(--surface-2);color:var(--primary);font-weight:800;font-family:'Cabinet Grotesk',sans-serif" title="Aarav Sharma (Owner)">AS</span>
+      <a class="rail-link" href="./auth.html" aria-label="Logout" title="Logout"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></a>
+    </aside>
+    <div class="main-col">
+      <header class="topbar" style="padding-top:16px">
+        <div><h1 style="font-size:21px;margin:0;letter-spacing:-0.02em">Bookings</h1><p class="small muted" style="margin:4px 0 0">Grouped by departure · balances first</p></div>
+        <div class="theme-tools">
+          <span class="cmd hide-sm" style="max-width:300px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span style="flex:1">Search trips…</span></span>
+          <button class="dot hide-sm hide-md" data-set-accent="lagoon" style="background:#0f766e" title="Lagoon Teal"></button><button class="dot hide-sm hide-md" data-set-accent="indigo" style="background:#4338ca" title="Midnight Indigo"></button><button class="dot hide-sm hide-md" data-set-accent="amber" style="background:var(--warning)" title="Marigold Amber"></button><button class="dot hide-sm hide-md" data-set-accent="sky" style="background:#0369a1" title="Ocean Sky"></button><button class="dot hide-sm hide-md" data-set-accent="berry" style="background:#a21caf" title="Hibiscus Berry"></button><button class="btn btn-sm btn-outline" id="themeToggle" aria-label="Toggle dark mode"><svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+          <button class="btn btn-sm btn-primary">+ New booking</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div style="display:flex;gap: 12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px" role="tablist" aria-label="Booking filters">
+          <span class="ftab active">All · 34</span><span class="ftab">Balance due · 9</span><span class="ftab">Departing soon · 3</span><span class="ftab">Settled · 21</span>
+        </div>
+
+        <section class="card" style="padding:8px 20px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 8px"><h2 style="margin:0;font-size:17px">Today</h2><span class="mono small muted">2 DEPARTURES</span></div>
+          <div class="queue-row">
+            <span class="mono" style="font-weight:800;text-align:center;min-width:50px;line-height:1.15">22<br /><span class="small muted">DEC</span></span>
+            <span style="flex:1;min-width:190px"><strong class="display" style="font-size:17px">BOM → SIN</strong><br /><span class="small muted">Singapore Family Trip · Kavita Rao · 3 travellers</span></span>
+            <span class="row-actions"><span class="status status-amber">Due ₹54,900</span>
+            <span style="display:flex;gap: 12px"><button class="btn btn-sm btn-primary">Collect</button><button class="btn btn-sm btn-outline">Open</button></span></span>
+          </div>
+          <div class="queue-row">
+            <span class="mono" style="font-weight:800;text-align:center;min-width:50px;line-height:1.15">28<br /><span class="small muted">DEC</span></span>
+            <span style="flex:1;min-width:190px"><strong class="display" style="font-size:17px">COK loop</strong><br /><span class="small muted">Kerala Backwaters · Arjun Nair · 6 travellers</span></span>
+            <span class="row-actions"><span class="status status-green">Settled</span>
+            <span style="display:flex;gap: 12px"><button class="btn btn-sm btn-outline">Open</button></span></span>
+          </div>
+        </section>
+
+        <section class="card" style="padding:8px 20px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 8px"><h2 style="margin:0;font-size:17px">This week</h2><span class="mono small muted">5 DEPARTURES</span></div>
+          <div class="queue-row">
+            <span class="mono" style="font-weight:800;text-align:center;min-width:50px;line-height:1.15">05<br /><span class="small muted">JAN</span></span>
+            <span style="flex:1;min-width:190px"><strong class="display" style="font-size:17px">BOM → MLE</strong><br /><span class="small muted">Maldives Honeymoon · Sana Sheikh · 2 travellers</span></span>
+            <span class="row-actions"><span class="status status-red">Overdue ₹62,000</span>
+            <span style="display:flex;gap: 12px"><button class="btn btn-sm btn-primary">Collect</button><button class="btn btn-sm btn-outline">Open</button></span></span>
+          </div>
+          <div class="queue-row">
+            <span class="mono" style="font-weight:800;text-align:center;min-width:50px;line-height:1.15">09<br /><span class="small muted">JAN</span></span>
+            <span style="flex:1;min-width:190px"><strong class="display" style="font-size:17px">BOM → DXB</strong><br /><span class="small muted">Abu Dhabi Stopover · Kavita Rao · 2 travellers</span></span>
+            <span class="row-actions"><span class="status status-green">Settled</span>
+            <span style="display:flex;gap: 12px"><button class="btn btn-sm btn-outline">Open</button></span></span>
+          </div>
+        </section>
+
+        <section class="card" style="padding:8px 20px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;padding:16px 0 8px"><h2 style="margin:0;font-size:17px">Later</h2><span class="mono small muted">27 DEPARTURES</span></div>
+          <div class="queue-row">
+            <span class="mono" style="font-weight:800;text-align:center;min-width:50px;line-height:1.15">18<br /><span class="small muted">JAN</span></span>
+            <span style="flex:1;min-width:190px"><strong class="display" style="font-size:17px">GOI weekend</strong><br /><span class="small muted">Goa Long Weekend · Arjun Nair · 5 travellers</span></span>
+            <span class="row-actions"><span class="status status-muted">Unpaid ₹21,400</span>
+            <span style="display:flex;gap: 12px"><button class="btn btn-sm btn-outline">Open</button></span></span>
+          </div>
+          <div class="queue-row">
+            <span class="mono" style="font-weight:800;text-align:center;min-width:50px;line-height:1.15">02<br /><span class="small muted">FEB</span></span>
+            <span style="flex:1;min-width:190px"><strong class="display" style="font-size:17px">DEL → SIN</strong><br /><span class="small muted">Singapore Family Trip · Meera Joshi · 4 travellers</span></span>
+            <span class="row-actions"><span class="status status-teal">Advance paid</span>
+            <span style="display:flex;gap: 12px"><button class="btn btn-sm btn-outline">+ Invoice</button></span></span>
+          </div>
+        </section>
+        <p class="small muted" style="margin:0">v7 preview — <a href="./index.html" style="color:var(--primary);font-weight:700">v7 rationale</a></p>
+      </main>
+    </div>
+  </div>
+  <nav class="bottombar" aria-label="Mobile navigation"><a href="./dashboard.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Counter</a><a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-5 7-5s7 1.5 7 5"/></svg>Clients</a><a class="active" aria-current="page" href="./bookings.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>Bookings</a><a href="./invoices.html"><span class="bb-badge" style="background:var(--danger)">7</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Invoices</a><a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>More</a></nav>
+  <script>
+const rootEl = document.documentElement
+document.querySelectorAll('[data-set-accent]').forEach((b) => b.addEventListener('click', () => { const v = b.dataset.setAccent; if (v === 'lagoon') rootEl.removeAttribute('data-accent'); else rootEl.dataset.accent = v; try { localStorage.setItem('hoko_accent', v) } catch (e) {} }))
+document.getElementById('themeToggle')?.addEventListener('click', () => { rootEl.classList.toggle('dark'); try { localStorage.setItem('hoko_theme', rootEl.classList.contains('dark') ? 'dark' : 'light') } catch (e) {} })
+</script>
+</body>
+</html>

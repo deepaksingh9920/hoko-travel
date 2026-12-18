@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>try{var t=localStorage.getItem('hoko_theme'),a=localStorage.getItem('hoko_accent');if(t==='dark')document.documentElement.classList.add('dark');if(a&&a!=='lagoon')document.documentElement.dataset.accent=a}catch(e){}</script>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>Hoko Travel — Design v7: The Counter</title>
+  <link rel="stylesheet" href="./tokens.css" />
+</head>
+<body>
+  <div class="content">
+    <section class="masthead rise">
+      <p class="kicker" style="margin:0">Hoko Travel · Design v7 — The Counter</p>
+      <h1 class="mega">Built for the<br />person at the counter<span style="color:var(--primary)">.</span></h1>
+      <p class="muted" style="margin:12px 0 0;max-width:620px;line-height:1.65">v7 starts from the agent's shift, not from a moodboard: money to collect first (confirmed priority), every row carrying its next action, search before navigation, large targets, sticky table headers, stacked cards on small screens. Travel identity stays only where it is information — route codes, dates, document numbers.</p>
+    </section>
+
+    <nav style="display:flex;gap: 12px;flex-wrap:wrap">
+      <a class="btn btn-primary" href="./dashboard.html">Counter <span class="btn-ic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
+      <a class="btn btn-outline" href="./bookings.html">Bookings</a>
+      <a class="btn btn-outline" href="./invoices.html">Invoices</a>
+      <a class="btn btn-outline" href="./auth.html">Sign in</a>
+      
+    <span style="display:inline-flex;gap:8px;align-items:center"><button class="dot" data-set-accent="lagoon" style="background:#0f766e" title="Lagoon Teal"></button><button class="dot" data-set-accent="indigo" style="background:#4338ca" title="Midnight Indigo"></button><button class="dot" data-set-accent="amber" style="background:var(--warning)" title="Marigold Amber"></button><button class="dot" data-set-accent="sky" style="background:#0369a1" title="Ocean Sky"></button><button class="dot" data-set-accent="berry" style="background:#a21caf" title="Hibiscus Berry"></button><button class="btn btn-sm btn-outline" id="themeToggle" aria-label="Toggle dark mode"><svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button></span></nav>
+
+    <section class="card" style="padding:20px">
+      <h2 style="margin:0 0 8px;font-size:17px">Collect now — the home screen is a queue, not a gallery</h2>
+      <div class="queue-row">
+        <span style="flex:1;min-width:180px"><strong>Rohan Mehta</strong><br /><span class="small muted mono">INV/2026/0031 · Dubai trip</span></span>
+        <span class="status status-red">15d overdue</span>
+        <strong class="mono" style="font-size:17px">₹86,500</strong>
+        <span style="display:flex;gap: 12px"><button class="btn btn-sm btn-primary">Collect</button><button class="btn btn-sm btn-outline">Remind</button></span>
+      </div>
+      <p class="small muted" style="margin:12px 0 0">Every row: who, which document, how overdue, how much, and the two actions that resolve it. That is the whole dashboard idea.</p>
+    </section>
+
+    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap: 12px">
+      <div class="card" style="padding:20px">
+        <p class="kicker">What v7 killed from v2–v6</p>
+        <p class="muted" style="margin:8px 0 0;line-height:1.75">Atlas maps, khata cosplay, departure-board theatre, passport props, decorative numbering, ticket stamps on dashboards. What remains is the working surface: queues, counters, documents — with route codes and dates doing quiet identity work.</p>
+      </div>
+      <div class="card" style="padding:20px">
+        <p class="kicker">Operate-mode rules applied</p>
+        <p class="muted" style="margin:8px 0 0;line-height:1.75">Sticky table headers and container-query stacked cards (Modern Web Guidance) · 44px-class targets · one accent locked per page · status never by colour alone (chips carry text) · motion only as feedback, reduced-motion safe · density for 8-hour scanning, not screenshots.</p>
+      </div>
+    </section>
+  </div>
+  <script>
+const rootEl = document.documentElement
+document.querySelectorAll('[data-set-accent]').forEach((b) => b.addEventListener('click', () => { const v = b.dataset.setAccent; if (v === 'lagoon') rootEl.removeAttribute('data-accent'); else rootEl.dataset.accent = v; try { localStorage.setItem('hoko_accent', v) } catch (e) {} }))
+document.getElementById('themeToggle')?.addEventListener('click', () => { rootEl.classList.toggle('dark'); try { localStorage.setItem('hoko_theme', rootEl.classList.contains('dark') ? 'dark' : 'light') } catch (e) {} })
+</script>
+</body>
+</html>
