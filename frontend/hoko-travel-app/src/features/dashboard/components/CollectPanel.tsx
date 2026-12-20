@@ -48,10 +48,10 @@ export function CollectPanel({
               <strong className="font-mono text-lg text-[var(--ice)]">{formatPaiseWhole(row.amountPaise)}</strong>
               <span className="flex flex-wrap items-center gap-2 max-[640px]:w-full">
                 <Button asChild size="sm" className="h-9 rounded-xl bg-[var(--ice)] text-[var(--ink)] hover:bg-[var(--ice)]/90">
-                  <Link to={`/bookings/${row.bookingId}`}>Collect</Link>
+                  <Link to={`/invoices/${row.invoiceId}`}>Collect</Link>
                 </Button>
                 <Button asChild size="sm" variant="outline" className="h-9 rounded-xl border-white/20 bg-transparent text-[var(--ice)] hover:bg-white/10 hover:text-[var(--ice)]">
-                  <Link to={`/invoices/${row.invoiceId}`}>Remind</Link>
+                  <Link to={`/bookings/${row.bookingId}`}>View booking</Link>
                 </Button>
               </span>
             </li>
