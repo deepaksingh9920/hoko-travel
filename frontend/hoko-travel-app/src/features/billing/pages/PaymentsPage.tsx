@@ -22,12 +22,15 @@ export function PaymentsPage() {
   const [page, setPage] = useState(1)
   const [searchParams] = useSearchParams()
   const appliedSearch = searchParams.get('search') ?? ''
+  const [recordOpen, setRecordOpen] = useState(() => searchParams.get('new') === '1')
   useEffect(() => setPage(1), [appliedSearch])
+  useEffect(() => {
+    if (searchParams.get('new') === '1') setRecordOpen(true)
+  }, [searchParams])
   const [selectedReceiptId, setSelectedReceiptId] = useState<string | null>(null)
   const [pickerSearch, setPickerSearch] = useState('')
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null)
   const [confirmVoid, setConfirmVoid] = useState(false)
-  const [recordOpen, setRecordOpen] = useState(false)
 
   useEffect(() => {
     const open = () => setRecordOpen(true)

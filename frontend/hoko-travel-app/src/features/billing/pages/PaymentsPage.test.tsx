@@ -64,10 +64,10 @@ const PICKER_INVOICE = {
   client: { id: 'c3', name: 'Kavita Rao', phone: null },
 }
 
-function renderPage() {
+function renderPage(path = '/payments') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[path]}>
       <QueryClientProvider client={client}>
         <PaymentsPage />
       </QueryClientProvider>
@@ -99,6 +99,11 @@ beforeEach(() => {
 })
 
 describe('PaymentsPage', () => {
+  it('opens the payment form when arriving from a create shortcut', async () => {
+    renderPage('/payments?new=1')
+    expect(await screen.findByRole('dialog', { name: /record payment/i })).toBeVisible()
+  })
+
   it('lists receipts with a working pager and previews the first', async () => {
     renderPage()
     expect(await screen.findByText('RCP/2026/0007')).toBeVisible()

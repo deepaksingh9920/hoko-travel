@@ -6,7 +6,7 @@ import { CreditCard, FileText, Plane, UserRound, type LucideIcon } from 'lucide-
 const ACTIONS: Array<{ label: string; to: string; icon: LucideIcon }> = [
   { label: 'New booking', to: '/bookings?new=1', icon: Plane },
   { label: 'New invoice', to: '/invoices?new=1', icon: FileText },
-  { label: 'Record payment', to: '/payments', icon: CreditCard },
+  { label: 'Record payment', to: '/payments?new=1', icon: CreditCard },
   { label: 'New client', to: '/clients?new=1', icon: UserRound },
 ]
 

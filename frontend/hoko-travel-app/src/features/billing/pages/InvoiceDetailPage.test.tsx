@@ -62,6 +62,14 @@ const CANCELLED = {
   id: 'inv3', number: 'INV/2026/0031', cancelledAt: '2026-12-13T00:00:00+05:30',
   paidAmount: 0, outstandingAmount: 15464930, paymentStatus: null, payments: [],
 }
+const PARTIAL = {
+  ...PAID,
+  paidAmount: 6200000, outstandingAmount: 9264930, paymentStatus: 'PARTIAL',
+  payments: [{ ...PAID.payments[0], amount: 6200000 }],
+}
+const UNPAID = {
+  ...PAID, paidAmount: 0, outstandingAmount: PAID.total, paymentStatus: 'UNPAID', payments: [],
+}
 
 function renderDetail(id = 'inv1') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -88,9 +96,46 @@ describe('InvoiceDetailPage', () => {
     const doc = await screen.findByRole('article', { name: /invoice document/i })
     expect(within(doc).getByText(/tour \/ travel service fee/i)).toBeVisible()
     expect(within(doc).getByText('CGST')).toBeVisible()
-    expect(within(doc).getAllByText('₹11,307')).toHaveLength(2)
+    expect(within(doc).getAllByText('₹11,307.15')).toHaveLength(2)
     expect(within(doc).getAllByText(/^paid$/i).length).toBeGreaterThan(0)
     expect(within(screen.getByRole('region', { name: /payment schedule/i })).getByText(/advance/i)).toBeVisible()
+  })
+
+  it('uses the client invoice headings and omits quantity and rate columns', async () => {
+    mocks.getInvoice.mockResolvedValue({ ...PAID, proformaNumber: 'PI/2026/0021' })
+    renderDetail()
+    const doc = await screen.findByRole('article', { name: /invoice document/i })
+    for (const name of ['#', 'Particulars', 'Details', 'GST', 'Amount (₹)']) expect(within(doc).getByRole('columnheader', { name })).toBeVisible()
+    expect(within(doc).getByRole('heading', { name: /tax invoice/i })).toHaveClass('text-[var(--document-primary)]')
+    expect(within(doc).queryByRole('columnheader', { name: /quantity|rate|hsn/i })).toBeNull()
+    expect(within(doc).getByText(/against proforma/i)).toBeVisible()
+  })
+
+  it('shows the remaining balance with its due date in the payment history', async () => {
+    mocks.getInvoice.mockResolvedValue(PARTIAL)
+    renderDetail()
+    const doc = await screen.findByRole('article', { name: /invoice document/i })
+    expect(within(doc).getAllByText(/balance due by/i)).toHaveLength(2)
+    expect(within(doc).getByText(/balance due by 24\/12\/2026/i)).toBeVisible()
+    expect(within(doc).getByText('₹92,649.30')).toBeVisible()
+    expect(within(doc).queryByText(/^balance due$/i)).toBeNull()
+  })
+
+  it('shows the balance due when no payment has been received', async () => {
+    mocks.getInvoice.mockResolvedValue(UNPAID)
+    renderDetail()
+    const doc = await screen.findByRole('article', { name: /invoice document/i })
+    expect(within(doc).getByText(/no payments received/i)).toBeVisible()
+    expect(within(doc).getAllByText('₹1,54,649.30')).toHaveLength(2)
+  })
+
+  it('shows proforma validity wording and payment schedule in the document', async () => {
+    mocks.getInvoice.mockResolvedValue({ ...PROFORMA, dueDate: '2026-12-20' })
+    renderDetail('inv2')
+    const doc = await screen.findByRole('article', { name: /invoice document/i })
+    expect(within(doc).getByText(/not a tax invoice/i)).toBeVisible()
+    expect(within(doc).getByText('Valid until')).toBeVisible()
+    expect(within(doc).getByRole('heading', { name: /payment schedule/i })).toBeVisible()
   })
 
   it('records a payment and refreshes the payments list', async () => {
@@ -134,7 +179,7 @@ describe('InvoiceDetailPage', () => {
     mocks.getInvoice.mockResolvedValue(PAID)
     mocks.voidPayment.mockResolvedValue({ payment: { id: 'pay1' } })
     renderDetail()
-    await screen.findByText(/RCP\/2026\/0007/)
+    await screen.findAllByText(/RCP\/2026\/0007/)
     fireEvent.click(screen.getByRole('button', { name: /void payment RCP\/2026\/0007/i }))
     expect(await screen.findByText(/void this payment/i)).toBeVisible()
     expect(mocks.voidPayment).not.toHaveBeenCalled()
@@ -173,7 +218,10 @@ describe('InvoiceDetailPage', () => {
   it('shows the cancelled stamp and hides money actions', async () => {
     mocks.getInvoice.mockResolvedValue(CANCELLED)
     renderDetail('inv3')
-    expect((await screen.findAllByText(/^cancelled$/i)).length).toBeGreaterThan(0)
+    const cancelled = await screen.findAllByText(/^cancelled$/i)
+    expect(cancelled.length).toBeGreaterThan(0)
+    const doc = screen.getByRole('article', { name: /invoice document/i })
+    expect(within(doc).queryByText(/balance due/i)).toBeNull()
     expect(screen.queryByRole('button', { name: /record payment/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /cancel invoice/i })).toBeNull()
     expect(screen.queryByRole('button', { name: /convert/i })).toBeNull()

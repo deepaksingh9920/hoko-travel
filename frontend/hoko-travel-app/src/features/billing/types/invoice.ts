@@ -67,6 +67,7 @@ export interface Invoice {
     title: string;
     destination?: string | null;
     travelStart?: string | null;
+    travelEnd?: string | null;
   };
   lines?: InvoiceLine[];
   paymentSchedules?: PaymentScheduleRow[];
