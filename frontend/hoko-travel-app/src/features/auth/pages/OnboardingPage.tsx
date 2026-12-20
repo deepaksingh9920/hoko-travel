@@ -3,8 +3,6 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Navigate, useNavigate } from 'react-router-dom'
-import { Plane } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { ApiError, api } from '@/lib/api'
@@ -12,15 +10,21 @@ import { INDIAN_STATES } from '@/lib/format'
 import { useSession } from '@/lib/session/session'
 import { Field, FormError } from '@/pages/fields'
 import { FormSelect } from '@/components/shared/FormSelect'
+import { FormDialog } from '@/components/shared/FormDialog'
 import { onboardingSchema, type OnboardingInput, type OnboardingValues } from '../data/onboarding-schema'
 
 const DEFAULT_TERMS = '50% advance on confirmation, balance 7 days before departure.'
 const DEFAULTS_WARNING =
   'Business created, but document and bank defaults could not be saved. You can finish in Settings.'
 
-export function OnboardingPage() {
-  const { booting, user, activeBusiness, switchBusiness, logout, setNotice } = useSession()
-  const navigate = useNavigate()
+interface OnboardingPageProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onComplete: () => void
+}
+
+export function OnboardingPage({ open, onOpenChange, onComplete }: OnboardingPageProps) {
+  const { switchBusiness, setNotice } = useSession()
   const [error, setError] = useState<string | null>(null)
   const {
     register,
@@ -65,53 +69,26 @@ export function OnboardingPage() {
         toast.warning('Business created, but document and bank defaults could not be saved.', {
           description: 'You can finish in Settings.',
         })
-        // Notice survives the declarative redirect to /dashboard (shell shows it later).
         setNotice(DEFAULTS_WARNING)
-        navigate('/dashboard', { state: { warning: DEFAULTS_WARNING } })
+        onComplete()
         return
       }
       toast.success('Agency set up. Welcome to Hoko Travel.')
-      navigate('/dashboard')
+      onComplete()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Failed to create your agency. Please try again.')
     }
   }
 
-  if (booting) {
-    return (
-      <div aria-busy="true" className="flex min-h-dvh items-center justify-center bg-background text-foreground">
-        <p className="text-sm text-muted-foreground">Loading Hoko Travel…</p>
-      </div>
-    )
-  }
-  if (!user) return <Navigate to="/login" replace />
-  if (activeBusiness) return <Navigate to="/dashboard" replace />
-
   return (
-    <div className="min-h-dvh bg-background text-foreground">
-      <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-10">
-        <div className="flex items-center justify-between gap-4 border-b border-border pb-5">
-          <div className="flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Plane className="size-5" />
-            </span>
-            <div className="leading-tight">
-              <p className="font-display text-lg font-bold tracking-tight">Hoko Travel</p>
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Workspace setup</p>
-            </div>
-          </div>
-          <Button type="button" variant="outline" onClick={() => void logout()} className="h-9 rounded-xl border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive">Sign out</Button>
-        </div>
-
-        <div className="mt-8 max-w-2xl">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-primary">15-day free trial</p>
-          <h1 className="mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl">Set up your travel agency</h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
-            A few business details now, and your counter is ready for bookings, invoices, and receipts. You can change everything later in Settings.
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-8 space-y-8">
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      size="md"
+      title="Set up your travel agency"
+      description="Add a few business details to create your workspace. You can update these anytime in Settings."
+    >
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="min-h-0 flex-1 space-y-8 overflow-y-auto px-6 py-5 max-[640px]:px-4">
           <FormError message={error} />
 
           <section className="border-t border-border pt-6">
@@ -139,6 +116,11 @@ export function OnboardingPage() {
               <Field label="Email" htmlFor="ob-email" error={errors.email?.message}>
                 <Input id="ob-email" type="email" autoComplete="email" placeholder="hello@agency.in" className="h-11 w-full" {...register('email')} />
               </Field>
+              <div className="sm:col-span-2">
+                <Field label="Logo URL" htmlFor="ob-logo">
+                  <Input id="ob-logo" placeholder="https://..." className="h-11 w-full font-mono" {...register('logo')} />
+                </Field>
+              </div>
             </div>
           </section>
 
@@ -187,8 +169,7 @@ export function OnboardingPage() {
             <Button type="submit" size="lg" disabled={isSubmitting} className="h-11 rounded-xl px-6">Create agency</Button>
             <p className="text-xs text-muted-foreground">You can edit these details anytime in Settings.</p>
           </div>
-        </form>
-      </div>
-    </div>
+      </form>
+    </FormDialog>
   )
 }

@@ -9,6 +9,7 @@ import { fetchAllInvoices } from '@/features/billing/data/list-all'
 import { fetchAllBookings } from '@/features/bookings/data/list-all'
 import { formatDate, formatIndianCount, formatPaiseWhole, INDIAN_STATES } from '@/lib/format'
 import { queryKeys } from '@/lib/query-keys'
+import { useSession } from '@/lib/session/session'
 import { cn } from '@/lib/utils'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { FormDialog } from '@/components/shared/FormDialog'
@@ -24,6 +25,7 @@ export function ClientDetailPage() {
   const { clientId } = useParams()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const { role } = useSession()
   const [editing, setEditing] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
 
@@ -100,7 +102,7 @@ export function ClientDetailPage() {
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
             <Button variant="outline" className="h-9 rounded-xl" onClick={() => setEditing(true)}>Edit client</Button>
-            <Button variant="outline" className="h-9 rounded-xl border-destructive/30 text-destructive hover:text-destructive" onClick={() => setConfirmDelete(true)}>Delete client</Button>
+            {role === 'OWNER' && <Button variant="outline" className="h-9 rounded-xl border-destructive/30 text-destructive hover:text-destructive" onClick={() => setConfirmDelete(true)}>Delete client</Button>}
           </div>
         </div>
 

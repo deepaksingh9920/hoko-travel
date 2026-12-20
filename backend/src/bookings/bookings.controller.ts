@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   ParseUUIDPipe,
@@ -70,5 +71,14 @@ export class BookingsController {
     @Body() body: unknown,
   ) {
     return this.bookingsService.update(tenant.businessId, user.id, id, body);
+  }
+
+  @Delete(':id')
+  remove(
+    @CurrentTenant() tenant: TenantContext,
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    return this.bookingsService.softDelete(tenant.businessId, user.id, id);
   }
 }

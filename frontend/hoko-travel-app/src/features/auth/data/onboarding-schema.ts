@@ -12,6 +12,7 @@ export const onboardingSchema = z.object({
     .string()
     .trim()
     .refine((v) => v === '' || z.email().safeParse(v).success, 'Enter a valid email address'),
+  logo: z.string(),
   upiId: z.string(),
   bankName: z.string(),
   bankAccountNo: z.string(),

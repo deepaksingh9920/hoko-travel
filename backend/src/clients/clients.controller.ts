@@ -13,6 +13,8 @@ import {
 import { AuthGuard } from '../auth/auth.guard';
 import { CurrentTenant } from '../common/decorators/current-tenant.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
+import { MembershipRole } from '@prisma/client';
+import { Roles } from '../common/decorators/roles.decorator';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { SubscriptionGuard } from '../common/guards/subscription.guard';
 import { TenantGuard } from '../common/guards/tenant.guard';
@@ -66,6 +68,7 @@ export class ClientsController {
     return this.clientsService.update(tenant.businessId, user.id, id, body);
   }
 
+  @Roles(MembershipRole.OWNER)
   @Delete(':id')
   remove(
     @CurrentTenant() tenant: TenantContext,

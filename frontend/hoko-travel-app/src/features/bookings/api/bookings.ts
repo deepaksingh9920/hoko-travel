@@ -38,4 +38,7 @@ export const bookingsApi = {
       method: 'PATCH',
       body: JSON.stringify(body),
     }),
+
+  deleteBooking: (id: string, options?: ApiCallOptions) =>
+    request<{ deleted: true; id: string }>(`/bookings/${id}`, { signal: options?.signal, method: 'DELETE' }),
 }

@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { api } from '@/lib/api'
+import { ApiError, api } from '@/lib/api'
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { moneyStatusOf } from '@/features/bookings/data/grouping'
 import { formatDate, formatPaiseWhole } from '@/lib/format'
 import { queryKeys } from '@/lib/query-keys'
@@ -32,7 +34,9 @@ function DetailSkeleton() {
 export function BookingDetailPage() {
   const { bookingId } = useParams()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [editingBooking, setEditingBooking] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   const bookingQuery = useQuery({
     queryKey: queryKeys.bookings.detail(bookingId ?? ''),
@@ -88,6 +92,9 @@ export function BookingDetailPage() {
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" className="h-9 shrink-0 rounded-xl" onClick={() => navigate('/bookings', { state: { duplicateBooking: booking } })}>Duplicate</Button>
             <Button variant="outline" className="h-9 shrink-0 rounded-xl" onClick={() => setEditingBooking((v) => !v)}>{editingBooking ? 'Close' : 'Edit booking'}</Button>
+            {(!booking.travelStart || new Date(booking.travelStart).getTime() >= Date.now()) && (
+              <Button variant="outline" className="h-9 shrink-0 rounded-xl border-destructive/30 text-destructive hover:text-destructive" onClick={() => setConfirmDelete(true)}>Delete booking</Button>
+            )}
           </div>
         </div>
 
@@ -180,6 +187,27 @@ export function BookingDetailPage() {
 
       <TravellersSection bookingId={booking.id} travellers={booking.travellers ?? []} />
       <ServicesSection bookingId={booking.id} services={booking.services ?? []} />
+
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Delete this booking?"
+        description="This removes the booking from your list. Past travel bookings cannot be deleted."
+        confirmLabel="Delete booking"
+        destructive
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={async () => {
+          try {
+            await api.deleteBooking(booking.id)
+            await queryClient.invalidateQueries({ queryKey: queryKeys.bookings.all })
+            toast.success('Booking deleted')
+            navigate('/bookings')
+          } catch (err) {
+            toast.error(err instanceof ApiError ? err.message : 'Could not delete the booking.')
+          } finally {
+            setConfirmDelete(false)
+          }
+        }}
+      />
     </div>
   )
 }

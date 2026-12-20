@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import {
@@ -34,6 +34,22 @@ export class ClientsService {
     const address = optionalNullableString(body.address, 'address');
 
     return this.prisma.runInTenantContext(businessId, async (tx) => {
+      if (phone || email) {
+        const existing = await tx.client.findFirst({
+          where: {
+            businessId,
+            deletedAt: null,
+            OR: [
+              ...(phone ? [{ phone }] : []),
+              ...(email ? [{ email }] : []),
+            ],
+          },
+          select: { id: true, name: true },
+        });
+        if (existing) {
+          throw new ConflictException('A client with this email or phone already exists.');
+        }
+      }
       const client = await tx.client.create({
         data: {
           businessId,

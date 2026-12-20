@@ -17,6 +17,10 @@ vi.mock('@/lib/api', () => ({
   },
 }))
 
+vi.mock('@/lib/session/session', () => ({
+  useSession: () => ({ role: 'OWNER' }),
+}))
+
 const CLIENT = {
   id: 'c1', businessId: 'b1', name: 'Kavita Rao', phone: '9812345678',
   email: 'kavita@example.in', gstin: '27AABCX1234F1Z5', stateCode: '27',

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { ApiError, api } from '@/lib/api'
 import { formatIndianCount } from '@/lib/format'
 import { queryKeys } from '@/lib/query-keys'
+import { useSession } from '@/lib/session/session'
 import type { Client } from '@/features/clients/types'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { FormDialog } from '@/components/shared/FormDialog'
@@ -21,6 +22,7 @@ export function ClientsPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const queryClient = useQueryClient()
+  const { role } = useSession()
   const [searchParams] = useSearchParams()
   const appliedSearch = searchParams.get('search') ?? ''
   const [page, setPage] = useState(1)
@@ -136,9 +138,11 @@ export function ClientsPage() {
                     <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground max-[640px]:hidden" />
                   </button>
                   <Button type="button" variant="ghost" size="sm" className="shrink-0 rounded-xl" aria-label={`Edit client ${client.name}`} onClick={() => setEditing(client)}>Edit</Button>
-                  <Button type="button" variant="outline" size="icon-lg" className="shrink-0 rounded-xl border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive" aria-label={`Delete client ${client.name}`} title={`Delete ${client.name}`} onClick={() => setDeleting(client)}>
-                    <Trash2 className="size-4" />
-                  </Button>
+                  {role === 'OWNER' && (
+                    <Button type="button" variant="outline" size="icon-lg" className="shrink-0 rounded-xl border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive" aria-label={`Delete client ${client.name}`} title={`Delete ${client.name}`} onClick={() => setDeleting(client)}>
+                      <Trash2 className="size-4" />
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>
