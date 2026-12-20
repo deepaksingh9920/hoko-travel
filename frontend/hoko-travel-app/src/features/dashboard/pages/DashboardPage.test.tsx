@@ -6,9 +6,10 @@ import { mockSeriesAmountsPaise, mockViewCore } from '@/features/dashboard/data/
 import type { DashboardView } from '@/features/dashboard/data/types'
 import { DashboardPage } from './DashboardPage'
 
-const mocks = vi.hoisted(() => ({ getDashboardView: vi.fn() }))
+const mocks = vi.hoisted(() => ({ getDashboardView: vi.fn(), useSession: vi.fn() }))
 
 vi.mock('@/features/dashboard/data/data', () => ({ getDashboardView: mocks.getDashboardView }))
+vi.mock('@/lib/session/session', () => ({ useSession: mocks.useSession }))
 
 const fixtureView: DashboardView = {
   ...mockViewCore,
@@ -32,6 +33,7 @@ function renderDashboard() {
 
 beforeEach(() => {
   vi.resetAllMocks()
+  mocks.useSession.mockReturnValue({ activeBusiness: { id: 'b1', name: 'Hoko Holidays' } })
   vi.stubGlobal('matchMedia', (query: string) => ({
     matches: true,
     media: query,
@@ -45,6 +47,17 @@ afterEach(() => {
 })
 
 describe('DashboardPage', () => {
+  it('does not show create actions or fetch business data before setup', () => {
+    mocks.useSession.mockReturnValue({ activeBusiness: null })
+    renderDashboard()
+    expect(screen.getByText(/travel workspace is ready to set up/i)).toBeVisible()
+    expect(screen.queryByRole('link', { name: /new booking/i })).toBeNull()
+    expect(screen.queryByRole('link', { name: /new invoice/i })).toBeNull()
+    expect(screen.queryByRole('link', { name: /record payment/i })).toBeNull()
+    expect(screen.queryByRole('link', { name: /new client/i })).toBeNull()
+    expect(mocks.getDashboardView).not.toHaveBeenCalled()
+  })
+
   it('shows a skeleton while pending', async () => {
     mocks.getDashboardView.mockImplementation(() => new Promise(() => undefined))
     const { container } = renderDashboard()
@@ -73,7 +86,7 @@ describe('DashboardPage', () => {
     expect(screen.getByText('Payment received')).toBeVisible()
     expect(screen.getByRole('link', { name: /new booking/i })).toHaveAttribute('href', '/bookings?new=1')
     expect(screen.getByRole('link', { name: /new invoice/i })).toHaveAttribute('href', '/invoices?new=1')
-    expect(screen.getByRole('link', { name: /record payment/i })).toHaveAttribute('href', '/payments')
+    expect(screen.getByRole('link', { name: /record payment/i })).toHaveAttribute('href', '/payments?new=1')
     expect(screen.getByRole('link', { name: /new client/i })).toHaveAttribute('href', '/clients?new=1')
   })
 
@@ -115,7 +128,7 @@ describe('DashboardPage', () => {
     })
     renderDashboard()
     expect(await screen.findByText(/no upcoming departures/i)).toBeVisible()
-    expect(screen.getByText(/nothing overdue/i)).toBeVisible()
+    expect(screen.getByText(/no overdue/i)).toBeVisible()
     expect(screen.getByText(/next up:/i)).toBeVisible()
     expect(screen.queryByText(/0 overdue/i)).toBeNull()
     expect(screen.getByText(/no recent activity/i)).toBeVisible()

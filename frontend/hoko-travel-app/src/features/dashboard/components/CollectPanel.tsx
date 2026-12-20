@@ -26,7 +26,7 @@ export function CollectPanel({
         <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
           <CheckCircle2 aria-hidden="true" className="size-5 shrink-0 text-[var(--success-400)]" />
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-[var(--ice)]">Nothing overdue — all clear.</p>
+            <p className="font-semibold text-[var(--ice)]">No overdue</p>
             {nextDue && <p className="text-sm text-[var(--muted-dark)]">Next up: {nextDue.detailLabel}</p>}
           </div>
           {nextDue?.bookingId && (

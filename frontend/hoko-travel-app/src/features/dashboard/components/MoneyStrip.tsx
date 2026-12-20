@@ -7,7 +7,7 @@ function Mini({ label, value, sub, tone }: { label: string; value: string; sub?:
   return (
     <div className="min-w-0">
       <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
-      <p className={cn('mt-2 font-mono text-2xl font-bold leading-none tracking-tight', tone === 'danger' && 'text-destructive', tone === 'success' && 'text-[var(--success)]')}>
+      <p className={cn('mt-2 font-sans text-2xl font-bold leading-none tracking-tight', tone === 'danger' && 'text-destructive', tone === 'success' && 'text-[var(--success)]')}>
         {value}
       </p>
       {sub && <p className="mt-2 truncate text-xs text-muted-foreground">{sub}</p>}
@@ -23,7 +23,7 @@ export function MoneyStrip({ kpis }: { kpis: DashboardKpis }) {
       <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(240px,340px)_2fr]">
         <div className="min-w-0">
           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Outstanding</p>
-          <p className="mt-2 font-mono text-[44px] font-bold leading-none tracking-tight max-[640px]:text-[34px]">
+          <p className="mt-2 font-sans text-[44px] font-bold leading-none tracking-tight max-[640px]:text-[34px]">
             {formatPaiseWhole(kpis.outstandingPaise)}
           </p>
           <p className="mt-3 text-sm text-muted-foreground">

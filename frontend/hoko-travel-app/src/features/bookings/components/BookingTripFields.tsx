@@ -31,6 +31,11 @@ export function BookingTripFields({
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div className="sm:col-span-2">
+        <Field label="Destination" htmlFor="booking-destination">
+          <Input id="booking-destination" placeholder="e.g. Singapore" className="h-11 w-full" {...register('destination')} />
+        </Field>
+      </div>
+      <div className="sm:col-span-2">
         <Field label="Client *" htmlFor="booking-client" error={errors.clientId?.message}>
           <ClientPicker inputId="booking-client" value={clientIdValue} onChange={onClientChange} />
         </Field>
@@ -38,11 +43,6 @@ export function BookingTripFields({
       <div className="sm:col-span-2">
         <Field label="Title *" htmlFor="booking-title" error={errors.title?.message}>
           <Input id="booking-title" placeholder="e.g. Singapore family trip" className="h-11 w-full" {...register('title')} />
-        </Field>
-      </div>
-      <div className="sm:col-span-2">
-        <Field label="Destination" htmlFor="booking-destination">
-          <Input id="booking-destination" placeholder="e.g. Singapore" className="h-11 w-full" {...register('destination')} />
         </Field>
       </div>
       <div className="grid grid-cols-2 gap-4 sm:col-span-2">

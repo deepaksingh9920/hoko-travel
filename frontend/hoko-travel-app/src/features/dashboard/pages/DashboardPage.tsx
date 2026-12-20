@@ -3,6 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
 import { getDashboardView } from '@/features/dashboard/data/data'
 import { queryKeys } from '@/lib/query-keys'
+import { useSession } from '@/lib/session/session'
 import { ActivityPanel } from '../components/ActivityPanel'
 import { AgingPanel } from '../components/AgingPanel'
 import { CollectPanel } from '../components/CollectPanel'
@@ -33,10 +34,25 @@ function DashboardSkeleton() {
 }
 
 export function DashboardPage() {
+  const { activeBusiness } = useSession()
   const { data: view, isPending, error, refetch } = useQuery({
     queryKey: queryKeys.dashboardView,
     queryFn: ({ signal }) => getDashboardView(signal),
+    enabled: !!activeBusiness,
   })
+
+  if (!activeBusiness) {
+    return (
+      <div className="grid gap-5">
+        <section className="rounded-2xl border border-border bg-card px-6 py-6 max-[640px]:px-4 max-[640px]:py-4">
+          <h2 className="font-display text-xl font-bold tracking-tight">Your travel workspace is ready to set up</h2>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
+            Set up your agency before using bookings, clients, invoices, or payments.
+          </p>
+        </section>
+      </div>
+    )
+  }
 
   if (isPending) return <DashboardSkeleton />
 
@@ -78,6 +94,7 @@ export function DashboardPage() {
           <ActivityPanel items={view.activity} />
         </div>
         <div className="grid gap-5">
+          <QuickActions />
           <ReceivedPanel
             monthLabel={view.monthLabel}
             receivedMonthPaise={view.receivedMonthPaise}
@@ -89,7 +106,6 @@ export function DashboardPage() {
             outstandingPaise={view.kpis.outstandingPaise}
           />
           <RadarPanel items={view.radar} />
-          <QuickActions />
         </div>
       </div>
     </div>

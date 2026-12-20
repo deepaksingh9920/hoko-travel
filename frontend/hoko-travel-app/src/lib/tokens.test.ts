@@ -33,8 +33,9 @@ describe('design token contract (src/index.css)', () => {
   })
 
   it('wires the font and radius tokens', () => {
-    expect(css).toMatch(/--font-display:[^;]*Cabinet Grotesk/)
-    expect(css).toMatch(/--font-mono:[^;]*Geist Mono/)
+    expect(css).toMatch(/--font-display:[^;]*Satoshi/)
+    expect(css).toMatch(/--font-mono:[^;]*Satoshi/)
+    expect(css).not.toContain('Geist Mono')
     expect(css).toMatch(/--r-card:\s*18px/)
   })
 })

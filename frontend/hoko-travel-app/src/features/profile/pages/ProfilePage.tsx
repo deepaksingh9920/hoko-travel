@@ -127,6 +127,10 @@ export function ProfilePage() {
             <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Last login</dt>
             <dd className="mt-1.5 font-mono text-sm text-foreground">{formatDate(user.lastLoginAt)}</dd>
           </div>
+          <div>
+            <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">App version</dt>
+            <dd className="mt-1.5 font-mono text-sm text-foreground">{import.meta.env.VITE_APP_VERSION ?? '0.0.0'}</dd>
+          </div>
         </dl>
       </section>
 
