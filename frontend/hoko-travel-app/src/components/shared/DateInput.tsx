@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { CalendarDays } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { formatDateIN, parseDateIN } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -28,6 +29,7 @@ function progressive(digits: string): string {
 export function DateInput({ id, value, onChange, className, placeholder = 'DD/MM/YYYY', disabled }: DateInputProps) {
   const [text, setText] = useState(() => formatDateIN(value))
   const [error, setError] = useState<string | null>(null)
+  const pickerRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (parseDateIN(text) !== value) setText(formatDateIN(value))
@@ -55,21 +57,52 @@ export function DateInput({ id, value, onChange, className, placeholder = 'DD/MM
 
   return (
     <span className="grid gap-1">
-      <Input
-        id={id}
-        type="text"
-        inputMode="numeric"
-        autoComplete="off"
-        placeholder={placeholder}
-        value={text}
-        disabled={disabled}
-        aria-invalid={error !== null || undefined}
-        onChange={(e) => handleChange(e.target.value)}
-        onBlur={() => {
-          if (text && !parseDateIN(text) && !error) setError('Enter the full date as DD/MM/YYYY')
-        }}
-        className={cn('h-11 w-full', className)}
-      />
+      <span className="relative block">
+        <Input
+          id={id}
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          placeholder={placeholder}
+          value={text}
+          disabled={disabled}
+          aria-invalid={error !== null || undefined}
+          onChange={(e) => handleChange(e.target.value)}
+          onBlur={() => {
+            if (text && !parseDateIN(text) && !error) setError('Enter the full date as DD/MM/YYYY')
+          }}
+          className={cn('h-11 w-full pr-10', className)}
+        />
+        <button
+          type="button"
+          aria-label="Open calendar"
+          disabled={disabled}
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:text-foreground disabled:opacity-50"
+          onClick={() => {
+            const picker = pickerRef.current
+            if (!picker) return
+            if (typeof picker.showPicker === 'function') picker.showPicker()
+            else { picker.focus(); picker.click() }
+          }}
+        >
+          <CalendarDays className="size-4" aria-hidden="true" />
+        </button>
+        <input
+          ref={pickerRef}
+          type="date"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="sr-only absolute bottom-0 left-0 h-0 w-0 opacity-0"
+          value={/^\d{4}-\d{2}-\d{2}$/.test(value) ? value : ''}
+          onChange={(e) => {
+            const iso = e.target.value
+            if (!iso) { setError(null); setText(''); onChange(''); return }
+            setError(null)
+            setText(formatDateIN(iso))
+            onChange(iso)
+          }}
+        />
+      </span>
       {error && (
         <span role="alert" className="text-xs font-normal text-destructive">
           {error}
