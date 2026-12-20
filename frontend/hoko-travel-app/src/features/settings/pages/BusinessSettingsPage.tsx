@@ -51,7 +51,7 @@ function toValues(business: BusinessDetails): SettingsValues {
     stateCode: business.stateCode ?? '',
     address: business.address ?? '',
     phone: business.phone ?? '',
-    email: '',
+    email: business.email ?? '',
     logo: business.logo ?? '',
     upiId: business.upiId ?? '',
     bankName: business.bankName ?? '',

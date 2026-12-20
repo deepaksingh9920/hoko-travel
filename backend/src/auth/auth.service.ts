@@ -90,13 +90,10 @@ export class AuthService implements AuthTokenVerifier {
     });
     const phone = optionalPhone(body.phone);
 
-    const businessName =
-      body.businessName !== undefined && body.businessName !== null
-        ? requireString(body.businessName, 'businessName', {
-            minLength: 2,
-            maxLength: 160,
-          })
-        : undefined;
+    const businessName = requireString(body.businessName, 'businessName', {
+      minLength: 2,
+      maxLength: 160,
+    });
     const businessGstin = optionalGstin(body.businessGstin, 'businessGstin');
     const businessStateCode =
       optionalStateCode(body.businessStateCode, 'businessStateCode') ??
@@ -154,53 +151,51 @@ export class AuthService implements AuthTokenVerifier {
         role: MembershipRole;
       } | null = null;
 
-      if (businessName) {
-        const business = await tx.business.create({
-          data: {
-            name: businessName,
-            gstin: businessGstin ?? null,
-            stateCode: businessStateCode,
-            address: businessAddress ?? null,
-            phone: businessPhone ?? null,
-          },
-          select: { id: true, name: true },
-        });
+      const business = await tx.business.create({
+        data: {
+          name: businessName,
+          gstin: businessGstin ?? null,
+          stateCode: businessStateCode,
+          address: businessAddress ?? null,
+          phone: businessPhone ?? null,
+        },
+        select: { id: true, name: true },
+      });
 
-        await tx.membership.create({
-          data: {
-            businessId: business.id,
-            userId: user.id,
-            role: MembershipRole.OWNER,
-          },
-        });
-
-        await this.prisma.setTenantContext(tx, business.id);
-
-        await tx.subscription.create({
-          data: {
-            businessId: business.id,
-            status: SubscriptionStatus.TRIALING,
-            trialStartedAt: now,
-            trialEndsAt,
-            planCode: SUBSCRIPTION_PLANS_CONFIG.trialPlanCode,
-          },
-        });
-
-        await this.auditLogs.record(tx, {
+      await tx.membership.create({
+        data: {
           businessId: business.id,
           userId: user.id,
-          action: 'BUSINESS_REGISTERED',
-          entity: 'Business',
-          entityId: business.id,
-          details: { businessName: business.name },
-        });
-
-        createdBusiness = {
-          id: business.id,
-          name: business.name,
           role: MembershipRole.OWNER,
-        };
-      }
+        },
+      });
+
+      await this.prisma.setTenantContext(tx, business.id);
+
+      await tx.subscription.create({
+        data: {
+          businessId: business.id,
+          status: SubscriptionStatus.TRIALING,
+          trialStartedAt: now,
+          trialEndsAt,
+          planCode: SUBSCRIPTION_PLANS_CONFIG.trialPlanCode,
+        },
+      });
+
+      await this.auditLogs.record(tx, {
+        businessId: business.id,
+        userId: user.id,
+        action: 'BUSINESS_REGISTERED',
+        entity: 'Business',
+        entityId: business.id,
+        details: { businessName: business.name },
+      });
+
+      createdBusiness = {
+        id: business.id,
+        name: business.name,
+        role: MembershipRole.OWNER,
+      };
 
       await tx.userSession.create({
         data: {
@@ -373,6 +368,9 @@ export class AuthService implements AuthTokenVerifier {
                 name: true,
                 gstin: true,
                 stateCode: true,
+                address: true,
+                phone: true,
+                email: true,
                 currency: true,
                 country: true,
               },
@@ -403,6 +401,9 @@ export class AuthService implements AuthTokenVerifier {
         name: m.business.name,
         gstin: m.business.gstin,
         stateCode: m.business.stateCode,
+        address: m.business.address,
+        phone: m.business.phone,
+        email: m.business.email,
         currency: m.business.currency,
         role: m.role,
       })),

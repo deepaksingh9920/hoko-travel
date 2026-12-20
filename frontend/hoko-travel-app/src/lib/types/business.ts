@@ -5,6 +5,9 @@ export interface BusinessSummary {
   name: string;
   gstin?: string | null;
   stateCode?: string | null;
+  address?: string | null;
+  phone?: string | null;
+  email?: string | null;
   currency?: string;
   role: MembershipRole;
   subscriptionStatus?: SubscriptionStatus | null;
