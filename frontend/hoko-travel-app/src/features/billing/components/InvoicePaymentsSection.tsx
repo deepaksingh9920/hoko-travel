@@ -8,10 +8,11 @@ import { RecordPaymentForm } from './RecordPaymentForm'
 interface InvoicePaymentsSectionProps {
   invoice: Invoice
   onVoid: (payment: Payment) => void
+  defaultOpenPayment?: boolean
 }
 
-export function InvoicePaymentsSection({ invoice, onVoid }: InvoicePaymentsSectionProps) {
-  const [showPayForm, setShowPayForm] = useState(false)
+export function InvoicePaymentsSection({ invoice, onVoid, defaultOpenPayment = false }: InvoicePaymentsSectionProps) {
+  const [showPayForm, setShowPayForm] = useState(defaultOpenPayment)
   const cancelled = !!invoice.cancelledAt
   const payments = invoice.payments ?? []
 

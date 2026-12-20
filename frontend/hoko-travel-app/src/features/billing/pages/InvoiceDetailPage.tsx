@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Printer, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -35,7 +35,9 @@ function DetailSkeleton() {
 export function InvoiceDetailPage() {
   const { invoiceId } = useParams()
   const queryClient = useQueryClient()
+  const [searchParams] = useSearchParams()
   const [confirm, setConfirm] = useState<ConfirmKind | null>(null)
+  const collect = searchParams.get('collect') === '1'
 
   const invoiceQuery = useQuery({
     queryKey: queryKeys.invoices.detail(invoiceId ?? ''),
@@ -178,7 +180,7 @@ export function InvoiceDetailPage() {
 
       <InvoiceDocument invoice={invoice} business={businessQuery.data} />
 
-      <InvoicePaymentsSection invoice={invoice} onVoid={(payment) => setConfirm({ kind: 'void', payment })} />
+      <InvoicePaymentsSection invoice={invoice} defaultOpenPayment={collect} onVoid={(payment) => setConfirm({ kind: 'void', payment })} />
 
       <ConfirmDialog
         open={confirm !== null}
