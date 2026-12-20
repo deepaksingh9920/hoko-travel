@@ -47,6 +47,12 @@ describe('buildServiceDetails', () => {
     expect(buildServiceDetails('PACKAGE', { destination: '   ' })).toEqual({})
   })
 
+  it('builds FLIGHT trip type and segments', () => {
+    expect(buildServiceDetails('FLIGHT', {
+      tripType: 'ROUND_TRIP', segments: ' BOM–DXB ', airline: 'Emirates',
+    })).toEqual({ tripType: 'ROUND_TRIP', segments: 'BOM–DXB', airline: 'Emirates' })
+  })
+
   it('builds backend-valid FLIGHT and PACKAGE payloads (ints converted)', () => {
     expect(buildServiceDetails('FLIGHT', { origin: ' BOM ', destination: 'DXB', airline: 'Emirates' }))
       .toEqual({ origin: 'BOM', destination: 'DXB', airline: 'Emirates' })

@@ -27,8 +27,10 @@ export const SERVICE_FIELDS: Record<ServiceType, readonly ServiceFieldDef[]> = {
   FLIGHT: [
     { key: 'origin', label: 'From', type: 'text', required: true },
     { key: 'destination', label: 'To', type: 'text', required: true },
+    { key: 'tripType', label: 'Trip type', type: 'text', options: ['ONE_WAY', 'ROUND_TRIP'] },
     { key: 'airline', label: 'Airline', type: 'text' },
     { key: 'flightNumber', label: 'Flight no.', type: 'text' },
+    { key: 'segments', label: 'Segments (e.g. BOM–DXB)', type: 'text' },
     { key: 'pnr', label: 'PNR', type: 'text' },
     { key: 'departureDate', label: 'Departure', type: 'date' },
     { key: 'returnDate', label: 'Return', type: 'date' },

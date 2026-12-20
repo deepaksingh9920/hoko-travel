@@ -82,9 +82,6 @@ export function ServicesSection({
                             <span className="block text-xs text-muted-foreground">{summary}</span>
                           )}
                         </span>
-                        <span className="font-mono text-[11px] font-medium text-muted-foreground">
-                          {service.scope}
-                        </span>
                         <span className="flex gap-1">
                           <Button
                             type="button" variant="ghost" size="sm" className="rounded-xl"

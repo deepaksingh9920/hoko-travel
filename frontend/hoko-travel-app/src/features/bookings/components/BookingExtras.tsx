@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { DateInput } from '@/components/shared/DateInput'
 import { Button } from '@/components/ui/button'
 import { SERVICE_FIELDS, SERVICE_TYPE_LABELS, SERVICE_TYPES } from '@/features/bookings/data/service-details'
-import type { PaxType, ServiceScope, ServiceType } from '@/features/bookings/types'
+import type { PaxType, ServiceType } from '@/features/bookings/types'
 import { Field } from '@/pages/fields'
 import { PAX_LABELS } from './TravellerForm'
 import { emptyService, emptyTraveller, type BookingExtrasValues, type ServiceDraft, type TravellerDraft } from './booking-extras'
@@ -104,12 +104,6 @@ export function BookingExtras({ values, onChange }: { values: BookingExtrasValue
                 <Select value={svc.serviceType} onValueChange={(v) => setService(i, { serviceType: v as ServiceType, details: {} })}>
                   <SelectTrigger id={`bkx-svc-type-${i}`} className="h-11 w-full"><SelectValue /></SelectTrigger>
                   <SelectContent>{SERVICE_TYPES.map((t) => <SelectItem key={t} value={t}>{SERVICE_TYPE_LABELS[t]}</SelectItem>)}</SelectContent>
-                </Select>
-              </Field>
-              <Field label="Scope" htmlFor={`bkx-svc-scope-${i}`}>
-                <Select value={svc.scope} onValueChange={(v) => setService(i, { scope: v as ServiceScope })}>
-                  <SelectTrigger id={`bkx-svc-scope-${i}`} className="h-11 w-full"><SelectValue /></SelectTrigger>
-                  <SelectContent><SelectItem value="INTERNATIONAL">International</SelectItem><SelectItem value="DOMESTIC">Domestic</SelectItem></SelectContent>
                 </Select>
               </Field>
               <div className="sm:col-span-2">

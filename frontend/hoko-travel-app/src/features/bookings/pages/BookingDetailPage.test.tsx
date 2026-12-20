@@ -102,6 +102,8 @@ describe('BookingDetailPage', () => {
     const invoices = screen.getByRole('region', { name: /invoices/i })
     expect(within(invoices).getByRole('link', { name: /INV\/2026\/0044/ })).toHaveAttribute('href', '/invoices/inv1')
     expect(screen.getAllByText('Kavita Rao')[0]).toBeVisible()
+    expect(screen.queryByText('X1234567')).toBeNull()
+    expect(screen.getByText('••••4567')).toBeVisible()
     expect(screen.getByText(/expires in \d+d/i)).toBeVisible()
     expect(screen.getByText(/SIN · Air India|Air India/)).toBeVisible()
   })

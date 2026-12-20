@@ -10,6 +10,7 @@ import {
   optionalNullableString,
   optionalUuid,
   PaginationParams,
+  requireDate,
   requireObject,
   requireString,
   requireUuid,
@@ -53,7 +54,7 @@ export class BookingsService {
       maxLength: 200,
     });
     const destination = optionalNullableString(body.destination, 'destination');
-    const travelStart = optionalDate(body.travelStart, 'travelStart');
+    const travelStart = requireDate(body.travelStart, 'travelStart');
     const travelEnd = optionalDate(body.travelEnd, 'travelEnd');
     const notes = optionalNullableString(body.notes, 'notes', {
       maxLength: 4000,
@@ -84,7 +85,7 @@ export class BookingsService {
           clientId: client.id,
           title,
           destination: destination ?? null,
-          travelStart: travelStart ?? null,
+          travelStart,
           travelEnd: travelEnd ?? null,
           notes: notes ?? null,
         },
@@ -331,6 +332,33 @@ export class BookingsService {
       });
 
       return updated;
+    });
+  }
+
+  async softDelete(businessId: string, userId: string, bookingId: string) {
+    return this.prisma.runInTenantContext(businessId, async (tx) => {
+      const existing = await tx.booking.findFirst({
+        where: { id: bookingId, businessId, deletedAt: null },
+        select: { id: true, travelStart: true, title: true },
+      });
+      if (!existing) throw new NotFoundException('Booking not found');
+      if (existing.travelStart && existing.travelStart.getTime() < Date.now()) {
+        throw new BadRequestException('Past travel bookings cannot be deleted.');
+      }
+      const deleted = await tx.booking.update({
+        where: { id: existing.id },
+        data: { deletedAt: new Date() },
+        select: { id: true },
+      });
+      await this.auditLogs.record(tx, {
+        businessId,
+        userId,
+        action: 'BOOKING_DELETED',
+        entity: 'Booking',
+        entityId: existing.id,
+        details: { title: existing.title },
+      });
+      return deleted;
     });
   }
 }

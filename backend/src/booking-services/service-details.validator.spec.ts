@@ -26,6 +26,30 @@ describe('validateServiceDetails', () => {
     ).toThrow(BadRequestException);
   });
 
+  it('validates FLIGHT trip type and segments', () => {
+    expect(
+      validateServiceDetails(ServiceType.FLIGHT, {
+        origin: 'BOM',
+        destination: 'DXB',
+        tripType: 'ROUND_TRIP',
+        segments: 'BOM–DXB',
+      }),
+    ).toEqual({
+      origin: 'BOM',
+      destination: 'DXB',
+      tripType: 'ROUND_TRIP',
+      segments: 'BOM–DXB',
+    });
+
+    expect(() =>
+      validateServiceDetails(ServiceType.FLIGHT, {
+        origin: 'BOM',
+        destination: 'DXB',
+        tripType: 'SOMETHING_ELSE',
+      }),
+    ).toThrow(BadRequestException);
+  });
+
   it('validates HOTEL checkOut > checkIn', () => {
     expect(() =>
       validateServiceDetails(ServiceType.HOTEL, {

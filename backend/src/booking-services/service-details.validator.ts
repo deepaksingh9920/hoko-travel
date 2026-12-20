@@ -53,6 +53,17 @@ export function validateServiceDetails(
         'details.flightNumber',
         { maxLength: 20 },
       );
+      const tripType = optionalString(details.tripType, 'details.tripType', {
+        maxLength: 20,
+      });
+      if (tripType && tripType !== 'ONE_WAY' && tripType !== 'ROUND_TRIP') {
+        throw new BadRequestException(
+          'details.tripType must be one of: ONE_WAY, ROUND_TRIP',
+        );
+      }
+      const segments = optionalString(details.segments, 'details.segments', {
+        maxLength: 120,
+      });
       const pnr = optionalString(details.pnr, 'details.pnr', { maxLength: 20 });
       const departureDate = optionalDate(
         details.departureDate,
@@ -80,6 +91,8 @@ export function validateServiceDetails(
         destination,
         ...(airline ? { airline } : {}),
         ...(flightNumber ? { flightNumber } : {}),
+        ...(tripType ? { tripType } : {}),
+        ...(segments ? { segments } : {}),
         ...(pnr ? { pnr } : {}),
         ...(departureDate
           ? { departureDate: departureDate.toISOString() }

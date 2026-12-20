@@ -96,9 +96,6 @@ export function ServiceForm({
           }}
         />
       </Field>
-      <Field label="Scope" htmlFor="svc-scope">
-        <FormSelect name="scope" control={control} id="svc-scope" options={[{ value: 'INTERNATIONAL', label: 'International' }, { value: 'DOMESTIC', label: 'Domestic' }]} />
-      </Field>
       <div className="sm:col-span-2">
         <Field label="Description *" htmlFor="svc-desc" error={errors.description?.message}>
           <Input id="svc-desc" className="h-11 w-full" {...register('description')} />

@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ApiError, api } from '@/lib/api'
-import { formatDate } from '@/lib/format'
+import { formatDate, maskPassport } from '@/lib/format'
 import { queryKeys } from '@/lib/query-keys'
 import type { Traveller } from '@/features/bookings/types'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
@@ -89,7 +89,7 @@ export function TravellersSection({
                     <TableCell className="py-2.5 font-medium">{traveller.name}</TableCell>
                     <TableCell className="py-2.5 text-muted-foreground">{PAX_LABELS[traveller.paxType]}</TableCell>
                     <TableCell className="py-2.5 font-mono text-xs">{formatDate(traveller.dateOfBirth)}</TableCell>
-                    <TableCell className="py-2.5 font-mono text-xs">{traveller.passportNo ?? '—'}</TableCell>
+                    <TableCell className="py-2.5 font-mono text-xs">{maskPassport(traveller.passportNo)}</TableCell>
                     <TableCell className="py-2.5 font-mono text-xs">
                       {formatDate(traveller.passportExpiry)}
                       {warning && (

@@ -63,4 +63,24 @@ describe('BookingsService money totals', () => {
       balanceDuePaise: 3400000,
     });
   });
+
+  it('create: travel start date is mandatory', async () => {
+    const createTx = {
+      client: { findFirst: async () => ({ id: 'c1', name: 'Client' }) },
+      booking: { create: async () => ({}) },
+    };
+    const createPrisma = {
+      runInTenantContext: async (_id: string, fn: (tx: typeof createTx) => unknown) =>
+        fn(createTx),
+    };
+    const createService = new BookingsService(createPrisma as never, {
+      record: async () => undefined,
+    } as never);
+    await expect(
+      createService.create('biz1', 'u1', {
+        clientId: '11111111-1111-4111-8111-111111111111',
+        title: 'Dubai Trip',
+      }),
+    ).rejects.toThrow(/travelStart/);
+  });
 });
