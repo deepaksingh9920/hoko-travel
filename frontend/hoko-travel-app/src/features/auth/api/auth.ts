@@ -15,7 +15,7 @@ export const authApi = {
     email: string;
     password: string;
     phone?: string;
-    businessName?: string;
+    businessName: string;
     businessGstin?: string;
     businessStateCode?: string;
     businessAddress?: string;

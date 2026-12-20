@@ -48,7 +48,7 @@ function CounterSlip({ className }: { className?: string }) {
 }
 
 export function AuthPage() {
-  const { booting, user, activeBusiness, health, notice, clearNotice, refreshMe } = useSession()
+  const { booting, user, health, notice, clearNotice, refreshMe } = useSession()
   const [searchParams, setSearchParams] = useSearchParams()
   const [mode, setMode] = useState<Mode>(() => {
     const m = searchParams.get('mode')
@@ -104,7 +104,7 @@ export function AuthPage() {
     )
   }
 
-  if (user) return <Navigate to={activeBusiness ? '/dashboard' : '/onboarding'} replace />
+  if (user) return <Navigate to="/dashboard" replace />
 
   const copy = MODE_COPY[mode]
 

@@ -14,7 +14,6 @@ import { SearchResultsPage } from './SearchResultsPage'
 import { ReportsPage } from '@/features/reports/pages/ReportsPage'
 import { SubscriptionPage } from '@/features/subscription/pages/SubscriptionPage'
 import { TeamPage } from '@/features/team/pages/TeamPage'
-import { OnboardingPage } from '@/features/auth/pages/OnboardingPage'
 import { AppShell } from './AppShell'
 import { SplitLayout } from './SplitLayout'
 import { RequireAuth, RequireBusiness, RequireOwner } from './guards'
@@ -33,15 +32,14 @@ export const router = createBrowserRouter([
   {
     element: <RequireAuth />,
     children: [
-      { path: '/onboarding', element: <OnboardingPage /> },
       {
         element: <AppShell />,
         children: [
+          { index: true, element: <Navigate to="/dashboard" replace /> },
+          { path: 'dashboard', element: <DashboardPage /> },
           {
             element: <RequireBusiness />,
             children: [
-              { index: true, element: <Navigate to="/dashboard" replace /> },
-              { path: 'dashboard', element: <DashboardPage /> },
               { path: 'clients', element: <SplitLayout param="clientId" list={<ClientsPage />} detail={<ClientDetailPage />} /> },
               { path: 'clients/:clientId', element: <SplitLayout param="clientId" list={<ClientsPage />} detail={<ClientDetailPage />} /> },
               { path: 'bookings', element: <SplitLayout param="bookingId" list={<BookingsPage />} detail={<BookingDetailPage />} /> },

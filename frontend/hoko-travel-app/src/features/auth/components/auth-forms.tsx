@@ -84,13 +84,9 @@ export function RegisterForm() {
         email: v.email,
         password: v.password,
         ...(v.phone.trim() ? { phone: v.phone.trim() } : {}),
-        ...(v.businessName.trim()
-          ? {
-              businessName: v.businessName.trim(),
-              ...(v.businessGstin.trim() ? { businessGstin: v.businessGstin.trim().toUpperCase() } : {}),
-              ...(v.businessStateCode ? { businessStateCode: v.businessStateCode } : {}),
-            }
-          : {}),
+        businessName: v.businessName.trim(),
+        ...(v.businessGstin.trim() ? { businessGstin: v.businessGstin.trim().toUpperCase() } : {}),
+        ...(v.businessStateCode ? { businessStateCode: v.businessStateCode } : {}),
       })
     } catch (err) {
       setError(formError(err, 'Registration failed. Please try again.'))
@@ -118,8 +114,8 @@ export function RegisterForm() {
           <Input id="reg-confirm" type="password" autoComplete="new-password" placeholder="Re-enter password" className="h-11 w-full" {...register('confirmPassword')} />
         </Field>
       </div>
-      <Field label="Business name" htmlFor="reg-biz-name">
-        <Input id="reg-biz-name" placeholder="Travel agency name" className="h-11 w-full" {...register('businessName')} />
+      <Field label="Business name *" htmlFor="reg-biz-name" error={errors.businessName?.message}>
+        <Input id="reg-biz-name" autoComplete="organization" placeholder="Travel agency name" className="h-11 w-full" {...register('businessName')} />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="GSTIN" htmlFor="reg-biz-gstin">

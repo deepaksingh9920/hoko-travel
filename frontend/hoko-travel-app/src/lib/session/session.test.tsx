@@ -122,7 +122,7 @@ describe('actions', () => {
     mocks.getSubscription.mockResolvedValue(subscription)
     const { result } = renderSession()
     await waitFor(() => expect(result.current.booting).toBe(false))
-    await act(async () => { await result.current.register({ name: 'Asha Rao', email: 'asha@hoko.in', password: 'secret123' }) })
+    await act(async () => { await result.current.register({ name: 'Asha Rao', email: 'asha@hoko.in', password: 'secret123', businessName: 'Hoko Holidays' }) })
     expect(getStoredToken()).toBe('tok')
     expect(result.current.user?.id).toBe('u1')
   })
@@ -152,10 +152,10 @@ function renderGuarded(path: string) {
       <SessionProvider>
         <Routes>
           <Route path="/login" element={<p>LOGIN</p>} />
-          <Route path="/onboarding" element={<p>ONBOARDING</p>} />
           <Route element={<RequireAuth />}>
+            <Route path="/dashboard" element={<p>DASHBOARD</p>} />
             <Route element={<RequireBusiness />}>
-              <Route path="/dashboard" element={<p>DASHBOARD</p>} />
+              <Route path="/clients" element={<p>CLIENTS</p>} />
               <Route element={<RequireOwner />}>
                 <Route path="/team" element={<p>TEAM</p>} />
               </Route>
@@ -172,11 +172,11 @@ describe('guards', () => {
     expect(await screen.findByText('LOGIN')).toBeVisible()
   })
 
-  it('redirects users without a business to onboarding', async () => {
+  it('lets users without a business access the dashboard', async () => {
     setStoredSession('tok', null)
     mocks.me.mockResolvedValue({ user, activeBusinessId: null, businesses: [] })
     renderGuarded('/dashboard')
-    expect(await screen.findByText('ONBOARDING')).toBeVisible()
+    expect(await screen.findByText('DASHBOARD')).toBeVisible()
   })
 
   it('redirects STAFF away from owner routes', async () => {

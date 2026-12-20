@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { setStoredSession } from '@/lib/api'
 import { SessionProvider, useSession } from '@/lib/session/session'
+import { RequireBusiness } from '@/app/guards'
 import { OnboardingPage } from './OnboardingPage'
 import type { UserProfile } from '@/lib/types/user'
 
@@ -51,13 +52,43 @@ function DashboardProbe() {
   )
 }
 
+function OnboardingRoute() {
+  const navigate = useNavigate()
+  return (
+    <OnboardingPage
+      open
+      onOpenChange={() => undefined}
+      onComplete={() => navigate('/dashboard')}
+    />
+  )
+}
+
 function renderOnboarding() {
   return render(
     <MemoryRouter initialEntries={['/onboarding']}>
       <SessionProvider>
         <Routes>
-          <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/onboarding" element={<OnboardingRoute />} />
           <Route path="/dashboard" element={<DashboardProbe />} />
+        </Routes>
+      </SessionProvider>
+    </MemoryRouter>,
+  )
+}
+
+function renderGatedClient() {
+  return renderGatedClientAt('/clients?new=1')
+}
+
+function renderGatedClientAt(entry: string) {
+  return render(
+    <MemoryRouter initialEntries={[entry]}>
+      <SessionProvider>
+        <Routes>
+          <Route path="/onboarding" element={<OnboardingRoute />} />
+          <Route element={<RequireBusiness />}>
+            <Route path="/clients" element={<p>NEW CLIENT FORM</p>} />
+          </Route>
         </Routes>
       </SessionProvider>
     </MemoryRouter>,
@@ -83,6 +114,29 @@ beforeEach(() => {
 })
 
 describe('OnboardingPage', () => {
+  it('opens setup for a create attempt and resumes it after setup succeeds', async () => {
+    seedSignedIn()
+    mocks.createBusiness.mockResolvedValue({ id: 'b1', name: 'Hoko Holidays' })
+    mocks.updateCurrentBusiness.mockResolvedValue({ id: 'b1' })
+    renderGatedClient()
+    await screen.findByLabelText(/business name/i)
+    fill(/business name/i, 'Hoko Holidays')
+    fireEvent.click(screen.getByRole('button', { name: /create agency/i }))
+    expect(await screen.findByText('NEW CLIENT FORM')).toBeVisible()
+  })
+
+  it('opens setup for an in-page create action and resumes it after setup succeeds', async () => {
+    seedSignedIn()
+    mocks.createBusiness.mockResolvedValue({ id: 'b1', name: 'Hoko Holidays' })
+    mocks.updateCurrentBusiness.mockResolvedValue({ id: 'b1' })
+    renderGatedClientAt('/clients')
+    window.dispatchEvent(new CustomEvent('hoko:new-client'))
+    await screen.findByLabelText(/business name/i)
+    fill(/business name/i, 'Hoko Holidays')
+    fireEvent.click(screen.getByRole('button', { name: /create agency/i }))
+    expect(await screen.findByText('NEW CLIENT FORM')).toBeVisible()
+  })
+
   it('blocks submit when default due days is out of range', async () => {
     seedSignedIn()
     renderOnboarding()
@@ -129,10 +183,11 @@ describe('OnboardingPage', () => {
     expect(await screen.findByText(/finish in Settings/i)).toBeVisible()
   })
 
-  it('redirects to the dashboard when the user already has a business', async () => {
+  it('does not open setup when the user already has a business', async () => {
     seedSignedIn([ownerBiz])
-    renderOnboarding()
-    await waitFor(() => expect(screen.getByText('DASHBOARD')).toBeVisible())
+    renderGatedClient()
+    expect(await screen.findByText('NEW CLIENT FORM')).toBeVisible()
+    expect(screen.queryByRole('dialog')).toBeNull()
     expect(mocks.createBusiness).not.toHaveBeenCalled()
   })
 })

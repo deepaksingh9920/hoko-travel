@@ -17,7 +17,7 @@ export const registerSchema = z
     email: emailField,
     password: z.string().min(8, 'Password must be at least 8 characters long.'),
     confirmPassword: z.string().min(1, 'Re-enter your password'),
-    businessName: z.string(),
+    businessName: z.string().trim().min(1, 'Enter the business name'),
     businessGstin: z.string(),
     businessStateCode: z.string(),
   })

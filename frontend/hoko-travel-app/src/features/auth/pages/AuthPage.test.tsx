@@ -41,7 +41,6 @@ vi.mock('@/lib/api', () => {
 const user: UserProfile = { id: 'u1', name: 'Asha Rao', email: 'asha@hoko.in', phone: null, emailVerifiedAt: null }
 const ownerBiz: BusinessSummary = { id: 'b1', name: 'Hoko Holidays', role: 'OWNER' }
 const authWithBusiness = { token: 'tok', expiresAt: '2099-01-01', user, activeBusinessId: 'b1', businesses: [ownerBiz] }
-const authNoBusiness = { token: 'tok', expiresAt: '2099-01-01', user, activeBusinessId: null, businesses: [] }
 
 function LocationProbe() {
   const { pathname, search } = useLocation()
@@ -108,20 +107,32 @@ describe('AuthPage', () => {
     expect(mocks.register).not.toHaveBeenCalled()
   })
 
-  it('omits empty optional fields on register and lands on onboarding', async () => {
-    mocks.register.mockResolvedValue(authNoBusiness)
+  it('blocks registration when the business name is empty', async () => {
     renderAuth('/login?mode=register')
     fill('Full name *', 'Asha Rao')
     fill('Email address *', 'asha@hoko.in')
     fill('Password *', 'secret123')
     fill('Confirm password *', 'secret123')
     fireEvent.click(screen.getByRole('button', { name: /create account/i }))
+    expect(await screen.findByText(/enter the business name/i)).toBeVisible()
+    expect(mocks.register).not.toHaveBeenCalled()
+  })
+
+  it('includes the required business name and omits empty optional fields', async () => {
+    mocks.register.mockResolvedValue(authWithBusiness)
+    renderAuth('/login?mode=register')
+    fill('Full name *', 'Asha Rao')
+    fill('Email address *', 'asha@hoko.in')
+    fill('Password *', 'secret123')
+    fill('Confirm password *', 'secret123')
+    fill('Business name *', 'Hoko Holidays')
+    fireEvent.click(screen.getByRole('button', { name: /create account/i }))
     await waitFor(() => expect(mocks.register).toHaveBeenCalled())
     const payload = mocks.register.mock.calls[0][0] as Record<string, unknown>
     expect(payload).not.toHaveProperty('phone')
-    expect(payload).not.toHaveProperty('businessName')
+    expect(payload).toHaveProperty('businessName', 'Hoko Holidays')
     expect(payload).not.toHaveProperty('businessGstin')
-    expect(await screen.findByText('ONBOARDING')).toBeVisible()
+    expect(await screen.findByText('DASHBOARD')).toBeVisible()
   })
 
   it('verifies a pasted token from the verify tab', async () => {
