@@ -109,7 +109,7 @@ export function BusinessSettingsPage() {
         ...(v.address.trim() ? { address: v.address.trim() } : {}),
         ...(v.phone.trim() ? { phone: v.phone.trim() } : {}),
         ...(v.email.trim() ? { email: v.email.trim() } : {}),
-        ...(v.logo.trim() ? { logo: v.logo.trim() } : {}),
+        logo: v.logo.trim() || null,
         ...(v.upiId.trim() ? { upiId: v.upiId.trim() } : {}),
         ...(v.bankName.trim() ? { bankName: v.bankName.trim() } : {}),
         ...(v.bankAccountNo.trim() ? { bankAccountNo: v.bankAccountNo.trim() } : {}),

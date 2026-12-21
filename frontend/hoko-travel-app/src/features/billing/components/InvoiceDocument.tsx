@@ -35,7 +35,13 @@ export function InvoiceDocument({ invoice, business, preview = false, onPrint, o
     <article aria-label="Invoice document" className={cn('print-area relative bg-white text-[#182420] shadow-sm', preview ? 'rounded-2xl border border-[#d9ded6] p-4 sm:p-6' : 'rounded-2xl border border-[#d9ded6] p-5 sm:p-8')}>
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[#d9ded6] pb-5">
         <div className="min-w-0 flex-1">
-          {business.logo ? <img src={business.logo} alt={business.name} className="mb-3 h-12 w-auto object-contain" /> : <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold text-white" style={{ backgroundColor: 'var(--document-primary)' }}>{business.name.slice(0, 1).toUpperCase()}</div>}
+          {business.logo ? (
+            <div className="mb-3 flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-[#d9ded6] bg-white">
+              <img src={business.logo} alt={`${business.name} logo`} className="h-full w-full object-contain p-1" />
+            </div>
+          ) : (
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold text-white" style={{ backgroundColor: 'var(--document-primary)' }}>{business.name.slice(0, 1).toUpperCase()}</div>
+          )}
           <h2 className="font-display text-[22px] font-bold tracking-tight text-[#182420]">{business.name}</h2>
           {business.address && <p className="mt-1 max-w-sm text-[12px] leading-5 text-[#5b6760]">{business.address}</p>}
           <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] text-[#5b6760]">
