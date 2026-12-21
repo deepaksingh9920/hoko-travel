@@ -78,6 +78,7 @@ export class ReceiptsService {
               address: true,
               phone: true,
               email: true,
+              logo: true,
               upiId: true,
             },
           },

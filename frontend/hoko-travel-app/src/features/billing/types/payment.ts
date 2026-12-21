@@ -46,6 +46,7 @@ export interface ReceiptDetail {
     address: string | null;
     phone: string | null;
     email: string | null;
+    logo?: string | null;
     upiId: string | null;
   };
   invoice: {

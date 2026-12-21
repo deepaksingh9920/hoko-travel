@@ -7,14 +7,19 @@ import { Button } from '@/components/ui/button'
 
 export function ReceiptDocument({ receipt, onPrint, onVoid }: { receipt: ReceiptDetail; onPrint?: () => void; onVoid?: () => void }) {
   const { business, invoice } = receipt
-  const blue = '#1e40af'
   return (
     <article aria-label="Receipt document" className="print-area relative rounded-2xl border border-[#d9ded6] bg-white p-5 text-[#182420] shadow-sm sm:p-8">
       {receipt.voidedAt && <Stamp kind="voided" />}
 
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#d9ded6] pb-5">
-        <div>
-          <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl text-sm font-bold text-white" style={{ backgroundColor: blue }}>{business.name.slice(0, 2).toUpperCase()}</div>
+        <div className="min-w-0 flex-1">
+          {business.logo ? (
+            <div className="mb-3 flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-[#d9ded6] bg-white">
+              <img src={business.logo} alt={`${business.name} logo`} className="h-full w-full object-contain p-1" />
+            </div>
+          ) : (
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold text-white" style={{ backgroundColor: 'var(--document-primary)' }}>{business.name.slice(0, 1).toUpperCase()}</div>
+          )}
           <h2 className="font-display text-[22px] font-bold tracking-tight">{business.name}</h2>
           {business.address && <p className="mt-1 max-w-sm text-[12px] leading-5 text-[#5b6760]">{business.address}</p>}
           <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] text-[#5b6760]">
@@ -24,7 +29,7 @@ export function ReceiptDocument({ receipt, onPrint, onVoid }: { receipt: Receipt
           </div>
         </div>
         <div className="ml-auto text-right">
-          <p className="font-display text-[28px] font-bold uppercase tracking-[0.02em]" style={{ color: blue }}>Payment Receipt</p>
+          <p className="font-display text-[28px] font-bold uppercase tracking-[0.02em] text-[var(--document-primary)]">Payment Receipt</p>
           <div className="mt-3 space-y-1 text-[12px] text-[#5b6760]">
             <p><span className="text-[#7a8480]">Receipt No.</span> <span className="font-mono font-semibold text-[#182420]">{receipt.receiptNumber}</span></p>
             <p><span className="text-[#7a8480]">Date</span> <span className="font-mono text-[#182420]">{formatDateIN(receipt.paymentDate)}</span></p>
