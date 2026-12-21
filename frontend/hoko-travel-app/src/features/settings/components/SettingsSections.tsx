@@ -45,7 +45,7 @@ export function BusinessSection({ register, control, errors }: SectionProps) {
         render={({ field }) => (
           <div className="rounded-xl border border-border p-4">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-              <div className="flex h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-muted/40 sm:w-40">
+              <div className="flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-muted/40">
                 {field.value ? (
                   <img src={field.value} alt="Business logo preview" className="h-full w-full object-contain p-3" />
                 ) : (
