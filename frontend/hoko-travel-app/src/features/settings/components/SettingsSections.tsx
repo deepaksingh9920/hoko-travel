@@ -38,6 +38,55 @@ export function BusinessSection({ register, control, errors }: SectionProps) {
 <section aria-label="Business details" className={sectionCls}>
   <SectionHead kicker="Business" title="Business details" description="Name, tax, and contact details shown on your documents." />
   <div className="mt-5 grid gap-4 sm:grid-cols-2">
+    <div className="col-span-2">
+      <Controller
+        name="logo"
+        control={control}
+        render={({ field }) => (
+          <div className="rounded-xl border border-border p-4">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+              <div className="flex h-24 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-dashed border-border bg-muted/40 sm:w-40">
+                {field.value ? (
+                  <img src={field.value} alt="Business logo preview" className="h-full w-full object-contain p-3" />
+                ) : (
+                  <div className="px-4 text-center">
+                    <p className="text-sm font-medium text-foreground">No logo</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">Upload your business mark</p>
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-foreground">Business logo</p>
+                <p className="mt-1 text-xs text-muted-foreground">Used on invoices, proformas and receipts. PNG, JPG or WebP works best.</p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <label className="inline-flex h-9 cursor-pointer items-center justify-center rounded-xl border border-input bg-background px-3 text-sm font-medium hover:bg-muted">
+                    {field.value ? 'Change logo' : 'Upload logo'}
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="sr-only"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0]
+                        if (!file) return
+                        const reader = new FileReader()
+                        reader.onload = () => field.onChange(typeof reader.result === 'string' ? reader.result : '')
+                        reader.readAsDataURL(file)
+                        e.currentTarget.value = ''
+                      }}
+                    />
+                  </label>
+                  {field.value && (
+                    <button type="button" className="inline-flex h-9 items-center rounded-xl px-3 text-sm text-muted-foreground hover:bg-muted hover:text-foreground" onClick={() => field.onChange('')}>
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      />
+    </div>
     <Field label="Business name *" htmlFor="set-name" error={errors.name?.message} className="col-span-2 sm:col-span-1">
       <Input id="set-name" autoComplete="organization" className="h-11 w-full" {...register('name')} />
     </Field>
@@ -53,47 +102,6 @@ export function BusinessSection({ register, control, errors }: SectionProps) {
     <Field label="Email" htmlFor="set-email" error={errors.email?.message}>
       <Input id="set-email" type="email" autoComplete="email" className="h-11 w-full" {...register('email')} />
     </Field>
-    <div className="col-span-2 sm:col-span-1">
-      <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Logo</p>
-      <Controller
-        name="logo"
-        control={control}
-        render={({ field }) => (
-          <div className="flex items-center gap-4">
-            <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted">
-              {field.value ? (
-                <img src={field.value} alt="Business logo preview" className="h-full w-full object-contain" />
-              ) : (
-                <span className="text-[10px] text-muted-foreground">No logo</span>
-              )}
-            </div>
-            <div className="grid gap-2">
-              <label className="inline-flex h-9 cursor-pointer items-center justify-center rounded-xl border border-input bg-background px-3 text-sm font-medium hover:bg-muted">
-                Upload logo
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  className="sr-only"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0]
-                    if (!file) return
-                    const reader = new FileReader()
-                    reader.onload = () => field.onChange(typeof reader.result === 'string' ? reader.result : '')
-                    reader.readAsDataURL(file)
-                    e.currentTarget.value = ''
-                  }}
-                />
-              </label>
-              {field.value && (
-                <button type="button" className="text-left text-xs text-muted-foreground underline" onClick={() => field.onChange('')}>
-                  Remove logo
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-      />
-    </div>
     <div className="col-span-2">
       <Field label="Address" htmlFor="set-address">
         <Textarea id="set-address" rows={2} className={`w-full h-auto py-2.5`} {...register('address')} />
