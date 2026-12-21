@@ -200,7 +200,7 @@ export class BusinessesService {
       changedFields.push('email');
     }
     if (body.logo !== undefined) {
-      data.logo = optionalNullableString(body.logo, 'logo') ?? null;
+      data.logo = optionalNullableString(body.logo, 'logo', { maxLength: 500000 }) ?? null;
       changedFields.push('logo');
     }
     if (body.upiId !== undefined) {
