@@ -69,7 +69,7 @@ export function BookingRow({ booking }: { booking: Booking }) {
         </span>
         {due && (
           <Button asChild size="sm" className="@max-[640px]:ml-auto h-9 rounded-xl">
-            <Link to={`/bookings/${booking.id}`}>Collect</Link>
+            <Link to={`/bookings/${booking.id}`}>Open</Link>
           </Button>
         )}
       </span>
