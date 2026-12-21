@@ -123,10 +123,10 @@ export function ClientPicker({ value, onChange, inputId }: ClientPickerProps) {
             <div className="grid gap-3 p-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Client name *" htmlFor="quick-client-name">
-                  <Input id="quick-client-name" placeholder="Full name" value={quickName} onChange={(e) => setQuickName(e.target.value)} className="h-11 w-full" />
+                  <Input id="quick-client-name" placeholder="Client name" value={quickName} onChange={(e) => setQuickName(e.target.value)} className="h-11 w-full" />
                 </Field>
                 <Field label="Phone" htmlFor="quick-client-phone">
-                  <Input id="quick-client-phone" type="tel" placeholder="e.g. 9876543210" value={quickPhone} onChange={(e) => setQuickPhone(e.target.value)} className="h-11 w-full font-mono" />
+                  <Input id="quick-client-phone" type="tel" placeholder="Phone number" value={quickPhone} onChange={(e) => setQuickPhone(e.target.value)} className="h-11 w-full font-mono" />
                 </Field>
               </div>
               {quickError && <p role="alert" className="text-xs font-semibold text-destructive">{quickError}</p>}

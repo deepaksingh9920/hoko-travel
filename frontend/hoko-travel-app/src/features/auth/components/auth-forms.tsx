@@ -46,10 +46,10 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-3">
       <Field label="Email address *" htmlFor="login-email" error={errors.email?.message}>
-        <Input id="login-email" type="email" autoComplete="email" placeholder="owner@agency.in" className="h-11 w-full" {...register('email')} />
+        <Input id="login-email" type="email" autoComplete="email" placeholder="Email address" className="h-11 w-full" {...register('email')} />
       </Field>
       <Field label="Password *" htmlFor="login-password" error={errors.password?.message}>
-        <Input id="login-password" type="password" autoComplete="current-password" placeholder="Enter password" className="h-11 w-full" {...register('password')} />
+        <Input id="login-password" type="password" autoComplete="current-password" placeholder="Password" className="h-11 w-full" {...register('password')} />
       </Field>
       <FormError message={error} />
       <Button type="submit" size="lg" disabled={isSubmitting} className="h-11 w-full rounded-xl">
@@ -96,26 +96,26 @@ export function RegisterForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-3">
       <Field label="Full name *" htmlFor="reg-name" error={errors.name?.message}>
-        <Input id="reg-name" autoComplete="name" placeholder="Aarav Sharma" className="h-11 w-full" {...register('name')} />
+        <Input id="reg-name" autoComplete="name" placeholder="Full name" className="h-11 w-full" {...register('name')} />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Email address *" htmlFor="reg-email" error={errors.email?.message}>
-          <Input id="reg-email" type="email" autoComplete="email" placeholder="owner@agency.in" className="h-11 w-full" {...register('email')} />
+          <Input id="reg-email" type="email" autoComplete="email" placeholder="Email address" className="h-11 w-full" {...register('email')} />
         </Field>
         <Field label="Phone" htmlFor="reg-phone">
-          <Input id="reg-phone" type="tel" autoComplete="tel" placeholder="+919876543210" className={`h-11 w-full font-mono`} {...register('phone')} />
+          <Input id="reg-phone" type="tel" autoComplete="tel" placeholder="Phone number" className={`h-11 w-full font-mono`} {...register('phone')} />
         </Field>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Password *" htmlFor="reg-password" error={errors.password?.message}>
-          <Input id="reg-password" type="password" autoComplete="new-password" placeholder="Enter password" className="h-11 w-full" {...register('password')} />
+          <Input id="reg-password" type="password" autoComplete="new-password" placeholder="Password" className="h-11 w-full" {...register('password')} />
         </Field>
         <Field label="Confirm password *" htmlFor="reg-confirm" error={errors.confirmPassword?.message}>
-          <Input id="reg-confirm" type="password" autoComplete="new-password" placeholder="Re-enter password" className="h-11 w-full" {...register('confirmPassword')} />
+          <Input id="reg-confirm" type="password" autoComplete="new-password" placeholder="Confirm password" className="h-11 w-full" {...register('confirmPassword')} />
         </Field>
       </div>
       <Field label="Business name *" htmlFor="reg-biz-name" error={errors.businessName?.message}>
-        <Input id="reg-biz-name" autoComplete="organization" placeholder="Travel agency name" className="h-11 w-full" {...register('businessName')} />
+        <Input id="reg-biz-name" autoComplete="organization" placeholder="Business name" className="h-11 w-full" {...register('businessName')} />
       </Field>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="GSTIN" htmlFor="reg-biz-gstin">

@@ -74,14 +74,14 @@ export function ClientForm({ initial, onSaved, onCancel }: ClientFormProps) {
       <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Name *" htmlFor="client-name" error={errors.name?.message}>
-            <Input id="client-name" autoComplete="name" placeholder="Full name" className="h-11 w-full" {...register('name')} />
+            <Input id="client-name" autoComplete="name" placeholder="Client name" className="h-11 w-full" {...register('name')} />
           </Field>
           <Field label="Phone" htmlFor="client-phone">
-            <Input id="client-phone" type="tel" autoComplete="tel" placeholder="e.g. 9876543210" className="h-11 w-full font-mono" {...register('phone')} />
+            <Input id="client-phone" type="tel" autoComplete="tel" placeholder="Phone number" className="h-11 w-full font-mono" {...register('phone')} />
           </Field>
           <div className="sm:col-span-2">
             <Field label="Email" htmlFor="client-email" error={errors.email?.message}>
-              <Input id="client-email" type="email" autoComplete="email" placeholder="name@example.com" className="h-11 w-full" {...register('email')} />
+              <Input id="client-email" type="email" autoComplete="email" placeholder="Email address" className="h-11 w-full" {...register('email')} />
             </Field>
           </div>
 
