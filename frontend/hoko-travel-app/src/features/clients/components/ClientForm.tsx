@@ -104,7 +104,7 @@ export function ClientForm({ initial, onSaved, onCancel }: ClientFormProps) {
           </Field>
           <div className={gstRegistered ? 'sm:col-span-2' : ''}>
             <Field label="Address" htmlFor="client-address">
-              <Input id="client-address" autoComplete="street-address" placeholder="Street, city" className="h-11 w-full" {...register('address')} />
+              <Input id="client-address" autoComplete="street-address" placeholder="Address" className="h-11 w-full" {...register('address')} />
             </Field>
           </div>
         </div>

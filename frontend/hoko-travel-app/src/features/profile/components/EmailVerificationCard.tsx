@@ -30,7 +30,7 @@ export function EmailVerificationCard({ token, onTokenChange, devToken, busy, on
         </div>
         <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <Field label="Verification token" htmlFor="verify-token-input">
-            <Input id="verify-token-input" value={token} onChange={(e) => onTokenChange(e.target.value)} placeholder="ht_verify_…" className="h-11 w-full font-mono" />
+            <Input id="verify-token-input" value={token} onChange={(e) => onTokenChange(e.target.value)} placeholder="Verification token" className="h-11 w-full font-mono" />
           </Field>
           <Button type="button" size="lg" className="h-11 rounded-xl px-6" disabled={busy || !token.trim()} onClick={onConfirm}>
             {busy ? 'Confirming…' : 'Confirm email'}

@@ -157,7 +157,7 @@ export function VerifyForm({ onVerify }: { onVerify: (token: string) => Promise<
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-3">
       <Field label="Verification token *" htmlFor="verify-token" error={errors.token?.message}>
-        <Input id="verify-token" placeholder="ht_verify_..." className={`h-11 w-full font-mono`} {...register('token')} />
+        <Input id="verify-token" placeholder="Verification token" className={`h-11 w-full font-mono`} {...register('token')} />
       </Field>
       <FormError message={error} />
       <Button type="submit" size="lg" disabled={isSubmitting} className="h-11 w-full rounded-xl">

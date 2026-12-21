@@ -64,7 +64,7 @@ export function BookingExtras({ values, onChange }: { values: BookingExtrasValue
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Name" htmlFor={`bkx-trav-name-${i}`}>
-                <Input id={`bkx-trav-name-${i}`} placeholder="Traveller full name" className="h-11 w-full" value={t.name} onChange={(e) => setTraveller(i, { name: e.target.value })} />
+                <Input id={`bkx-trav-name-${i}`} placeholder="Traveller name" className="h-11 w-full" value={t.name} onChange={(e) => setTraveller(i, { name: e.target.value })} />
               </Field>
               <Field label="Pax type" htmlFor={`bkx-trav-pax-${i}`}>
                 <Select value={t.paxType} onValueChange={(v) => setTraveller(i, { paxType: v as PaxType })}>
@@ -73,7 +73,7 @@ export function BookingExtras({ values, onChange }: { values: BookingExtrasValue
                 </Select>
               </Field>
               <Field label="Passport number" htmlFor={`bkx-trav-passport-${i}`}>
-                <Input id={`bkx-trav-passport-${i}`} placeholder="e.g. P1234567" className="h-11 w-full font-mono" value={t.passportNo} onChange={(e) => setTraveller(i, { passportNo: e.target.value })} />
+                <Input id={`bkx-trav-passport-${i}`} placeholder="Passport number" className="h-11 w-full font-mono" value={t.passportNo} onChange={(e) => setTraveller(i, { passportNo: e.target.value })} />
               </Field>
               <div className="grid grid-cols-2 gap-4 sm:col-span-2">
                 <Field label="Date of birth" htmlFor={`bkx-trav-dob-${i}`}><DateInput id={`bkx-trav-dob-${i}`} value={t.dateOfBirth} onChange={(v) => setTraveller(i, { dateOfBirth: v })} className="h-11 font-mono" /></Field>
@@ -108,7 +108,7 @@ export function BookingExtras({ values, onChange }: { values: BookingExtrasValue
               </Field>
               <div className="sm:col-span-2">
                 <Field label="Description" htmlFor={`bkx-svc-desc-${i}`}>
-                  <Input id={`bkx-svc-desc-${i}`} placeholder="e.g. Mumbai → Singapore return flights" className="h-11 w-full" value={svc.description} onChange={(e) => setService(i, { description: e.target.value })} />
+                  <Input id={`bkx-svc-desc-${i}`} placeholder="Service description" className="h-11 w-full" value={svc.description} onChange={(e) => setService(i, { description: e.target.value })} />
                 </Field>
               </div>
               {SERVICE_FIELDS[svc.serviceType].map((field) => (
