@@ -109,8 +109,8 @@ describe('BookingsPage', () => {
     expect(screen.getByText('This week')).toBeVisible()
     expect(screen.getByText('Later')).toBeVisible()
     expect(screen.getAllByText(/₹54,900/).length).toBeGreaterThan(0)
-    const collectHrefs = screen.getAllByRole('link', { name: /collect/i }).map((l) => l.getAttribute('href'))
-    expect(collectHrefs).toContain('/bookings/bk-sg')
+    const openHrefs = screen.getAllByRole('link', { name: /open/i }).map((l) => l.getAttribute('href'))
+    expect(openHrefs).toContain('/bookings/bk-sg')
   })
 
   it('filters by tab', async () => {

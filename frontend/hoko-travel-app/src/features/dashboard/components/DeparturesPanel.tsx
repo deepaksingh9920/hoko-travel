@@ -43,7 +43,7 @@ export function DeparturesPanel({ departures }: { departures: DepartureRow[] }) 
                     <span className={cn('block font-mono text-[15px] font-bold leading-tight', hasDue ? 'text-destructive' : 'text-muted-foreground')}>{isVisa ? 'In progress' : formatPaiseWhole(amount)}</span>
                   </span>
                   {hasDue && <Button type="button" variant="outline" size="sm" className="h-9 rounded-xl" onClick={() => remind(row)}>Send reminder</Button>}
-                  {hasDue && <Button asChild size="sm" className="h-9 rounded-xl max-[640px]:ml-auto"><Link to={`/bookings/${row.bookingId}`}>Collect</Link></Button>}
+                   {hasDue && <Button asChild size="sm" className="h-9 rounded-xl max-[640px]:ml-auto"><Link to={`/bookings/${row.bookingId}`}>View</Link></Button>}
                 </span>
               </li>
             )

@@ -53,9 +53,47 @@ export function BusinessSection({ register, control, errors }: SectionProps) {
     <Field label="Email" htmlFor="set-email" error={errors.email?.message}>
       <Input id="set-email" type="email" autoComplete="email" className="h-11 w-full" {...register('email')} />
     </Field>
-    <Field label="Logo URL" htmlFor="set-logo" className="col-span-2 sm:col-span-1">
-      <Input id="set-logo" className={`h-11 w-full font-mono`} {...register('logo')} />
-    </Field>
+    <div className="col-span-2 sm:col-span-1">
+      <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Logo</p>
+      <Controller
+        name="logo"
+        control={control}
+        render={({ field }) => (
+          <div className="flex items-center gap-4">
+            <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted">
+              {field.value ? (
+                <img src={field.value} alt="Business logo preview" className="h-full w-full object-contain" />
+              ) : (
+                <span className="text-[10px] text-muted-foreground">No logo</span>
+              )}
+            </div>
+            <div className="grid gap-2">
+              <label className="inline-flex h-9 cursor-pointer items-center justify-center rounded-xl border border-input bg-background px-3 text-sm font-medium hover:bg-muted">
+                Upload logo
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    if (!file) return
+                    const reader = new FileReader()
+                    reader.onload = () => field.onChange(typeof reader.result === 'string' ? reader.result : '')
+                    reader.readAsDataURL(file)
+                    e.currentTarget.value = ''
+                  }}
+                />
+              </label>
+              {field.value && (
+                <button type="button" className="text-left text-xs text-muted-foreground underline" onClick={() => field.onChange('')}>
+                  Remove logo
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      />
+    </div>
     <div className="col-span-2">
       <Field label="Address" htmlFor="set-address">
         <Textarea id="set-address" rows={2} className={`w-full h-auto py-2.5`} {...register('address')} />
