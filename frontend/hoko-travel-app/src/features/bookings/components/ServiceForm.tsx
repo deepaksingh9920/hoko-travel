@@ -75,7 +75,7 @@ export function ServiceForm({
     try {
       if (editing) await api.updateBookingService(bookingId, editing.id, payload)
       else await api.addBookingService(bookingId, payload)
-      await queryClient.invalidateQueries({ queryKey: queryKeys.bookings.detail(bookingId) })
+      await queryClient.invalidateQueries({ queryKey: queryKeys.bookings.all })
       toast.success(editing ? 'Service updated' : 'Service added')
       onDone()
     } catch (err) {

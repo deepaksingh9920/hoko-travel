@@ -124,16 +124,56 @@ describe('BookingsPage', () => {
     expect(screen.queryAllByText(/mumbai darshan/i)).toHaveLength(0)
   })
 
+  it('does not show a backdated booking in Departing soon', async () => {
+    const past = bk('bk-old', {
+      title: 'Old Goa Trip', destination: 'Goa',
+      travelStart: '2026-11-02T09:00:00+05:30',
+      client: { id: 'c6', name: 'Rita Sen', phone: null },
+      totalInvoicedPaise: 5000000, totalPaidPaise: 5000000, balanceDuePaise: 0,
+    })
+    mocks.listBookings.mockResolvedValue(pageOf([...FIXTURE, past]))
+    renderPage()
+    expect(await screen.findByRole('button', { name: /departing soon 3/i })).toBeVisible()
+    expect(screen.getByRole('button', { name: /past 1/i })).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: /departing soon 3/i }))
+    expect(screen.queryByText(/old goa trip/i)).toBeNull()
+    expect(screen.getByText(/singapore family trip/i)).toBeVisible()
+  })
+
+  it('shows a Past tab with past departures while All keeps everything', async () => {
+    const past = bk('bk-old', {
+      title: 'Old Goa Trip', destination: 'Goa',
+      travelStart: '2026-11-02T09:00:00+05:30',
+      client: { id: 'c6', name: 'Rita Sen', phone: null },
+      totalInvoicedPaise: 5000000, totalPaidPaise: 5000000, balanceDuePaise: 0,
+    })
+    mocks.listBookings.mockResolvedValue(pageOf([...FIXTURE, past]))
+    renderPage()
+    expect(await screen.findByRole('button', { name: /all 6/i })).toBeVisible()
+    expect(screen.getByRole('button', { name: /past 1/i })).toBeVisible()
+
+    fireEvent.click(screen.getByRole('button', { name: /past 1/i }))
+    expect(screen.getByRole('heading', { name: 'Past trips' })).toBeVisible()
+    expect(screen.getByRole('heading', { name: 'Past' })).toBeVisible()
+    expect(screen.getByText(/old goa trip/i)).toBeVisible()
+    expect(screen.queryByText(/singapore family trip/i)).toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: /all 6/i }))
+    expect(screen.getByRole('heading', { name: 'All bookings' })).toBeVisible()
+    expect(screen.getByText(/singapore family trip/i)).toBeVisible()
+    expect(screen.getByText(/old goa trip/i)).toBeVisible()
+  })
+
   it('filters by search text', async () => {
     renderPage('/bookings?search=kerala')
     expect(await screen.findByText(/kerala backwaters/i)).toBeVisible()
     expect(screen.queryByText(/singapore family trip/i)).toBeNull()
   })
 
-  it('shows an empty state when there are no upcoming bookings', async () => {
+  it('shows an empty state when there are no bookings', async () => {
     mocks.listBookings.mockResolvedValue(pageOf([]))
     renderPage()
-    expect(await screen.findByText(/no upcoming bookings/i)).toBeVisible()
+    expect(await screen.findByText(/no bookings yet/i)).toBeVisible()
   })
 
   it('shows an error and retries', async () => {

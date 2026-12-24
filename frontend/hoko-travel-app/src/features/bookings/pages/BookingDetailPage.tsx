@@ -7,17 +7,13 @@ import { Button } from '@/components/ui/button'
 import { ApiError, api } from '@/lib/api'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { moneyStatusOf } from '@/features/bookings/data/grouping'
-import { formatDate, formatPaiseWhole } from '@/lib/format'
+import { formatDate } from '@/lib/format'
 import { queryKeys } from '@/lib/query-keys'
 import { cn } from '@/lib/utils'
 import { BookingForm } from '../components/BookingForm'
+import { BookingInvoicesCard } from '../components/BookingInvoicesCard'
 import { ServicesSection } from '../components/ServicesSection'
 import { TravellersSection } from '../components/TravellersSection'
-
-const DOC_LABELS: Record<string, string> = {
-  TAX_INVOICE: 'Tax invoice',
-  PROFORMA: 'Proforma',
-}
 
 function DetailSkeleton() {
   return (
@@ -31,6 +27,10 @@ function DetailSkeleton() {
   )
 }
 
+/**
+ * Salesforce-style split: Booking / Invoices / Travellers / Services on the left,
+ * money status on the right (stacked above the rest on narrower screens).
+ */
 export function BookingDetailPage() {
   const { bookingId } = useParams()
   const navigate = useNavigate()
@@ -70,13 +70,14 @@ export function BookingDetailPage() {
 
   const booking = bookingQuery.data
   const money = moneyStatusOf(booking)
-  const invoices = invoicesQuery.data?.items ?? []
+  // Cancelled proformas/invoices are dead documents — never list them as live invoices.
+  const invoices = (invoicesQuery.data?.items ?? []).filter((invoice) => !invoice.cancelledAt)
   const travelRange = booking.travelStart
     ? `${formatDate(booking.travelStart)}${booking.travelEnd ? ` → ${formatDate(booking.travelEnd)}` : ''}`
     : 'Dates to be confirmed'
 
   return (
-    <div className="grid gap-3 [&>*]:min-w-0">
+    <div className="grid gap-3">
       <section aria-label="Booking summary" className="rounded-2xl border border-border bg-card px-6 py-6 max-[640px]:px-4 max-[640px]:py-4">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
           <div className="min-w-0">
@@ -103,7 +104,7 @@ export function BookingDetailPage() {
             { label: 'Travel dates', value: travelRange, mono: true },
             { label: 'Destination', value: booking.destination || '—', mono: false },
             { label: 'Client', value: booking.client?.name ?? '—', mono: false },
-            { label: 'Status', value: money.status === 'due' ? 'Balance due' : money.status === 'settled' ? 'Settled' : 'No invoice', mono: false },
+            { label: 'Status', value: money.status === 'due' ? 'Balance due' : money.status === 'settled' ? 'Settled' : 'No invoice yet', mono: false },
           ].map((item) => (
             <div key={item.label} className="min-w-0">
               <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{item.label}</dt>
@@ -124,67 +125,9 @@ export function BookingDetailPage() {
             <BookingForm initial={booking} onSaved={() => setEditingBooking(false)} onCancel={() => setEditingBooking(false)} />
           </div>
         )}
-
-        <div role="region" aria-label="Money summary" className="mt-5 grid grid-cols-2 gap-x-8 gap-y-4 border-t border-border pt-5 sm:grid-cols-3">
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Invoiced</p>
-            <p className="mt-1.5 font-mono text-2xl font-bold tracking-tight">{formatPaiseWhole(booking.totalInvoicedPaise ?? 0)}</p>
-          </div>
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Paid</p>
-            <p className="mt-1.5 font-mono text-2xl font-bold tracking-tight text-[var(--success)]">{formatPaiseWhole(booking.totalPaidPaise ?? 0)}</p>
-          </div>
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">Balance due</p>
-            <p className={cn('mt-1.5 font-mono text-2xl font-bold tracking-tight', money.status === 'due' ? 'text-destructive' : 'text-muted-foreground')}>{formatPaiseWhole(money.balanceDuePaise)}</p>
-          </div>
-        </div>
       </section>
 
-      <section aria-label="Invoices" className="rounded-2xl border border-border bg-card px-6 py-6 max-[640px]:px-4 max-[640px]:py-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">Billing</p>
-            <h2 className="mt-2 font-display text-xl font-bold tracking-tight">Invoices</h2>
-          </div>
-          <Button asChild size="sm" className="h-9 rounded-xl">
-            <Link to={`/invoices?bookingId=${booking.id}&new=1`}>New invoice</Link>
-          </Button>
-        </div>
-        {invoicesQuery.isPending ? (
-          <p className="py-4 text-sm text-muted-foreground">Loading invoices…</p>
-        ) : invoices.length === 0 ? (
-          <p className="py-6 text-center text-sm text-muted-foreground">No invoices yet for this booking.</p>
-        ) : (
-          <ul className="mt-2 divide-y divide-border">
-            {invoices.map((invoice) => (
-              <li key={invoice.id} className="flex flex-wrap items-center gap-3 py-2.5">
-                <span className="min-w-0 flex-1 basis-36">
-                  <Link
-                    to={`/invoices/${invoice.id}`}
-                    className="font-mono font-bold text-primary underline-offset-2 hover:underline"
-                  >
-                    {invoice.number}
-                  </Link>
-                  <span className="block text-xs text-muted-foreground">
-                    {DOC_LABELS[invoice.docType] ?? invoice.docType} · Due {formatDate(invoice.dueDate)} ·{' '}
-                    {invoice.paymentStatus?.replaceAll('_', ' ') ?? ''}
-                  </span>
-                </span>
-                <span className="text-right">
-                  <span className="block font-mono font-bold">{formatPaiseWhole(invoice.total)}</span>
-                  {invoice.outstandingAmount > 0 && (
-                    <span className="block font-mono text-xs text-destructive">
-                      {formatPaiseWhole(invoice.outstandingAmount)} due
-                    </span>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
+      <BookingInvoicesCard bookingId={booking.id} invoices={invoices} isPending={invoicesQuery.isPending} />
       <TravellersSection bookingId={booking.id} travellers={booking.travellers ?? []} />
       <ServicesSection bookingId={booking.id} services={booking.services ?? []} />
 

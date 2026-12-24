@@ -34,7 +34,7 @@ export function ServicesSection({
     if (!removing) return
     try {
       await api.deleteBookingService(bookingId, removing.id)
-      await queryClient.invalidateQueries({ queryKey: queryKeys.bookings.detail(bookingId) })
+      await queryClient.invalidateQueries({ queryKey: queryKeys.bookings.all })
       toast.success('Service deleted')
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'Could not delete the service.')

@@ -74,6 +74,15 @@ describe('serviceSummaryLine', () => {
     expect(serviceSummaryLine(svc('FLIGHT', { destination: 'DXB' }))).toBe('DXB')
   })
 
+  it('FLIGHT shows the PNR alongside the sector', () => {
+    expect(
+      serviceSummaryLine(
+        svc('FLIGHT', { origin: 'BOM', destination: 'SIN', airline: 'Air India', flightNumber: 'AI 865', pnr: 'Q7X2KP' }),
+      ),
+    ).toBe('BOM → SIN · Air India · AI 865 · PNR Q7X2KP')
+    expect(serviceSummaryLine(svc('FLIGHT', { origin: 'BOM', destination: 'SIN' }))).toBe('BOM → SIN')
+  })
+
   it('VISA joins country and visa type', () => {
     expect(serviceSummaryLine(svc('VISA', { country: 'UAE', visaType: 'Tourist' })))
       .toBe('UAE · Tourist')

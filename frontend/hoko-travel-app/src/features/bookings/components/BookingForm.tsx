@@ -4,33 +4,17 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
-import { z } from 'zod'
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ApiError, api } from '@/lib/api'
+import { parseRupeesToPaise, paiseToRupeeInput } from '@/lib/format'
 import { queryKeys } from '@/lib/query-keys'
 import type { Booking } from '@/features/bookings/types'
+import { bookingSchema, type BookingValues } from '@/features/bookings/data/booking-schema'
 import { BookingExtras, EMPTY_BOOKING_EXTRAS, submitBookingExtras } from './BookingExtras'
 import { cn } from '@/lib/utils'
 import { BookingTripFields } from './BookingTripFields'
 import { FormError } from '@/pages/fields'
-
-const bookingSchema = z
-  .object({
-    clientId: z.string().min(1, 'Select a client'),
-    title: z.string().trim().min(1, 'Enter a title'),
-    destination: z.string(),
-    travelStart: z.string().min(1, 'Select a travel start date'),
-    travelEnd: z.string(),
-    notes: z.string(),
-  })
-  .superRefine((v, ctx) => {
-    if (v.travelStart && v.travelEnd && new Date(v.travelEnd) < new Date(v.travelStart)) {
-      ctx.addIssue({ code: 'custom', path: ['travelEnd'], message: 'End must be after start' })
-    }
-  })
-
-type BookingValues = z.infer<typeof bookingSchema>
 
 function todayIstKey(): string {
   return new Intl.DateTimeFormat('en-CA', {
@@ -79,6 +63,14 @@ export function BookingForm({ initial, duplicate = false, stepper = false, onSav
       travelStart: initial && !duplicate ? toLocalInputValue(initial.travelStart).slice(0, 10) : todayIstKey(),
       travelEnd: initial && !duplicate ? toLocalInputValue(initial.travelEnd).slice(0, 10) : '',
       notes: initial?.notes ?? '',
+      amountCharged:
+        initial && !duplicate && initial.amountChargedPaise != null
+          ? paiseToRupeeInput(initial.amountChargedPaise)
+          : '',
+      advanceReceived:
+        initial && !duplicate && initial.advanceReceivedPaise != null
+          ? paiseToRupeeInput(initial.advanceReceivedPaise)
+          : '',
     },
   })
   const clientIdValue = useWatch({ control, name: 'clientId' })
@@ -86,6 +78,7 @@ export function BookingForm({ initial, duplicate = false, stepper = false, onSav
   const onSubmit = async (v: BookingValues) => {
     if (stepper && step === 0) return // step 1 submit only; guard against implicit/Enter submission
     setError(null)
+    const isEdit = !!initial && !duplicate
     const payload = {
       clientId: v.clientId,
       title: v.title.trim(),
@@ -93,9 +86,14 @@ export function BookingForm({ initial, duplicate = false, stepper = false, onSav
       ...(v.travelStart ? { travelStart: new Date(v.travelStart).toISOString() } : {}),
       ...(v.travelEnd ? { travelEnd: new Date(v.travelEnd).toISOString() } : {}),
       ...(v.notes.trim() ? { notes: v.notes.trim() } : {}),
+      ...(v.amountCharged.trim()
+        ? { amountChargedPaise: parseRupeesToPaise(v.amountCharged) }
+        : isEdit ? { amountChargedPaise: null } : {}),
+      ...(v.advanceReceived.trim()
+        ? { advanceReceivedPaise: parseRupeesToPaise(v.advanceReceived) }
+        : isEdit ? { advanceReceivedPaise: null } : {}),
     }
     try {
-      const isEdit = !!initial && !duplicate
       const saved = isEdit ? await api.updateBooking(initial!.id, payload) : await api.createBooking(payload)
       if (duplicate && initial) {
         const failed: string[] = []
@@ -172,7 +170,7 @@ export function BookingForm({ initial, duplicate = false, stepper = false, onSav
           {stepper && step === 0 ? (
             <>
               <div>{onCancel && <Button type="button" variant="outline" size="lg" className="h-11 rounded-xl border-destructive/30 px-4 text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={onCancel}>Cancel</Button>}</div>
-              <Button type="button" size="lg" className="h-11 rounded-xl px-6" onClick={async (e) => { e.preventDefault(); if (await trigger(['clientId', 'title', 'travelStart'])) setStep(1) }}>
+              <Button type="button" size="lg" className="h-11 rounded-xl px-6" onClick={async (e) => { e.preventDefault(); if (await trigger(['clientId', 'title', 'travelStart', 'travelEnd'])) setStep(1) }}>
                 Continue
               </Button>
             </>

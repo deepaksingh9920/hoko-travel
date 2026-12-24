@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -36,6 +36,75 @@ function RemoveBtn({ label, onClick }: { label: string; onClick: () => void }) {
   )
 }
 
+const PAX_KINDS: Record<string, { label: string; paxTypes: readonly PaxType[] }> = {
+  adults: { label: 'Adults', paxTypes: ['ADULT'] },
+  children: { label: 'Children', paxTypes: ['CHILD_WITH_BED', 'CHILD_WITHOUT_BED'] },
+  infants: { label: 'Infants', paxTypes: ['INFANT'] },
+}
+
+type PaxKind = keyof typeof PAX_KINDS
+
+function countOfKind(travellers: TravellerDraft[], kind: PaxKind): number {
+  const types = PAX_KINDS[kind].paxTypes
+  return travellers.filter((t) => types.includes(t.paxType)).length
+}
+
+/** Number input that keeps its own text so clearing to retype does not wipe travellers. */
+function PaxCountInput({ id, value, onCommit }: { id: string; value: number; onCommit: (n: number) => void }) {
+  const [text, setText] = useState(String(value))
+  useEffect(() => { setText(String(value)) }, [value])
+  return (
+    <Input
+      id={id}
+      type="number"
+      min={0}
+      max={30}
+      inputMode="numeric"
+      className="h-11 w-full font-mono"
+      value={text}
+      onChange={(e) => {
+        setText(e.target.value)
+        if (e.target.value === '') return
+        const n = Number(e.target.value)
+        if (!Number.isNaN(n)) onCommit(Math.max(0, Math.min(30, n)))
+      }}
+    />
+  )
+}
+
+/** Adult / child / infant counts asked during booking creation; each unit adds a traveller row. */
+function PaxCounts({ travellers, onChange }: { travellers: TravellerDraft[]; onChange: (next: TravellerDraft[]) => void }) {
+  const setCount = (kind: PaxKind, wanted: number) => {
+    const types = PAX_KINDS[kind].paxTypes
+    const current = travellers.filter((t) => types.includes(t.paxType))
+    if (wanted > current.length) {
+      const added = Array.from({ length: wanted - current.length }, () => ({
+        ...emptyTraveller(),
+        paxType: types[0],
+      }))
+      onChange([...travellers, ...added])
+      return
+    }
+    let toRemove = current.length - wanted
+    if (toRemove <= 0) return
+    const drop = new Set<number>()
+    for (let i = travellers.length - 1; i >= 0 && toRemove > 0; i -= 1) {
+      if (types.includes(travellers[i].paxType)) { drop.add(i); toRemove -= 1 }
+    }
+    onChange(travellers.filter((_, i) => !drop.has(i)))
+  }
+
+  return (
+    <div className="grid gap-3 rounded-xl border border-border bg-muted/30 p-4 sm:grid-cols-3">
+      {(Object.keys(PAX_KINDS) as PaxKind[]).map((kind) => (
+        <Field key={kind} label={PAX_KINDS[kind].label} htmlFor={`bkx-pax-${kind}`}>
+          <PaxCountInput id={`bkx-pax-${kind}`} value={countOfKind(travellers, kind)} onCommit={(n) => setCount(kind, n)} />
+        </Field>
+      ))}
+    </div>
+  )
+}
+
 /** Optional travellers + services captured during booking creation. */
 export function BookingExtras({ values, onChange }: { values: BookingExtrasValues; onChange: (v: BookingExtrasValues) => void }) {
   const setTraveller = (i: number, patch: Partial<TravellerDraft>) => {
@@ -51,9 +120,10 @@ export function BookingExtras({ values, onChange }: { values: BookingExtrasValue
     <div className="grid gap-6">
       <Section
         title="Travellers"
-        note="Optional. Add as many as you need now, or add more after the booking is created."
+        note="Set the passenger mix, then fill in each traveller. You can also add more after the booking is created."
         action={<Button type="button" variant="outline" size="sm" className="h-9 rounded-xl" onClick={() => onChange({ ...values, travellers: [...values.travellers, emptyTraveller()] })}><Plus className="size-4" aria-hidden="true" />Add traveller</Button>}
       >
+        <PaxCounts travellers={values.travellers} onChange={(next) => onChange({ ...values, travellers: next })} />
         {values.travellers.length === 0 ? (
           <p className="text-sm text-muted-foreground">No travellers added.</p>
         ) : values.travellers.map((t, i) => (
@@ -63,18 +133,14 @@ export function BookingExtras({ values, onChange }: { values: BookingExtrasValue
               <RemoveBtn label={`Remove traveller ${i + 1}`} onClick={() => onChange({ ...values, travellers: values.travellers.filter((_, idx) => idx !== i) })} />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Name" htmlFor={`bkx-trav-name-${i}`}>
-                <Input id={`bkx-trav-name-${i}`} placeholder="Traveller name" className="h-11 w-full" value={t.name} onChange={(e) => setTraveller(i, { name: e.target.value })} />
-              </Field>
+              <Field label="Name" htmlFor={`bkx-trav-name-${i}`}><Input id={`bkx-trav-name-${i}`} placeholder="Traveller name" className="h-11 w-full" value={t.name} onChange={(e) => setTraveller(i, { name: e.target.value })} /></Field>
               <Field label="Pax type" htmlFor={`bkx-trav-pax-${i}`}>
                 <Select value={t.paxType} onValueChange={(v) => setTraveller(i, { paxType: v as PaxType })}>
                   <SelectTrigger id={`bkx-trav-pax-${i}`} className="h-11 w-full"><SelectValue /></SelectTrigger>
                   <SelectContent>{Object.entries(PAX_LABELS).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent>
                 </Select>
               </Field>
-              <Field label="Passport number" htmlFor={`bkx-trav-passport-${i}`}>
-                <Input id={`bkx-trav-passport-${i}`} placeholder="Passport number" className="h-11 w-full font-mono" value={t.passportNo} onChange={(e) => setTraveller(i, { passportNo: e.target.value })} />
-              </Field>
+              <Field label="Passport number" htmlFor={`bkx-trav-passport-${i}`}><Input id={`bkx-trav-passport-${i}`} placeholder="Passport number" className="h-11 w-full font-mono" value={t.passportNo} onChange={(e) => setTraveller(i, { passportNo: e.target.value })} /></Field>
               <div className="grid grid-cols-2 gap-4 sm:col-span-2">
                 <Field label="Date of birth" htmlFor={`bkx-trav-dob-${i}`}><DateInput id={`bkx-trav-dob-${i}`} value={t.dateOfBirth} onChange={(v) => setTraveller(i, { dateOfBirth: v })} className="h-11 font-mono" /></Field>
                 <Field label="Passport expiry" htmlFor={`bkx-trav-expiry-${i}`}><DateInput id={`bkx-trav-expiry-${i}`} value={t.passportExpiry} onChange={(v) => setTraveller(i, { passportExpiry: v })} className="h-11 font-mono" /></Field>

@@ -92,7 +92,13 @@ export function serviceSummaryLine(service: BookingServiceItem): string {
       const origin = detailStr(d, 'origin')
       const dest = detailStr(d, 'destination')
       const route = origin && dest ? `${origin} → ${dest}` : dest || origin
-      return [route, detailStr(d, 'airline'), detailStr(d, 'flightNumber')].filter(Boolean).join(' · ')
+      const pnr = detailStr(d, 'pnr')
+      return [
+        route,
+        detailStr(d, 'airline'),
+        detailStr(d, 'flightNumber'),
+        pnr ? `PNR ${pnr}` : '',
+      ].filter(Boolean).join(' · ')
     }
     case 'VISA':
       return [detailStr(d, 'country'), detailStr(d, 'visaType')].filter(Boolean).join(' · ')

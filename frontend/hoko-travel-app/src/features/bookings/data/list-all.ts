@@ -6,7 +6,6 @@ const MAX_PAGES = 10
 
 export interface FetchBookingsParams {
   clientId?: string
-  upcoming?: boolean
 }
 
 /**
@@ -29,15 +28,3 @@ export async function fetchAllBookings(
   return { bookings, truncated: totalPages > MAX_PAGES }
 }
 
-/** Upcoming bookings for the grouped counter list: future-dated plus undated.
- * The server's upcoming filter excludes null travelStart, so filter here. */
-export async function fetchAllUpcomingBookings(
-  signal?: AbortSignal,
-): Promise<{ bookings: Booking[]; truncated: boolean }> {
-  const { bookings, truncated } = await fetchAllBookings({}, signal)
-  const now = Date.now()
-  return {
-    bookings: bookings.filter((b) => b.travelStart == null || new Date(b.travelStart).getTime() >= now),
-    truncated,
-  }
-}

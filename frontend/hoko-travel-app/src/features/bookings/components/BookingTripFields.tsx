@@ -13,6 +13,8 @@ export interface BookingTripValues {
   travelStart: string
   travelEnd: string
   notes: string
+  amountCharged: string
+  advanceReceived: string
 }
 
 export function BookingTripFields({
@@ -51,6 +53,14 @@ export function BookingTripFields({
         </Field>
         <Field label="Travel end" htmlFor="booking-end" error={errors.travelEnd?.message}>
           <Controller name="travelEnd" control={control} render={({ field }) => <DateInput id="booking-end" value={field.value ?? ''} onChange={field.onChange} className="h-11 font-mono" />} />
+        </Field>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 sm:col-span-2">
+        <Field label="Amount charged (package cost)" htmlFor="booking-amount" error={errors.amountCharged?.message}>
+          <Input id="booking-amount" inputMode="decimal" placeholder="e.g. 145000" className="h-11 w-full font-mono" {...register('amountCharged')} />
+        </Field>
+        <Field label="Advance received" htmlFor="booking-advance" error={errors.advanceReceived?.message}>
+          <Input id="booking-advance" inputMode="decimal" placeholder="e.g. 50000" className="h-11 w-full font-mono" {...register('advanceReceived')} />
         </Field>
       </div>
       <div className="sm:col-span-2">

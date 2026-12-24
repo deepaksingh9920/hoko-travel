@@ -27,6 +27,8 @@ export const bookingsApi = {
     travelStart?: string;
     travelEnd?: string;
     notes?: string;
+    amountChargedPaise?: number | null;
+    advanceReceivedPaise?: number | null;
   }, options?: ApiCallOptions) =>
     request<Booking>('/bookings', { signal: options?.signal,
       method: 'POST',

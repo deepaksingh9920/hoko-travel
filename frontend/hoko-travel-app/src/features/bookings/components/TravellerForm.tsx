@@ -70,7 +70,7 @@ export function TravellerForm({
     try {
       if (editing) await api.updateTraveller(bookingId, editing.id, payload)
       else await api.addTraveller(bookingId, payload)
-      await queryClient.invalidateQueries({ queryKey: queryKeys.bookings.detail(bookingId) })
+      await queryClient.invalidateQueries({ queryKey: queryKeys.bookings.all })
       toast.success(editing ? 'Traveller updated' : 'Traveller added')
       onDone()
     } catch (err) {

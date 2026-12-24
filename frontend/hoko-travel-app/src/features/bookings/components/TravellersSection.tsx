@@ -39,7 +39,7 @@ export function TravellersSection({
     if (!removing) return
     try {
       await api.removeTraveller(bookingId, removing.id)
-      await queryClient.invalidateQueries({ queryKey: queryKeys.bookings.detail(bookingId) })
+      await queryClient.invalidateQueries({ queryKey: queryKeys.bookings.all })
       toast.success('Traveller removed')
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'Could not remove the traveller.')

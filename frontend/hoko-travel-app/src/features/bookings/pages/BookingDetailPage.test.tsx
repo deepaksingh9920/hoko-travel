@@ -30,27 +30,15 @@ const bookingFixture = {
   travelStart: '2026-12-14T16:35:00+05:30', travelEnd: '2026-12-18T10:00:00+05:30',
   notes: 'Window seats', createdAt: '2026-12-01T00:00:00+05:30', client,
   travellers: [
-    {
-      id: 't1', bookingId: 'bk1', name: 'Kavita Rao', paxType: 'ADULT',
-      dateOfBirth: '1990-05-01', passportNo: 'X1234567',
-      passportExpiry: new Date(Date.now() + 20 * 86_400_000).toISOString(),
-    },
-    {
-      id: 't2', bookingId: 'bk1', name: 'Rohan Rao', paxType: 'CHILD_WITH_BED',
-      dateOfBirth: '2018-01-01', passportNo: null, passportExpiry: null,
-    },
+    { id: 't1', bookingId: 'bk1', name: 'Kavita Rao', paxType: 'ADULT', dateOfBirth: '1990-05-01',
+      passportNo: 'X1234567', passportExpiry: new Date(Date.now() + 20 * 86_400_000).toISOString() },
+    { id: 't2', bookingId: 'bk1', name: 'Rohan Rao', paxType: 'CHILD_WITH_BED', dateOfBirth: '2018-01-01', passportNo: null, passportExpiry: null },
   ],
   services: [
-    {
-      id: 's1', bookingId: 'bk1', serviceType: 'FLIGHT', scope: 'INTERNATIONAL',
-      description: 'BOM SIN return', details: { destination: 'SIN', airline: 'Air India' }, position: 1,
-    },
-    {
-      id: 's2', bookingId: 'bk1', serviceType: 'HOTEL', scope: 'INTERNATIONAL',
-      description: 'Hotel stay',
-      details: { hotelName: 'Grand', city: 'Singapore', checkIn: '2026-12-14', checkOut: '2026-12-18' },
-      position: 2,
-    },
+    { id: 's1', bookingId: 'bk1', serviceType: 'FLIGHT', scope: 'INTERNATIONAL', position: 1,
+      description: 'BOM SIN return', details: { destination: 'SIN', airline: 'Air India' } },
+    { id: 's2', bookingId: 'bk1', serviceType: 'HOTEL', scope: 'INTERNATIONAL', description: 'Hotel stay', position: 2,
+      details: { hotelName: 'Grand', city: 'Singapore', checkIn: '2026-12-14', checkOut: '2026-12-18' } },
   ],
   invoices: [],
   totalInvoicedPaise: 20000000, totalPaidPaise: 14510000, balanceDuePaise: 5490000,
@@ -58,10 +46,8 @@ const bookingFixture = {
 
 const invoiceFixture = {
   items: [
-    {
-      id: 'inv1', number: 'INV/2026/0044', docType: 'TAX_INVOICE', dueDate: '2026-12-20',
-      total: 20000000, paidAmount: 14510000, outstandingAmount: 5490000, paymentStatus: 'PARTIAL',
-    },
+    { id: 'inv1', number: 'INV/2026/0044', docType: 'TAX_INVOICE', dueDate: '2026-12-20',
+      total: 20000000, paidAmount: 14510000, outstandingAmount: 5490000, paymentStatus: 'PARTIAL' },
   ],
   meta: { page: 1, limit: 100, total: 1, totalPages: 1 },
 }
@@ -93,19 +79,44 @@ beforeEach(() => {
 })
 
 describe('BookingDetailPage', () => {
-  it('renders money summary, invoices, travellers with expiry warning', async () => {
+  it('renders invoices, travellers with expiry warning (no money/status block)', async () => {
     renderDetail()
-    const money = await screen.findByRole('region', { name: /money summary/i })
-    expect(within(money).getByText('₹2,00,000')).toBeVisible()
-    expect(within(money).getByText('₹1,45,100')).toBeVisible()
-    expect(within(money).getByText(/₹54,900/)).toBeVisible()
-    const invoices = screen.getByRole('region', { name: /invoices/i })
+    expect(screen.queryByRole('region', { name: /money summary/i })).toBeNull()
+    const invoices = await screen.findByRole('region', { name: /invoices/i })
     expect(within(invoices).getByRole('link', { name: /INV\/2026\/0044/ })).toHaveAttribute('href', '/invoices/inv1')
     expect(screen.getAllByText('Kavita Rao')[0]).toBeVisible()
     expect(screen.queryByText('X1234567')).toBeNull()
     expect(screen.getByText('••••4567')).toBeVisible()
     expect(screen.getByText(/expires in \d+d/i)).toBeVisible()
     expect(screen.getByText(/SIN · Air India|Air India/)).toBeVisible()
+  })
+
+  it('says "No invoice yet" instead of Settled when nothing was invoiced', async () => {
+    mocks.getBooking.mockResolvedValue({
+      ...bookingFixture, totalInvoicedPaise: 0, totalPaidPaise: 0, balanceDuePaise: 0, invoices: [],
+    })
+    renderDetail()
+    const summary = await screen.findByRole('region', { name: /booking summary/i })
+    expect(within(summary).getByText('No invoice yet')).toBeVisible()
+    expect(screen.queryByRole('region', { name: /money summary/i })).toBeNull()
+  })
+
+  it('hides cancelled proformas from the booking invoice list', async () => {
+    mocks.listInvoices.mockResolvedValue({
+      items: [
+        {
+          id: 'inv0', number: 'PI/2026-27/0002', docType: 'PROFORMA', dueDate: '2026-12-20',
+          total: 104040, paidAmount: 0, outstandingAmount: 0, paymentStatus: 'CANCELLED',
+          cancelledAt: '2026-12-15T10:00:00+05:30',
+        },
+        invoiceFixture.items[0],
+      ],
+      meta: { page: 1, limit: 100, total: 2, totalPages: 1 },
+    })
+    renderDetail()
+    const invoices = await screen.findByRole('region', { name: /invoices/i })
+    expect(within(invoices).getByRole('link', { name: /INV\/2026\/0044/ })).toBeVisible()
+    expect(within(invoices).queryByText(/PI\/2026-27\/0002/)).toBeNull()
   })
 
   it('adds a traveller with blanks omitted', async () => {

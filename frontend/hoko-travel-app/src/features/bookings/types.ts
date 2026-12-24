@@ -66,4 +66,8 @@ export interface Booking {
   totalInvoicedPaise?: number;
   totalPaidPaise?: number;
   balanceDuePaise?: number;
+  /** Amount charged to the customer for this booking (package cost), in paise. */
+  amountChargedPaise?: number;
+  /** Advance collected at booking time, in paise (recorded against the booking). */
+  advanceReceivedPaise?: number;
 }
