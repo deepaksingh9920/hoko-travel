@@ -80,6 +80,7 @@ model Business {
   phone                   String?
   email                   String?
   logo                    String?
+  qrCodeUrl               String?
   upiId                   String?
   bankName                String?
   bankAccountNo           String?
@@ -125,6 +126,8 @@ model User {
   emailVerifiedAt            DateTime?
   emailVerificationTokenHash String?
   emailVerificationExpiresAt DateTime?
+  passwordResetTokenHash     String?
+  passwordResetExpiresAt     DateTime?
   lastLoginAt                DateTime?
   createdAt                  DateTime  @default(now())
   updatedAt                  DateTime  @updatedAt
@@ -192,17 +195,19 @@ model Client {
 }
 
 model Booking {
-  id          String    @id @default(uuid()) @db.Uuid
-  businessId  String    @db.Uuid
-  clientId    String    @db.Uuid
-  title       String
-  destination String?
-  travelStart DateTime?
-  travelEnd   DateTime?
-  notes       String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  deletedAt   DateTime?
+  id                   String    @id @default(uuid()) @db.Uuid
+  businessId           String    @db.Uuid
+  clientId             String    @db.Uuid
+  title                String
+  destination          String?
+  travelStart          DateTime?
+  travelEnd            DateTime?
+  notes                String?
+  amountChargedPaise   Int?
+  advanceReceivedPaise Int?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  deletedAt            DateTime?
 
   business   Business         @relation(fields: [businessId], references: [id], onDelete: Restrict)
   client     Client           @relation(fields: [clientId], references: [id], onDelete: Restrict)
