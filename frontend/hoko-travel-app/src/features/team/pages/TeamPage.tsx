@@ -157,6 +157,9 @@ export function TeamPage() {
           </Field>
           <Field label="Name" htmlFor="member-name">
             <Input id="member-name" autoComplete="name" className="h-11 w-full" {...register('name')} />
+            <span className="mt-1.5 block text-xs text-muted-foreground">
+              Required if they don’t have a Hoko account yet.
+            </span>
           </Field>
           <Field label="Phone" htmlFor="member-phone">
             <Input id="member-phone" type="tel" autoComplete="tel" className="h-11 w-full font-mono" {...register('phone')} />

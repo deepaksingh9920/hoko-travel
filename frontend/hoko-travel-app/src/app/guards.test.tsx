@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { RequireBusiness } from './guards'
@@ -79,18 +79,30 @@ describe('incomplete business profile reminder', () => {
   it('reminds an owner to complete the profile on a create attempt', async () => {
     renderGuarded(incomplete)
     await screen.findByText('NEW CLIENT FORM')
-    expect(mocks.toastInfo).toHaveBeenCalledWith(
+    await waitFor(() => expect(mocks.toastInfo).toHaveBeenCalledWith(
       'Complete your business profile',
       expect.objectContaining({ action: expect.objectContaining({ label: 'Open settings' }) }),
-    )
+    ))
   })
 
   it('reminds on an in-page create action too', async () => {
     renderGuarded(incomplete, '/clients')
     await screen.findByText('NEW CLIENT FORM')
     mocks.toastInfo.mockClear()
-    fireEvent(window, new Event('hoko:new-client'))
-    expect(mocks.toastInfo).toHaveBeenCalledTimes(1)
+    await waitFor(() => {
+      fireEvent(window, new Event('hoko:new-client'))
+      expect(mocks.toastInfo).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  it('does not repeat the reminder again the same day', async () => {
+    renderGuarded(incomplete)
+    await screen.findByText('NEW CLIENT FORM')
+    await waitFor(() => expect(mocks.toastInfo).toHaveBeenCalledTimes(1))
+    await waitFor(() => {
+      fireEvent(window, new Event('hoko:new-client'))
+      expect(mocks.toastInfo).toHaveBeenCalledTimes(1)
+    })
   })
 
   it('does not remind once the profile has a GSTIN and state', async () => {

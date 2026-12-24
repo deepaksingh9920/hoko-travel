@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Input } from '@/components/ui/input'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { Switch } from '@/components/ui/switch'
 import { Label } from '@/components/ui/label'
 import { FormSelect } from '@/components/shared/FormSelect'
@@ -10,7 +10,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { ApiError, api } from '@/lib/api'
-import { INDIAN_STATES } from '@/lib/format'
+import { gstinStateCode, INDIAN_STATES, stateName } from '@/lib/format'
 import { queryKeys } from '@/lib/query-keys'
 import type { Client } from '@/features/clients/types'
 import { Field, FormError } from '@/pages/fields'
@@ -47,6 +47,13 @@ export function ClientForm({ initial, onSaved, onCancel }: ClientFormProps) {
       address: initial?.address ?? '',
     },
   })
+
+  // GSTIN carries its issuing state in the first two digits — flag a mismatch loudly.
+  const watched = useWatch({ control })
+  const gstinState = gstRegistered ? gstinStateCode(watched.gstin) : null
+  const mismatchedState = gstinState && watched.stateCode && gstinState !== watched.stateCode && stateName(gstinState)
+    ? gstinState
+    : null
 
   const onSubmit = async (v: ClientValues) => {
     setError(null)
@@ -102,6 +109,11 @@ export function ClientForm({ initial, onSaved, onCancel }: ClientFormProps) {
             <FormSelect name="stateCode" control={control} id="client-state" emptyLabel="Select state…"
               options={INDIAN_STATES.map((s) => ({ value: s.code, label: `${s.code} — ${s.name}` }))} />
           </Field>
+          {mismatchedState && (
+            <p role="alert" className="sm:col-span-2 rounded-xl border border-amber-600/30 bg-amber-500/10 px-3.5 py-2.5 text-xs font-semibold leading-relaxed text-amber-700 dark:text-amber-400">
+              GSTIN starts with {mismatchedState} ({stateName(mismatchedState)}), but State is {watched.stateCode} ({stateName(watched.stateCode) ?? watched.stateCode}). GST invoices need both to match.
+            </p>
+          )}
           <div className={gstRegistered ? 'sm:col-span-2' : ''}>
             <Field label="Address" htmlFor="client-address">
               <Input id="client-address" autoComplete="street-address" placeholder="Address" className="h-11 w-full" {...register('address')} />

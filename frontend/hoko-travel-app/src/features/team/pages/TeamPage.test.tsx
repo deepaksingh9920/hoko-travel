@@ -4,17 +4,25 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TeamPage } from './TeamPage'
+import { ApiError } from '@/lib/api'
 
 const mocks = vi.hoisted(() => ({
   listMembers: vi.fn(), inviteMember: vi.fn(), updateMemberRole: vi.fn(), removeMember: vi.fn(),
 }))
 
-vi.mock('@/lib/api', () => ({
-  api: {
-    listMembers: mocks.listMembers, inviteMember: mocks.inviteMember,
-    updateMemberRole: mocks.updateMemberRole, removeMember: mocks.removeMember,
-  },
-}))
+vi.mock('@/lib/api', () => {
+  class ApiError extends Error {
+    status = 400
+    constructor(status: number, message: string) { super(message); this.name = 'ApiError'; this.status = status }
+  }
+  return {
+    ApiError,
+    api: {
+      listMembers: mocks.listMembers, inviteMember: mocks.inviteMember,
+      updateMemberRole: mocks.updateMemberRole, removeMember: mocks.removeMember,
+    },
+  }
+})
 
 vi.mock('@/lib/session/session', () => ({
   useSession: () => ({
@@ -72,6 +80,20 @@ describe('TeamPage', () => {
     await waitFor(() => expect(mocks.inviteMember).toHaveBeenCalledWith(
       expect.objectContaining({ email: 'new@example.in', name: 'New Person', role: 'STAFF' }),
     ))
+  })
+
+  it('shows why an invite failed and when a name is required', async () => {
+    mocks.inviteMember.mockRejectedValue(
+      new ApiError(400, 'User does not exist yet. Provide "name" to create an invited user account.'),
+    )
+    renderTeam()
+    await screen.findByText('Sana Sheikh')
+    fireEvent.change(screen.getByLabelText(/email/i), { target: { value: 'chirag@wixem.in' } })
+    fireEvent.click(screen.getByRole('button', { name: /send invite/i }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(/does not exist yet/i)
+    expect(screen.getByText(/don’t have a Hoko account yet/i)).toBeVisible()
   })
 
   it('changes another member role', async () => {

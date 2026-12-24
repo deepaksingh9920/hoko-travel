@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -91,6 +92,26 @@ describe('ClientsPage', () => {
     const payload = mocks.createClient.mock.calls[0][0] as Record<string, unknown>
     expect(payload).toMatchObject({ name: 'Walk In', gstin: '27AABCX1234F1Z5' })
     expect(payload).not.toHaveProperty('phone')
+  })
+
+  it('warns when the GSTIN state code does not match the selected state', async () => {
+    const user = userEvent.setup()
+    renderPage('/clients?new=1')
+    await screen.findByText('Kavita Rao')
+    fireEvent.click(screen.getByRole('switch', { name: /gst-registered/i }))
+    fireEvent.change(screen.getByLabelText(/gstin/i), { target: { value: '29AABCU9603R1ZM' } })
+
+    await user.click(screen.getByRole('combobox', { name: /^state/i }))
+    await user.click(await screen.findByRole('option', { name: /maharashtra/i }))
+
+    const warning = await screen.findByRole('alert', {}, { timeout: 5000 })
+    expect(warning).toHaveTextContent(/gstin starts with 29/i)
+    expect(warning).toHaveTextContent(/karnataka/i)
+    expect(warning).toHaveTextContent(/maharashtra/i)
+
+    await user.click(screen.getByRole('combobox', { name: /^state/i }))
+    await user.click(await screen.findByRole('option', { name: /karnataka/i }))
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('edits a client from its row', async () => {
