@@ -6,7 +6,11 @@ import {
 } from '@nestjs/common';
 import { MembershipRole } from '@prisma/client';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
-import { generateOpaqueToken, hashPassword } from '../auth/password.util';
+import {
+  generateOpaqueToken,
+  hashOpaqueToken,
+  hashPassword,
+} from '../auth/password.util';
 import {
   optionalPhone,
   requireEmail,
@@ -15,14 +19,18 @@ import {
   requireString,
 } from '../common/utils/validation.util';
 import { PrismaService } from '../database/prisma.service';
+import { MailService } from '../mail/mail.service';
 
 const ROLES = [MembershipRole.OWNER, MembershipRole.STAFF] as const;
+
+const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
 
 @Injectable()
 export class MembershipsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLogs: AuditLogsService,
+    private readonly mail: MailService,
   ) {}
 
   async listMembers(businessId: string) {
@@ -64,10 +72,13 @@ export class MembershipsService {
         : undefined;
     const phone = optionalPhone(body.phone);
 
-    return this.prisma.$transaction(async (tx) => {
+    const result = await this.prisma.$transaction(async (tx) => {
       let targetUser = await tx.user.findUnique({
         where: { email },
       });
+      let resetToken: string | null = null;
+      let resetExpiresAt: Date | null = null;
+      let createdNewUser = false;
 
       if (!targetUser) {
         if (!name) {
@@ -76,14 +87,20 @@ export class MembershipsService {
           );
         }
         const { token: tempSecret } = generateOpaqueToken('invite');
+        const reset = generateOpaqueToken('ht_reset');
+        resetToken = reset.token;
+        resetExpiresAt = new Date(Date.now() + PASSWORD_RESET_TTL_MS);
         targetUser = await tx.user.create({
           data: {
             name,
             email,
             phone: phone ?? null,
             passwordHash: hashPassword(tempSecret),
+            passwordResetTokenHash: hashOpaqueToken(reset.token),
+            passwordResetExpiresAt: resetExpiresAt,
           },
         });
+        createdNewUser = true;
       }
 
       const existingActive = await tx.membership.findFirst({
@@ -128,8 +145,20 @@ export class MembershipsService {
         },
       });
 
-      return membership;
+      return { membership, createdNewUser, resetToken, resetExpiresAt };
     });
+
+    // New invited users have no password they know — email a set-password link.
+    if (result.createdNewUser && result.resetToken && result.resetExpiresAt) {
+      await this.mail.sendPasswordResetEmail({
+        to: result.membership.user.email,
+        name: result.membership.user.name ?? result.membership.user.email,
+        token: result.resetToken,
+        expiresAt: result.resetExpiresAt,
+      });
+    }
+
+    return result.membership;
   }
 
   async updateRole(

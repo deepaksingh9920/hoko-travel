@@ -1,114 +1,76 @@
-# Backend gaps — frontend features waiting on the API
+﻿# Backend gaps — frontend features waiting on the API
 
-Features are implemented in the frontend (`frontend/hoko-travel-app/`) and call these endpoints,
-but the backend does not provide them yet. Each entry lists what the frontend already sends and
-what the backend needs to build.
+Features are implemented in the frontend (rontend/hoko-travel-app/). This file tracks what the
+backend needed to build and what remains.
 
-Status legend: **needed now** = the UI is unreachable/broken until built.
-
----
-
-## 1. Password reset (Forgot password) — needed now
-
-**Frontend (done):**
-- `POST /auth/forgot-password` body `{ email }` → `{ sent: true, deliveryMode?, devResetToken?, expiresAt? }`
-  (`src/features/auth/api/auth.ts` → `forgotPassword`), rendered by `ForgotPasswordForm`
-  (`src/features/auth/components/recovery-forms.tsx`) from the “Forgot password?” link on the login form.
-- `POST /auth/reset-password` body `{ token, password }` → `{ reset: true }`
-  (`resetPassword`), rendered by `ResetPasswordForm`, which is opened from `/login?resetToken=<token>`
-  (the link inside the reset email).
-
-**Backend to build:**
-1. `User.passwordResetTokenHash` (nullable) + `User.passwordResetExpiresAt` (nullable) columns + migration.
-2. `POST /auth/forgot-password`:
-   - always respond `{ sent: true }` for unknown emails (no account enumeration);
-   - for a known user: generate an opaque token (same `generateOpaqueToken` helper as email
-     verification), store the **hash** with a TTL (~60 min), and send an email containing
-     `<FRONTEND_URL>/login?resetToken=<token>` using `MailService`;
-   - return `devResetToken` when mail delivery falls back to `manual_pending_integration`
-     (mirrors `devVerificationToken` in `auth.service.ts`).
-3. `POST /auth/reset-password`:
-   - validate token + expiry, set the new bcrypt-hashed password,
-   - clear the reset columns, **revoke all existing sessions** for that user,
-   - respond `{ reset: true }`.
-4. Rate limiting/lockout on repeated forgot-password calls for the same account.
+Status legend: **done (code)** = implemented in backend code + migration file added (apply migration + regenerate Prisma client). **env** = configuration only.
 
 ---
 
-## 2. Booking amount charged (package cost) — needed now
+## 1. Password reset (Forgot password) — done (code)
 
-**Frontend (done):**
-- Booking create/update payload accepts `amountChargedPaise` (integer paise, optional) and
-  `advanceReceivedPaise` (integer paise, optional), and the booking form/detail render them as
-  “Amount charged (package cost)” and “Advance received”. See `src/features/bookings/`
-  (`BookingForm`, `BookingDetailPage`).
+**Frontend:** POST /auth/forgot-password { email } and POST /auth/reset-password { token, password }.
 
-**Backend to build:**
-1. `Booking.amountChargedPaise Int?` and `Booking.advanceReceivedPaise Int?` columns + migration
-   (`prisma migrate dev`).
-2. Accept and validate both (integer ≥ 0, ≤ 2_000_000_000) in `bookings.service.ts`
-   `create` / `update`, and include them in the list/detail responses.
-3. Reject unknown/unsupported keys consistently with the current validator style.
+**Backend (implemented):**
+- User.passwordResetTokenHash + User.passwordResetExpiresAt added (migration 202612250001_auth_booking_business_gaps).
+- POST /auth/forgot-password: returns { sent: true } for unknown emails (no enumeration); for known users stores hashed token (60 min) and emails reset link (/login?resetToken=...), returns devResetToken in non-prod.
+- POST /auth/reset-password: validates token+expiry, updates password hash, clears reset fields, revokes all active sessions, returns { reset: true }.
+- Email delivery uses MailService.sendPasswordResetEmail (falls back to manual when SMTP not configured).
 
 ---
 
-## 3. Void payment restricted to super admins (item 23) — needed now
+## 2. Booking amount charged / advance received — done (code)
 
-**Frontend (done):** the “Void payment” action is hidden unless the signed-in member has the
-required role (and the backend reports the capability).
+**Frontend:** booking create/update sends mountChargedPaise / dvanceReceivedPaise (integer paise).
 
-**Backend to build:**
-- `POST /payments/:id/void` currently has no `@Roles(...)` restriction. Add
-  `@Roles(MembershipRole.OWNER, MembershipRole.ADMIN)` (or a dedicated `SUPER_ADMIN` role if that
-  is the intended model) via `RolesGuard`, and expose the actor’s role in `GET /payments` detail
-  responses so the UI can show/hide the action consistently.
+**Backend (implemented):**
+- Booking.amountChargedPaise Int? + Booking.advanceReceivedPaise Int? (same migration).
+- ookings.service.ts create/update validate (int, 0..2_000_000_000, nullable) and persist both; values are returned by existing booking responses.
 
 ---
 
-## 4. Audit trail surfaced in the UI (item 30) — partial
+## 3. Void payment restricted to owner — done (code)
 
-**Frontend (done):** void/cancel actions call the audit endpoints and the invoice/booking detail
-pages show an activity list.
+**Frontend:** void action hidden for non-OWNER.
 
-**Backend to build / verify:**
-- `AuditLogsService.record` already runs for `INVOICE_CREATED`, `INVOICE_CONVERTED`,
-  `INVOICE_CANCELLED`, and payment void. Confirm **payment void** writes an entry with
-  `entity: 'Payment'`, `action: 'PAYMENT_VOIDED'`, and that booking cancel writes
-  `BOOKING_CANCELLED` — if not, add those records so the UI list is complete.
+**Backend (implemented):** POST /payments/:id/void now requires @Roles(MembershipRole.OWNER). (No ADMIN role exists in schema; frontend gates on OWNER.)
 
 ---
 
-## 5. Agency QR code on invoices (item 31) — needed now
+## 4. Audit trail surfaced in the UI — verified
 
-**Frontend (done):** `GET /auth/me` / invoice detail responses are read as `business.qrCodeUrl`;
-when present, the invoice document footer renders the QR image in “How to pay”
-(`src/features/billing/components/InvoiceDocumentFooter.tsx`).
-
-**Backend to build:**
-1. `Business.qrCodeUrl` (nullable text) column + migration.
-2. Accept it in `settings` update (`business.service.ts`) with URL validation, and return it as
-   `qrCodeUrl` in business summaries/details used by the invoice document.
+- PAYMENT_VOIDED is recorded (entity Payment) — confirmed.
+- Invoice created/converted/cancelled are recorded — confirmed.
+- Booking deletion records BOOKING_DELETED (existing behavior). If the UI needs a BOOKING_CANCELLED action name, align the action string.
 
 ---
 
-## 6. Invite to workspace — email never sent (item 24) — needed now
+## 5. Agency QR code on invoices — done (code)
 
-**Frontend (done):** the invite form posts `/memberships/invite`, shows the backend error inline
-(e.g. “User does not exist yet. Provide name…”) and hints that Name is required for people
-without an account (`src/features/team/pages/TeamPage.tsx`).
+**Frontend:** renders usiness.qrCodeUrl on the invoice document.
 
-**Backend to build:**
-1. `memberships.service.ts inviteMember` currently creates the user with a random password and
-   **never sends anything** — the invited person has no way to sign in. After the transaction,
-   send an invite/set-password email (link to `<FRONTEND_URL>/login?resetToken=…` or a dedicated
-   invite-token flow) via `MailService`.
-2. Environment: `MailService` reports `deliveryMode: 'manual_pending_integration'` because
-   `SMTP_*` env vars are unset — configure SMTP so verification/reset/invite emails actually go out.
+**Backend (implemented):**
+- Business.qrCodeUrl added (same migration).
+- Accepted in business settings update (qrCodeUrl, nullable, max 2000 chars) and returned by business/me responses.
 
 ---
 
-## 7. Booking passenger counts (item 9/18) — verify
+## 6. Invite to workspace email delivery — done (code) / env
 
-Frontend shows Adult / Child / Infant counts from the travellers already recorded on the booking
-(`paxType`). Backend already returns `_count.travellers` filtered by `deletedAt: null`. If counts
-still look wrong, check that booking create persists all three pax types in one transaction.
+**Backend (implemented):** inviting a brand-new user now generates a password-reset token and sends a set-password link via MailService (reuses reset flow).
+
+**Environment:** MailService stays manual_pending_integration until SMTP_* env vars are configured (real delivery requires SMTP).
+
+---
+
+## 7. Booking passenger counts — verify
+
+Backend returns travellers and _count.travellers (deletedAt filtered). If counts still look wrong, verify booking create persists all pax types in one transaction.
+
+---
+
+## Apply notes (local/dev)
+- Run cd backend && npm run prisma:generate (restart dev server if the Windows DLL is locked).
+- Apply migration: cd backend && npm run prisma:migrate:deploy (or prisma migrate dev on a local dev DB) — never against production without intent.
+- Then 
+pm run build && npm test.

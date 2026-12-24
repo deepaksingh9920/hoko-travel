@@ -10,9 +10,11 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
+import { MembershipRole } from '@prisma/client';
 import { AuthGuard } from '../auth/auth.guard';
 import { CurrentTenant } from '../common/decorators/current-tenant.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
+import { Roles } from '../common/decorators/roles.decorator';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { SubscriptionGuard } from '../common/guards/subscription.guard';
 import { TenantGuard } from '../common/guards/tenant.guard';
@@ -56,6 +58,7 @@ export class PaymentsController {
   }
 
   @Post('payments/:id/void')
+  @Roles(MembershipRole.OWNER)
   @HttpCode(HttpStatus.OK)
   voidPayment(
     @CurrentTenant() tenant: TenantContext,

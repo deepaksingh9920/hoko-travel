@@ -39,6 +39,18 @@ function moneyTotals(invoices: InvoiceMoneyRow[]) {
   };
 }
 
+function optionalPaise(value: unknown, field: string): number | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null || value === '') return null;
+  if (typeof value !== 'number' || !Number.isInteger(value)) {
+    throw new BadRequestException(`${field} must be an integer`);
+  }
+  if (value < 0 || value > 2_000_000_000) {
+    throw new BadRequestException(`${field} must be between 0 and 2000000000`);
+  }
+  return value;
+}
+
 @Injectable()
 export class BookingsService {
   constructor(
@@ -59,6 +71,14 @@ export class BookingsService {
     const notes = optionalNullableString(body.notes, 'notes', {
       maxLength: 4000,
     });
+    const amountChargedPaise = optionalPaise(
+      body.amountChargedPaise,
+      'amountChargedPaise',
+    );
+    const advanceReceivedPaise = optionalPaise(
+      body.advanceReceivedPaise,
+      'advanceReceivedPaise',
+    );
 
     if (
       travelStart &&
@@ -88,6 +108,12 @@ export class BookingsService {
           travelStart,
           travelEnd: travelEnd ?? null,
           notes: notes ?? null,
+          ...(amountChargedPaise !== undefined
+            ? { amountChargedPaise }
+            : {}),
+          ...(advanceReceivedPaise !== undefined
+            ? { advanceReceivedPaise }
+            : {}),
         },
         include: {
           client: {
@@ -272,6 +298,17 @@ export class BookingsService {
         optionalNullableString(body.notes, 'notes', { maxLength: 4000 }) ??
         null;
       changedFields.push('notes');
+    }
+    if (body.amountChargedPaise !== undefined) {
+      data.amountChargedPaise =
+        optionalPaise(body.amountChargedPaise, 'amountChargedPaise') ?? null;
+      changedFields.push('amountChargedPaise');
+    }
+    if (body.advanceReceivedPaise !== undefined) {
+      data.advanceReceivedPaise =
+        optionalPaise(body.advanceReceivedPaise, 'advanceReceivedPaise') ??
+        null;
+      changedFields.push('advanceReceivedPaise');
     }
 
     return this.prisma.runInTenantContext(businessId, async (tx) => {

@@ -42,6 +42,7 @@ export class BusinessesService {
             phone: true,
             email: true,
             currency: true,
+            qrCodeUrl: true,
           },
         },
       },
@@ -65,6 +66,7 @@ export class BusinessesService {
           phone: m.business.phone,
           email: m.business.email,
           currency: m.business.currency,
+          qrCodeUrl: m.business.qrCodeUrl,
           role: m.role,
           subscriptionStatus: sub?.status ?? null,
         };
@@ -202,6 +204,11 @@ export class BusinessesService {
     if (body.logo !== undefined) {
       data.logo = optionalNullableString(body.logo, 'logo', { maxLength: 500000 }) ?? null;
       changedFields.push('logo');
+    }
+    if (body.qrCodeUrl !== undefined) {
+      data.qrCodeUrl =
+        optionalNullableString(body.qrCodeUrl, 'qrCodeUrl', { maxLength: 2000 }) ?? null;
+      changedFields.push('qrCodeUrl');
     }
     if (body.upiId !== undefined) {
       data.upiId = optionalNullableString(body.upiId, 'upiId') ?? null;
