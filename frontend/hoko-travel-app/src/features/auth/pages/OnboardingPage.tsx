@@ -99,16 +99,13 @@ export function OnboardingPage({ open, onOpenChange, onComplete }: OnboardingPag
                   <Input id="ob-name" autoComplete="organization" placeholder="Business name" className="h-11 w-full" {...register('name')} />
                 </Field>
               </div>
-              <Field label="GSTIN" htmlFor="ob-gstin">
-                <Input id="ob-gstin" maxLength={15} placeholder="GSTIN (15 characters)" className={`h-11 w-full font-mono uppercase`} {...register('gstin')} />
+              <Field label="GSTIN" htmlFor="ob-gstin">                <Input id="ob-gstin" maxLength={15} placeholder="GSTIN (15 characters)" className={`h-11 w-full font-mono uppercase`} {...register('gstin')} />
               </Field>
               <Field label="State code" htmlFor="ob-state">
                 <FormSelect name="stateCode" control={control} id="ob-state" options={INDIAN_STATES.map((s) => ({ value: s.code, label: `${s.code} — ${s.name}` }))} />
               </Field>
               <div className="sm:col-span-2">
-                <Field label="Address" htmlFor="ob-address">
-                  <Input id="ob-address" autoComplete="street-address" className="h-11 w-full" {...register('address')} />
-                </Field>
+                <Field label="Address" htmlFor="ob-address"><Input id="ob-address" autoComplete="street-address" className="h-11 w-full" {...register('address')} /></Field>
               </div>
               <Field label="Phone" htmlFor="ob-phone">
                 <Input id="ob-phone" type="tel" autoComplete="tel" placeholder="Phone number" className={`h-11 w-full font-mono`} {...register('phone')} />
@@ -188,9 +185,7 @@ export function OnboardingPage({ open, onOpenChange, onComplete }: OnboardingPag
               </Field>
             </div>
             <div className="mt-3">
-              <Field label="Terms & Conditions" htmlFor="ob-terms">
-                <Textarea id="ob-terms" rows={2} className={`w-full h-auto py-2.5`} {...register('terms')} />
-              </Field>
+              <Field label="Terms & Conditions" htmlFor="ob-terms"><Textarea id="ob-terms" rows={2} className={`w-full h-auto py-2.5`} {...register('terms')} /></Field>
             </div>
           </section>
 

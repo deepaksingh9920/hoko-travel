@@ -17,12 +17,13 @@ import {
 } from '@/features/auth/data/auth-schemas'
 import { Field, FormError } from '@/pages/fields'
 import { FormSelect } from '@/components/shared/FormSelect'
+import { PasswordInput } from './password-input'
 
 function formError(err: unknown, fallback: string) {
   return err instanceof ApiError ? err.message : fallback
 }
 
-export function LoginForm() {
+export function LoginForm({ onForgot }: { onForgot?: () => void } = {}) {
   const { login } = useSession()
   const [error, setError] = useState<string | null>(null)
   const {
@@ -49,8 +50,14 @@ export function LoginForm() {
         <Input id="login-email" type="email" autoComplete="email" placeholder="Email address" className="h-11 w-full" {...register('email')} />
       </Field>
       <Field label="Password *" htmlFor="login-password" error={errors.password?.message}>
-        <Input id="login-password" type="password" autoComplete="current-password" placeholder="Password" className="h-11 w-full" {...register('password')} />
+        <PasswordInput id="login-password" placeholder="Password" autoComplete="current-password" registration={register('password')} />
       </Field>
+      <div className="flex items-center justify-between gap-3 text-xs">
+        <span className="text-muted-foreground">Session stays active for 7 days</span>
+        <button type="button" onClick={onForgot} className="font-semibold text-primary hover:underline">
+          Forgot password?
+        </button>
+      </div>
       <FormError message={error} />
       <Button type="submit" size="lg" disabled={isSubmitting} className="h-11 w-full rounded-xl">
         Sign in to workspace
@@ -108,7 +115,7 @@ export function RegisterForm() {
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label="Password *" htmlFor="reg-password" error={errors.password?.message}>
-          <Input id="reg-password" type="password" autoComplete="new-password" placeholder="Password" className="h-11 w-full" {...register('password')} />
+          <PasswordInput id="reg-password" placeholder="Password" autoComplete="new-password" registration={register('password')} />
         </Field>
         <Field label="Confirm password *" htmlFor="reg-confirm" error={errors.confirmPassword?.message}>
           <Input id="reg-confirm" type="password" autoComplete="new-password" placeholder="Confirm password" className="h-11 w-full" {...register('confirmPassword')} />

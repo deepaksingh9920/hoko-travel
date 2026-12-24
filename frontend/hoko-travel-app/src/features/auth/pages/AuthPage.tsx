@@ -1,62 +1,41 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Navigate, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { Plane } from 'lucide-react'
 import { ApiError, api } from '@/lib/api'
 import { useSession } from '@/lib/session/session'
 import { ThemeTools } from '@/app/ThemeTools'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { LoginForm, RegisterForm, VerifyForm } from '../components/auth-forms'
+import { ForgotPasswordForm, ResetPasswordForm } from '../components/recovery-forms'
 import { FormError } from '@/pages/fields'
 
-type Mode = 'login' | 'register' | 'verify'
+type Mode = 'login' | 'register' | 'verify' | 'forgot' | 'reset'
 
 const MODE_COPY: Record<Mode, { title: string; subtitle: string }> = {
   login: { title: 'Sign in', subtitle: 'Back to your counter — bookings, invoices, collections.' },
   register: { title: 'Set up your agency', subtitle: 'Create your account and start your 15-day free trial.' },
   verify: { title: 'Verify your email', subtitle: 'Paste the token from your email to activate the account.' },
+  forgot: { title: 'Forgot your password?', subtitle: 'Enter your email and we will send you a reset link.' },
+  reset: { title: 'Set a new password', subtitle: 'Choose a password you have not used before.' },
 }
 
 const MODES: Array<[Mode, string]> = [
   ['login', 'Sign In'],
-  ['register', 'Register'],
-  ['verify', 'Verify'],
+  ['register', 'Start with free trial'],
 ]
-
-const SLIP_ROWS = [
-  { label: 'Booking confirmed', value: 'HT-BK-0142', tone: 'text-foreground' },
-  { label: 'Tax invoice issued', value: '₹ 24,800', tone: 'text-primary' },
-  { label: 'Receipt recorded', value: 'RCPT-0091', tone: 'text-emerald-700 dark:text-emerald-400' },
-]
-
-function CounterSlip({ className }: { className?: string }) {
-  return (
-    <div className={className}>
-      <div className="flex items-center justify-between border-b border-border pb-3">
-        <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Counter slip</p>
-        <p className="font-mono text-[11px] text-muted-foreground">Live workspace</p>
-      </div>
-      <dl className="mt-1 divide-y divide-border">
-        {SLIP_ROWS.map((row) => (
-          <div key={row.label} className="flex items-baseline justify-between gap-3 py-2.5 sm:py-3">
-            <dt className="text-sm text-muted-foreground">{row.label}</dt>
-            <dd className={`font-mono text-[13px] font-medium sm:text-sm ${row.tone}`}>{row.value}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  )
-}
 
 export function AuthPage() {
-  const { booting, user, health, notice, clearNotice, refreshMe } = useSession()
+  const { booting, user, notice, clearNotice, refreshMe } = useSession()
   const [searchParams, setSearchParams] = useSearchParams()
   const [mode, setMode] = useState<Mode>(() => {
     const m = searchParams.get('mode')
-    return m === 'register' || m === 'verify' ? m : 'login'
+    return m === 'register' || m === 'verify' || m === 'forgot' ? m : 'login'
   })
   const [info, setInfo] = useState<string | null>(null)
   const [verifyError, setVerifyError] = useState<string | null>(null)
+  const [resetToken, setResetToken] = useState<string | null>(null)
   const verifyHandled = useRef(false)
+  const resetHandled = useRef(false)
 
   const selectMode = (m: Mode) => {
     setMode(m)
@@ -96,6 +75,15 @@ export function AuthPage() {
       )
   }, [searchParams, handleVerifyToken, setSearchParams])
 
+  useEffect(() => {
+    const token = searchParams.get('resetToken')
+    if (!token || resetHandled.current) return
+    resetHandled.current = true
+    setResetToken(token)
+    setMode('reset')
+    setSearchParams({}, { replace: true })
+  }, [searchParams, setSearchParams])
+
   if (booting) {
     return (
       <div aria-busy="true" className="flex min-h-dvh items-center justify-center bg-background text-foreground">
@@ -120,7 +108,7 @@ export function AuthPage() {
               </span>
               <div className="leading-tight">
                 <p className="font-display text-lg font-bold tracking-tight">Hoko Travel</p>
-                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Billing console</p>
+                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Billing for Travel Agents</p>
               </div>
             </div>
             <div className="lg:hidden">
@@ -131,19 +119,16 @@ export function AuthPage() {
           <div className="max-w-xl lg:py-0">
             <p className="hidden font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-primary sm:block">For travel agencies</p>
             <h2 className="font-display text-[1.75rem] font-bold leading-[0.95] tracking-tight text-balance sm:mt-3 sm:text-5xl xl:text-6xl">
-              Every booking.
-              <span className="text-primary sm:block"> Every rupee.</span>
+              <span>Travel billing,</span>{' '}
+              <span className="text-primary sm:block">made simple.</span>
             </h2>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground sm:mt-4 sm:text-base">
               Bookings, invoices, and receipts in one counter.
             </p>
-
-            <CounterSlip className="mt-8 hidden max-w-md rounded-2xl border border-border bg-card/80 p-5 backdrop-blur-sm lg:block" />
           </div>
 
           <div className="hidden items-center gap-3 font-mono text-xs text-muted-foreground lg:flex">
-            <span className={health?.status === 'ok' ? 'text-emerald-600 dark:text-emerald-400' : 'text-muted-foreground'} aria-hidden="true">●</span>
-            <span>{health?.status === 'ok' ? 'System ready' : 'Connecting to system…'}</span>
+            <span>Bookings · Invoices · Receipts</span>
           </div>
         </section>
 
@@ -156,7 +141,7 @@ export function AuthPage() {
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{copy.subtitle}</p>
               </div>
               <div className="hidden lg:block">
-                <ThemeTools />
+                <ThemeTools forceSwatches />
               </div>
             </div>
 
@@ -182,15 +167,21 @@ export function AuthPage() {
                     <TabsTrigger key={key} value={key} className="inline-flex h-9 shrink-0 items-center justify-center rounded-xl border-0 px-3 text-sm font-medium text-muted-foreground shadow-none after:hidden hover:bg-muted hover:text-foreground data-[state=active]:bg-primary/10 data-[state=active]:font-semibold data-[state=active]:text-primary">{label}</TabsTrigger>
                   ))}
                 </TabsList>
-                {mode === 'login' && <LoginForm />}
+                {mode === 'login' && <LoginForm onForgot={() => selectMode('forgot')} />}
                 {mode === 'register' && <RegisterForm />}
                 {mode === 'verify' && <VerifyForm onVerify={onVerify} />}
+                {mode === 'forgot' && <ForgotPasswordForm onBack={() => selectMode('login')} />}
+                {mode === 'reset' && <ResetPasswordForm token={resetToken ?? ''} onDone={() => selectMode('login')} />}
               </Tabs>
             </div>
 
-            <CounterSlip className="mt-8 rounded-2xl border border-border bg-card/70 p-4 lg:hidden" />
-
-            <p className="mt-6 text-xs leading-relaxed text-muted-foreground">Customer data stays inside your workspace.</p>
+            <div className="mt-6 rounded-2xl border border-border bg-card px-4 py-3.5">
+              <p className="text-xs leading-relaxed text-muted-foreground">Customer data stays inside your workspace.</p>
+              <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium">
+                <Link to="/privacy" className="text-primary hover:underline">Privacy</Link>
+                <Link to="/terms" className="text-primary hover:underline">Terms and conditions</Link>
+              </p>
+            </div>
           </div>
         </main>
       </div>

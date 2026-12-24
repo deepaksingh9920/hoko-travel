@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   me: vi.fn(), login: vi.fn(), register: vi.fn(), logout: vi.fn(),
   switchBusiness: vi.fn(), getSubscription: vi.fn(), health: vi.fn(),
   confirmEmailVerification: vi.fn(), onUnauthorized: vi.fn(),
+  forgotPassword: vi.fn(), resetPassword: vi.fn(),
 }))
 
 vi.mock('@/lib/api', () => {
@@ -27,6 +28,7 @@ vi.mock('@/lib/api', () => {
       me: mocks.me, login: mocks.login, register: mocks.register, logout: mocks.logout,
       switchBusiness: mocks.switchBusiness, getSubscription: mocks.getSubscription,
       health: mocks.health, confirmEmailVerification: mocks.confirmEmailVerification,
+      forgotPassword: mocks.forgotPassword, resetPassword: mocks.resetPassword,
     },
     getStoredToken: () => store.get('hoko_travel_token') ?? null,
     getStoredBusinessId: () => store.get('hoko_travel_business_id') ?? null,
@@ -87,10 +89,8 @@ describe('AuthPage', () => {
 
   it('blocks registration when the password is under 8 characters', async () => {
     renderAuth('/login?mode=register')
-    fill('Full name *', 'Asha Rao')
-    fill('Email address *', 'asha@hoko.in')
-    fill('Password *', 'short')
-    fill('Confirm password *', 'short')
+    fill('Full name *', 'Asha Rao'); fill('Email address *', 'asha@hoko.in')
+    fill('Password *', 'short'); fill('Confirm password *', 'short')
     fireEvent.click(screen.getByRole('button', { name: /create account/i }))
     expect(await screen.findByText(/at least 8/i)).toBeVisible()
     expect(mocks.register).not.toHaveBeenCalled()
@@ -98,10 +98,8 @@ describe('AuthPage', () => {
 
   it('blocks registration when passwords do not match', async () => {
     renderAuth('/login?mode=register')
-    fill('Full name *', 'Asha Rao')
-    fill('Email address *', 'asha@hoko.in')
-    fill('Password *', 'secret123')
-    fill('Confirm password *', 'secret124')
+    fill('Full name *', 'Asha Rao'); fill('Email address *', 'asha@hoko.in')
+    fill('Password *', 'secret123'); fill('Confirm password *', 'secret124')
     fireEvent.click(screen.getByRole('button', { name: /create account/i }))
     expect(await screen.findByText(/do not match/i)).toBeVisible()
     expect(mocks.register).not.toHaveBeenCalled()
@@ -121,10 +119,8 @@ describe('AuthPage', () => {
   it('includes the required business name and omits empty optional fields', async () => {
     mocks.register.mockResolvedValue(authWithBusiness)
     renderAuth('/login?mode=register')
-    fill('Full name *', 'Asha Rao')
-    fill('Email address *', 'asha@hoko.in')
-    fill('Password *', 'secret123')
-    fill('Confirm password *', 'secret123')
+    fill('Full name *', 'Asha Rao'); fill('Email address *', 'asha@hoko.in')
+    fill('Password *', 'secret123'); fill('Confirm password *', 'secret123')
     fill('Business name *', 'Hoko Holidays')
     fireEvent.click(screen.getByRole('button', { name: /create account/i }))
     await waitFor(() => expect(mocks.register).toHaveBeenCalled())
@@ -135,13 +131,61 @@ describe('AuthPage', () => {
     expect(await screen.findByText('DASHBOARD')).toBeVisible()
   })
 
-  it('verifies a pasted token from the verify tab', async () => {
-    mocks.confirmEmailVerification.mockResolvedValue({ verified: true, emailVerifiedAt: '2026-01-01T00:00:00.000Z' })
-    renderAuth('/login?mode=verify')
-    fill('Verification token *', 'ht_verify_x')
-    fireEvent.click(screen.getByRole('button', { name: /verify email token/i }))
-    await waitFor(() => expect(mocks.confirmEmailVerification).toHaveBeenCalledWith('ht_verify_x'))
-    expect(await screen.findByText(/email verified/i)).toBeVisible()
+  it('offers only Sign In and the free-trial tab (no Verify tab)', () => {
+    renderAuth()
+    expect(screen.getByRole('tab', { name: 'Sign In' })).toBeVisible()
+    expect(screen.getByRole('tab', { name: 'Start with free trial' })).toBeVisible()
+    expect(screen.queryByRole('tab', { name: 'Verify' })).toBeNull()
+  })
+
+  it('shows the updated brand copy without sample slip data or system status', () => {
+    renderAuth()
+    expect(screen.getByText('Billing for Travel Agents')).toBeVisible()
+    expect(screen.queryByText('Billing console')).toBeNull()
+    expect(screen.getByRole('heading', { name: /travel billing, made simple\./i })).toBeVisible()
+    expect(screen.queryByText('Every rupee.')).toBeNull()
+    expect(screen.queryByText('System ready')).toBeNull()
+    expect(screen.queryByText('Counter slip')).toBeNull()
+  })
+
+  it('links to privacy and terms instead of an empty footer box', () => {
+    renderAuth()
+    expect(screen.getByRole('link', { name: /privacy/i })).toHaveAttribute('href', '/privacy')
+    expect(screen.getByRole('link', { name: /terms and conditions/i })).toHaveAttribute('href', '/terms')
+  })
+
+  it('toggles password visibility on the sign-in form', () => {
+    renderAuth()
+    const input = screen.getByLabelText('Password *') as HTMLInputElement
+    expect(input.type).toBe('password')
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }))
+    expect(input.type).toBe('text')
+    fireEvent.click(screen.getByRole('button', { name: 'Hide password' }))
+    expect(input.type).toBe('password')
+  })
+
+  it('requests a password reset link from the forgot-password form', async () => {
+    mocks.forgotPassword.mockResolvedValue({ sent: true })
+    renderAuth()
+    fireEvent.click(screen.getByRole('button', { name: /forgot password/i }))
+    fill('Email address *', 'asha@hoko.in')
+    fireEvent.click(screen.getByRole('button', { name: /send reset link/i }))
+    await waitFor(() => expect(mocks.forgotPassword).toHaveBeenCalledWith({ email: 'asha@hoko.in' }))
+    expect(await screen.findByText(/we.?ve sent a link/i)).toBeVisible()
+    expect(screen.getByRole('button', { name: /back to sign in/i })).toBeVisible()
+  })
+
+  it('shows a reset-password form from ?resetToken= and posts the new password', async () => {
+    mocks.resetPassword.mockResolvedValue({ reset: true })
+    renderAuth('/login?resetToken=ht_reset_x')
+    expect(screen.getByRole('heading', { name: /set a new password/i })).toBeVisible()
+    fill('New password *', 'newsecret1')
+    fill('Confirm new password *', 'newsecret1')
+    fireEvent.click(screen.getByRole('button', { name: /save new password/i }))
+    await waitFor(() =>
+      expect(mocks.resetPassword).toHaveBeenCalledWith({ token: 'ht_reset_x', password: 'newsecret1' }),
+    )
+    expect(await screen.findByText(/password updated/i)).toBeVisible()
   })
 
   it('consumes ?verifyToken= once and strips it from the URL', async () => {

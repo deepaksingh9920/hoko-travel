@@ -1,5 +1,6 @@
 import { Navigate, createBrowserRouter } from 'react-router-dom'
 import { AuthPage } from '@/features/auth/pages/AuthPage'
+import { LegalPage } from '@/features/auth/pages/LegalPage'
 import { BookingDetailPage } from '@/features/bookings/pages/BookingDetailPage'
 import { BookingsPage } from '@/features/bookings/pages/BookingsPage'
 import { ClientDetailPage } from '@/features/clients/pages/ClientDetailPage'
@@ -29,6 +30,8 @@ function PlaceholderPage({ title, message }: { title: string; message: string })
 
 export const router = createBrowserRouter([
   { path: '/login', element: <AuthPage /> },
+  { path: '/privacy', element: <LegalPage kind="privacy" /> },
+  { path: '/terms', element: <LegalPage kind="terms" /> },
   {
     element: <RequireAuth />,
     children: [

@@ -75,4 +75,24 @@ export const authApi = {
         body: JSON.stringify({ token }),
       },
     ),
+
+  /** Requires backend endpoints: see BACKEND-GAPS.md (password reset is not built yet). */
+  forgotPassword: (body: { email: string }, options?: ApiCallOptions) =>
+    request<{
+      sent: true;
+      deliveryMode?: string;
+      devResetToken?: string;
+      expiresAt?: string;
+    }>('/auth/forgot-password', { signal: options?.signal,
+      method: 'POST',
+      body: JSON.stringify(body),
+      skipUnauthorizedNotify: true,
+    }),
+
+  resetPassword: (body: { token: string; password: string }, options?: ApiCallOptions) =>
+    request<{ reset: true }>('/auth/reset-password', { signal: options?.signal,
+      method: 'POST',
+      body: JSON.stringify(body),
+      skipUnauthorizedNotify: true,
+    }),
 }
