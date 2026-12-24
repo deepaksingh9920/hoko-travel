@@ -50,6 +50,18 @@ export class AuthController {
     return this.authService.switchBusiness(user, body);
   }
 
+  @Post('forgot-password')
+  @HttpCode(HttpStatus.OK)
+  forgotPassword(@Body() body: unknown) {
+    return this.authService.forgotPassword(body);
+  }
+
+  @Post('reset-password')
+  @HttpCode(HttpStatus.OK)
+  resetPassword(@Body() body: unknown) {
+    return this.authService.resetPassword(body);
+  }
+
   @Post('verify-email/request')
   @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)

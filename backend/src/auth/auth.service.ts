@@ -33,6 +33,7 @@ import {
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const EMAIL_VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
+const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
 
 @Injectable()
 export class AuthService implements AuthTokenVerifier {
@@ -373,6 +374,7 @@ export class AuthService implements AuthTokenVerifier {
                 email: true,
                 currency: true,
                 country: true,
+                qrCodeUrl: true,
               },
             },
           },
@@ -405,6 +407,7 @@ export class AuthService implements AuthTokenVerifier {
         phone: m.business.phone,
         email: m.business.email,
         currency: m.business.currency,
+        qrCodeUrl: m.business.qrCodeUrl,
         role: m.role,
       })),
     };
@@ -489,6 +492,92 @@ export class AuthService implements AuthTokenVerifier {
       return 'We could not send the verification email right now. Please try again in a few minutes.';
     }
     return 'Email delivery is not configured. Add SMTP settings to send verification links automatically.';
+  }
+
+  async forgotPassword(rawBody: unknown) {
+    const body = requireObject(rawBody);
+    const email = requireEmail(body.email);
+
+    const user = await this.prisma.user.findUnique({
+      where: { email },
+      select: { id: true, name: true, email: true },
+    });
+
+    // Always return sent:true to avoid account enumeration.
+    if (!user) {
+      return { sent: true };
+    }
+
+    const { token, tokenHash } = generateOpaqueToken('ht_reset');
+    const expiresAt = new Date(Date.now() + PASSWORD_RESET_TTL_MS);
+
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        passwordResetTokenHash: tokenHash,
+        passwordResetExpiresAt: expiresAt,
+      },
+    });
+
+    const emailSent = await this.mail.sendPasswordResetEmail({
+      to: user.email,
+      name: user.name,
+      token,
+      expiresAt,
+    });
+
+    return {
+      sent: true,
+      deliveryMode: emailSent ? 'email' : 'manual_pending_integration',
+      ...(this.config.isProduction ? {} : { devResetToken: token }),
+      expiresAt,
+    };
+  }
+
+  async resetPassword(rawBody: unknown) {
+    const body = requireObject(rawBody);
+    const token = requireString(body.token, 'token', {
+      minLength: 10,
+      maxLength: 256,
+    });
+    const password = requireString(body.password, 'password', {
+      minLength: 8,
+      maxLength: 128,
+    });
+    const tokenHash = hashOpaqueToken(token);
+
+    const user = await this.prisma.user.findFirst({
+      where: { passwordResetTokenHash: tokenHash },
+      select: { id: true, passwordResetExpiresAt: true },
+    });
+
+    if (
+      !user ||
+      !user.passwordResetExpiresAt ||
+      user.passwordResetExpiresAt.getTime() <= Date.now()
+    ) {
+      throw new BadRequestException('Invalid or expired password reset token');
+    }
+
+    const now = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id: user.id },
+        data: {
+          passwordHash: hashPassword(password),
+          passwordResetTokenHash: null,
+          passwordResetExpiresAt: null,
+        },
+      });
+
+      // Revoke all active sessions so a stolen session can't survive a reset.
+      await tx.userSession.updateMany({
+        where: { userId: user.id, revokedAt: null },
+        data: { revokedAt: now },
+      });
+    });
+
+    return { reset: true };
   }
 
   async confirmEmailVerification(rawBody: unknown) {

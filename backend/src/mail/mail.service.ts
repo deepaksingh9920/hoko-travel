@@ -15,6 +15,13 @@ interface VerificationEmailParams {
   expiresAt: Date;
 }
 
+interface PasswordResetEmailParams {
+  to: string;
+  name: string;
+  token: string;
+  expiresAt: Date;
+}
+
 interface OutgoingMessage {
   to: string;
   subject: string;
@@ -91,6 +98,59 @@ export class MailService {
     return this.send({
       to: params.to,
       subject: 'Verify your Hoko Travel email address',
+      text,
+      html,
+    });
+  }
+
+  async sendPasswordResetEmail(
+    params: PasswordResetEmailParams,
+  ): Promise<boolean> {
+    if (!this.smtp) {
+      this.logger.warn(
+        `Skipped password reset email to ${params.to}: SMTP is not configured.`,
+      );
+      return false;
+    }
+
+    const frontendUrl = this.config.frontendUrl || DEFAULT_FRONTEND_URL;
+    const resetUrl = `${frontendUrl}/login?resetToken=${encodeURIComponent(params.token)}`;
+    const safeName = escapeHtml(params.name || 'there');
+    const safeUrl = escapeHtml(resetUrl);
+    const safeToken = escapeHtml(params.token);
+    const expiresIn = formatExpiry(params.expiresAt);
+
+    const text = [
+      `Hi ${params.name || 'there'},`,
+      '',
+      'We received a request to reset your Hoko Travel password.',
+      '',
+      `Reset your password: ${resetUrl}`,
+      '',
+      `Or enter this reset token in the app: ${params.token}`,
+      '',
+      `This link expires in ${expiresIn}.`,
+      '',
+      "If you didn't request this, you can safely ignore this email.",
+      '',
+      'Hoko Travel',
+    ].join('\n');
+
+    const html = buildActionEmailHtml({
+      title: 'Reset your password',
+      preheader: 'Reset your Hoko Travel password.',
+      name: safeName,
+      intro:
+        'We received a request to reset your Hoko Travel password. Use the button below to choose a new password.',
+      actionLabel: 'Reset password',
+      actionUrl: safeUrl,
+      token: safeToken,
+      expiresIn,
+    });
+
+    return this.send({
+      to: params.to,
+      subject: 'Reset your Hoko Travel password',
       text,
       html,
     });
@@ -236,12 +296,35 @@ function buildVerificationHtml(params: {
   token: string;
   expiresIn: string;
 }): string {
+  return buildActionEmailHtml({
+    title: 'Verify your email address',
+    preheader: 'Verify your Hoko Travel email address.',
+    name: params.name,
+    intro:
+      'Thanks for creating your Hoko Travel account. Confirm this email address to secure your workspace and keep your agency details protected.',
+    actionLabel: 'Verify email address',
+    actionUrl: params.verifyUrl,
+    token: params.token,
+    expiresIn: params.expiresIn,
+  });
+}
+
+function buildActionEmailHtml(params: {
+  title: string;
+  preheader: string;
+  name: string;
+  intro: string;
+  actionLabel: string;
+  actionUrl: string;
+  token: string;
+  expiresIn: string;
+}): string {
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Verify your Hoko Travel email address</title>
+    <title>${params.title}</title>
   </head>
   <body style="margin:0;padding:0;background:#f6f3ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#211d19;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f3ef;padding:32px 16px;">
@@ -255,21 +338,21 @@ function buildVerificationHtml(params: {
             </tr>
             <tr>
               <td style="padding:18px 32px 0;">
-                <h1 style="margin:0;font-size:24px;line-height:1.25;font-weight:700;color:#211d19;">Verify your email address</h1>
+                <h1 style="margin:0;font-size:24px;line-height:1.25;font-weight:700;color:#211d19;">${params.title}</h1>
                 <p style="margin:16px 0 0;font-size:14px;line-height:1.65;color:#5f5751;">Hi ${params.name},</p>
-                <p style="margin:10px 0 0;font-size:14px;line-height:1.65;color:#5f5751;">Thanks for creating your Hoko Travel account. Confirm this email address to secure your workspace and keep your agency details protected.</p>
+                <p style="margin:10px 0 0;font-size:14px;line-height:1.65;color:#5f5751;">${params.intro}</p>
                 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:26px 0 6px;">
                   <tr>
                     <td style="border-radius:10px;background:#b84a1a;">
-                      <a href="${params.verifyUrl}" style="display:inline-block;padding:13px 26px;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">Verify email address</a>
+                      <a href="${params.actionUrl}" style="display:inline-block;padding:13px 26px;font-size:14px;font-weight:700;color:#ffffff;text-decoration:none;">${params.actionLabel}</a>
                     </td>
                   </tr>
                 </table>
                 <p style="margin:18px 0 0;font-size:13px;line-height:1.65;color:#5f5751;">This link expires in ${params.expiresIn}. If the button does not work, copy this link into your browser:</p>
-                <p style="margin:8px 0 0;font-size:12px;line-height:1.6;word-break:break-all;color:#b84a1a;">${params.verifyUrl}</p>
-                <p style="margin:22px 0 0;font-size:13px;line-height:1.65;color:#5f5751;">Or enter this verification token in the app:</p>
+                <p style="margin:8px 0 0;font-size:12px;line-height:1.6;word-break:break-all;color:#b84a1a;">${params.actionUrl}</p>
+                <p style="margin:22px 0 0;font-size:13px;line-height:1.65;color:#5f5751;">Or enter this token in the app:</p>
                 <div style="margin-top:8px;padding:14px 16px;border:1px solid #e7e0d8;border-radius:10px;background:#fbf9f6;font-size:14px;font-weight:700;letter-spacing:0.08em;word-break:break-all;color:#211d19;">${params.token}</div>
-                <p style="margin:22px 0 0;font-size:12px;line-height:1.6;color:#8a7f76;">If you did not create this account, you can safely ignore this email.</p>
+                <p style="margin:22px 0 0;font-size:12px;line-height:1.6;color:#8a7f76;">If you did not request this, you can safely ignore this email.</p>
               </td>
             </tr>
             <tr>
