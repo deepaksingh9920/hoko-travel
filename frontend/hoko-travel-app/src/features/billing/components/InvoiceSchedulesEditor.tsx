@@ -33,7 +33,7 @@ export function InvoiceSchedulesEditor({ fields, register, errors, remove }: Pro
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Label" htmlFor={`sch-${i}-label`} error={errText(i, 'label')}>
-              <Input id={`sch-${i}-label`} placeholder="Schedule label" className="h-11 w-full" {...register(`schedules.${i}.label`)} />
+              <Input id={`sch-${i}-label`} placeholder="e.g. Advance" className="h-11 w-full" {...register(`schedules.${i}.label`)} />
             </Field>
             <Field label="Due date" htmlFor={`sch-${i}-due`} error={errText(i, 'dueDate')}>
               <Input id={`sch-${i}-due`} type="date" className="h-11 w-full font-mono" {...register(`schedules.${i}.dueDate`)} />

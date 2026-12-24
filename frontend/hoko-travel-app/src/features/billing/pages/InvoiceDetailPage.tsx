@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Printer, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { ApiError, api } from '@/lib/api'
+import { useSession } from '@/lib/session/session'
 import { shareInvoice } from '@/features/billing/data/share'
 import { openWhatsAppReminder } from '@/features/billing/data/reminder'
 import { formatDate, formatPaiseWhole } from '@/lib/format'
@@ -13,6 +13,8 @@ import { queryKeys } from '@/lib/query-keys'
 import { cn } from '@/lib/utils'
 import type { Payment } from '@/features/billing/types/payment'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
+import { InvoiceActivity } from '../components/InvoiceActivity'
+import { InvoiceDetailError, InvoiceDetailSkeleton } from '../components/InvoiceDetailStates'
 import { InvoiceDocument } from '../components/InvoiceDocument'
 import { InvoicePaymentsSection } from '../components/InvoicePaymentsSection'
 
@@ -21,19 +23,9 @@ type ConfirmKind =
   | { kind: 'cancel' }
   | { kind: 'void'; payment: Payment }
 
-function DetailSkeleton() {
-  return (
-    <div aria-busy="true" className="grid gap-3">
-      <span className="sr-only">Loading invoice…</span>
-      <Skeleton className="h-36 rounded-2xl" />
-      <Skeleton className="h-[480px] rounded-2xl" />
-      <Skeleton className="h-48 rounded-2xl" />
-    </div>
-  )
-}
-
 export function InvoiceDetailPage() {
   const { invoiceId } = useParams()
+  const { role } = useSession()
   const queryClient = useQueryClient()
   const [searchParams] = useSearchParams()
   const [confirm, setConfirm] = useState<ConfirmKind | null>(null)
@@ -49,30 +41,18 @@ export function InvoiceDetailPage() {
     queryFn: ({ signal }) => api.getCurrentBusiness({ signal }),
   })
 
-  if (invoiceQuery.isPending || businessQuery.isPending) return <DetailSkeleton />
+  if (invoiceQuery.isPending || businessQuery.isPending) return <InvoiceDetailSkeleton />
 
   if (invoiceQuery.error || !invoiceQuery.data || !businessQuery.data) {
-    return (
-      <div
-        role="alert"
-        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
-      >
-        <span>Couldn’t load this invoice. Please try again.</span>
-        <Button
-          type="button" variant="outline" size="sm"
-          onClick={() => void invoiceQuery.refetch()} className="shrink-0 rounded-xl"
-        >
-          Retry
-        </Button>
-      </div>
-    )
+    return <InvoiceDetailError onRetry={() => void invoiceQuery.refetch()} />
   }
 
   const invoice = invoiceQuery.data
   const cancelled = !!invoice.cancelledAt
 
   const invalidate = async () => {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.invoices.detail(invoice.id) })
+    // The register (list + status counts) sits next to this page — refresh both.
+    await queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all })
     await queryClient.invalidateQueries({ queryKey: queryKeys.bookings.detail(invoice.bookingId) })
     await queryClient.invalidateQueries({ queryKey: queryKeys.receipts.all })
   }
@@ -180,7 +160,9 @@ export function InvoiceDetailPage() {
 
       <InvoiceDocument invoice={invoice} business={businessQuery.data} />
 
-      <InvoicePaymentsSection invoice={invoice} defaultOpenPayment={collect} onVoid={(payment) => setConfirm({ kind: 'void', payment })} />
+      <InvoicePaymentsSection invoice={invoice} defaultOpenPayment={collect} canVoid={role === 'OWNER'} onVoid={(payment) => setConfirm({ kind: 'void', payment })} />
+
+      <InvoiceActivity invoice={invoice} />
 
       <ConfirmDialog
         open={confirm !== null}

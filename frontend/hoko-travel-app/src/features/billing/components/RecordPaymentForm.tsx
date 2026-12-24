@@ -89,7 +89,8 @@ export function RecordPaymentForm({ invoice, bookingId, onRecorded, onCancel, la
         ...(v.reference.trim() ? { reference: v.reference.trim() } : {}),
         ...(v.note.trim() ? { note: v.note.trim() } : {}),
       })
-      await queryClient.invalidateQueries({ queryKey: queryKeys.invoices.detail(invoice.id) })
+      // invoices.all also refreshes the register list and its status counts.
+      await queryClient.invalidateQueries({ queryKey: queryKeys.invoices.all })
       await queryClient.invalidateQueries({ queryKey: queryKeys.receipts.all })
       if (bookingId) {
         await queryClient.invalidateQueries({ queryKey: queryKeys.bookings.detail(bookingId) })

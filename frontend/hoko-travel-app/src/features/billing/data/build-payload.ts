@@ -23,7 +23,8 @@ export function buildInvoicePayload(v: InvoiceFormValues) {
       rate: parseRupeesToPaise(l.rateRupees),
       discount: parseRupeesToPaise(l.discountRupees),
       gstTreatment: l.gstTreatment,
-      gstRate: l.gstRate,
+      // Pass-through amounts are never taxed by us — the stored rate must read 0.
+      gstRate: l.gstTreatment === 'PASS_THROUGH' ? 0 : l.gstRate,
     })),
     ...(v.schedules.length > 0
       ? {

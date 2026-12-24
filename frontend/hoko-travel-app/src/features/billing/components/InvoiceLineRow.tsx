@@ -1,4 +1,5 @@
 import type { Control, FieldErrors, UseFormRegister } from 'react-hook-form'
+import { useWatch } from 'react-hook-form'
 import { Input } from '@/components/ui/input'
 import { FormSelect } from '@/components/shared/FormSelect'
 import { Button } from '@/components/ui/button'
@@ -17,6 +18,7 @@ interface InvoiceLineRowProps {
 export function InvoiceLineRow({ index, register, control, errors, onRemove, canRemove }: InvoiceLineRowProps) {
   const name = <K extends keyof InvoiceFormInput['lines'][number]>(field: K) =>
     `lines.${index}.${field}` as `lines.${number}.${K}`
+  const passThrough = useWatch({ control, name: name('gstTreatment') }) === 'PASS_THROUGH'
 
   return (
     <div className="grid gap-4 rounded-xl border border-border p-4">
@@ -45,9 +47,16 @@ export function InvoiceLineRow({ index, register, control, errors, onRemove, can
         <Field label="GST treatment" htmlFor={`line-${index}-treatment`}>
           <FormSelect name={name('gstTreatment')} control={control} id={`line-${index}-treatment`} options={[{ value: 'TAXABLE', label: 'Taxable' }, { value: 'PASS_THROUGH', label: 'Pass-through' }]} />
         </Field>
-        <Field label="GST rate" htmlFor={`line-${index}-gst`}>
-          <FormSelect name={name('gstRate')} control={control} id={`line-${index}-gst`} parse={Number} options={GST_SLABS.map((slab) => ({ value: String(slab.bps), label: slab.label }))} />
-        </Field>
+        {passThrough ? (
+          <div>
+            <p className="mb-1.5 text-[13px] font-medium leading-none text-foreground">GST rate</p>
+            <p className="text-xs leading-relaxed text-muted-foreground">Not taxed by you — pass-through amounts carry no GST.</p>
+          </div>
+        ) : (
+          <Field label="GST rate" htmlFor={`line-${index}-gst`}>
+            <FormSelect name={name('gstRate')} control={control} id={`line-${index}-gst`} parse={Number} options={GST_SLABS.map((slab) => ({ value: String(slab.bps), label: slab.label }))} />
+          </Field>
+        )}
       </div>
     </div>
   )

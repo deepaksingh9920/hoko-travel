@@ -10,7 +10,9 @@ import { Button } from '@/components/ui/button'
 import { ApiError, api } from '@/lib/api'
 import { invoiceFormSchema, type InvoiceFormInput, type InvoiceFormValues } from '@/features/billing/data/builder-schema'
 import { buildInvoicePayload } from '@/features/billing/data/build-payload'
-import { INDIAN_STATES } from '@/lib/format'
+import { linesFromServices, mergePulledLines } from '@/features/billing/data/booking-lines'
+import { scheduleTotalMessage } from '@/features/billing/data/schedule-total'
+import { INDIAN_STATES, todayIstKey } from '@/lib/format'
 import { queryKeys } from '@/lib/query-keys'
 import type { Invoice } from '@/features/billing/types/invoice'
 import { cn } from '@/lib/utils'
@@ -20,14 +22,6 @@ import { BookingPicker } from './BookingPicker'
 import { InvoiceBuilderStep2 } from './InvoiceBuilderStep2'
 
 const STEPS = ['Booking & details', 'Lines & totals'] as const
-
-function todayIstKey(): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(new Date())
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? ''
-  return `${get('year')}-${get('month')}-${get('day')}`
-}
 
 interface InvoiceBuilderProps {
   initialBookingId?: string
@@ -44,6 +38,15 @@ export function InvoiceBuilder({ initialBookingId, onCreated, onCancel }: Invoic
 
   const businessQuery = useQuery({
     queryKey: queryKeys.businesses.current, queryFn: ({ signal }) => api.getCurrentBusiness({ signal }),
+  })
+  const bookingQuery = useQuery({
+    queryKey: queryKeys.bookings.detail(bookingId),
+    queryFn: ({ signal }) => api.getBooking(bookingId, { signal }),
+    enabled: !!bookingId,
+  })
+  const taxRulesQuery = useQuery({
+    queryKey: queryKeys.taxRules(),
+    queryFn: ({ signal }) => api.getTaxRules(undefined, { signal }),
   })
 
   const form = useForm<InvoiceFormInput, unknown, InvoiceFormValues>({
@@ -78,6 +81,14 @@ export function InvoiceBuilder({ initialBookingId, onCreated, onCancel }: Invoic
     if (!bookingId) {
       setError('Select a booking first.')
       setStep(0)
+      return
+    }
+    const scheduleMessage = scheduleTotalMessage(v, {
+      businessStateCode: businessQuery.data?.stateCode,
+      roundOffEnabled: businessQuery.data?.roundOff ?? true,
+    })
+    if (scheduleMessage) {
+      setError(scheduleMessage)
       return
     }
     try {
@@ -144,6 +155,15 @@ export function InvoiceBuilder({ initialBookingId, onCreated, onCancel }: Invoic
               watched={watched as Partial<import('@/features/billing/data/builder-schema').InvoiceFormValues>}
               businessStateCode={businessQuery.data?.stateCode}
               roundOffEnabled={businessQuery.data?.roundOff ?? true}
+              canPull={(bookingQuery.data?.services?.length ?? 0) > 0}
+              onPullLines={() =>
+                linesField.replace(
+                  mergePulledLines(
+                    getValues('lines'),
+                    linesFromServices(bookingQuery.data?.services ?? [], taxRulesQuery.data?.servicePresets),
+                  ),
+                )
+              }
             />
           )}
         </div>

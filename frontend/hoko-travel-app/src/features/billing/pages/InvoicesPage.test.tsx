@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+﻿import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom'
@@ -115,7 +115,7 @@ beforeEach(() => {
     travelStart: '2026-12-14T16:35:00+05:30', travelEnd: null, notes: null,
     createdAt: '2026-12-01T00:00:00+05:30', client: clientOf('Kavita Rao'),
     services: [
-      { id: 's1', bookingId: 'bk1', serviceType: 'FLIGHT', scope: 'INTERNATIONAL', description: 'BOM SIN return', details: { destination: 'SIN' }, position: 1 },
+      { id: 's1', bookingId: 'bk1', serviceType: 'FLIGHT', scope: 'INTERNATIONAL', description: 'BOM SIN return', details: { origin: 'BOM', destination: 'SIN', airline: 'Air India', flightNumber: 'AI 865', pnr: 'Q7X2KP' }, position: 1 },
     ],
     travellers: [], invoices: [],
   })

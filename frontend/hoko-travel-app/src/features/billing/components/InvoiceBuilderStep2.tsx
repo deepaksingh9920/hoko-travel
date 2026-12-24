@@ -20,9 +20,11 @@ type Props = {
   watched: Partial<InvoiceFormValues>
   businessStateCode?: string | null
   roundOffEnabled: boolean
+  canPull: boolean
+  onPullLines: () => void
 }
 
-export function InvoiceBuilderStep2({ register, control, errors, fields, append, remove, schedules, watched, businessStateCode, roundOffEnabled }: Props) {
+export function InvoiceBuilderStep2({ register, control, errors, fields, append, remove, schedules, watched, businessStateCode, roundOffEnabled, canPull, onPullLines }: Props) {
   return (
     <>
       <div className="grid gap-4">
@@ -31,9 +33,16 @@ export function InvoiceBuilderStep2({ register, control, errors, fields, append,
             <h3 className="text-sm font-semibold text-foreground">Lines</h3>
             <p className="mt-1 text-xs text-muted-foreground">Add one or more service lines for this invoice.</p>
           </div>
-          <Button type="button" variant="outline" size="sm" className="h-9 rounded-xl" onClick={() => append({ serviceId: '', description: '', hsnSac: '', quantity: 1, rateRupees: '', discountRupees: '', gstTreatment: 'TAXABLE', gstRate: 1800 })}>
-            <Plus className="size-4" aria-hidden="true" /> Add line
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            {canPull && (
+              <Button type="button" variant="outline" size="sm" className="h-9 rounded-xl" onClick={onPullLines}>
+                Pull lines from booking
+              </Button>
+            )}
+            <Button type="button" variant="outline" size="sm" className="h-9 rounded-xl" onClick={() => append({ serviceId: '', description: '', hsnSac: '', quantity: 1, rateRupees: '', discountRupees: '', gstTreatment: 'TAXABLE', gstRate: 1800 })}>
+              <Plus className="size-4" aria-hidden="true" /> Add line
+            </Button>
+          </div>
         </div>
         <div className="grid gap-3">
           {fields.map((field, i) => (
@@ -48,7 +57,7 @@ export function InvoiceBuilderStep2({ register, control, errors, fields, append,
             <h3 className="text-sm font-semibold text-foreground">Payment schedules</h3>
             <p className="mt-1 text-xs text-muted-foreground">Optional. Split the total into scheduled payments.</p>
           </div>
-          <Button type="button" variant="outline" size="sm" className="h-9 rounded-xl" onClick={() => schedules.append({ label: '', dueDate: '', amountRupees: '' })}>
+          <Button type="button" variant="outline" size="sm" className="h-9 rounded-xl" onClick={() => schedules.append({ label: `Installment ${schedules.fields.length + 1}`, dueDate: '', amountRupees: '' })}>
             <Plus className="size-4" aria-hidden="true" /> Add schedule
           </Button>
         </div>

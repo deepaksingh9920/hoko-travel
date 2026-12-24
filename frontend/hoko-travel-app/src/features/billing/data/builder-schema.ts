@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { parseRupeesToPaise } from '@/lib/format'
+import { parseRupeesToPaise, todayIstKey } from '@/lib/format'
 
 export const GST_SLABS = [
   { bps: 0, label: '0%' },
@@ -50,6 +50,15 @@ export const invoiceFormSchema = z.object({
   tcsBaseMode: z.enum(['TAXABLE_PLUS_PASS_THROUGH', 'TAXABLE_ONLY', 'GROSS_TOTAL']),
   lines: z.array(lineSchema).min(1, 'Add at least one line'),
   schedules: z.array(scheduleSchema).default([]),
+})
+.superRefine((v, ctx) => {
+  // Money documents are never backdated: a proforma/invoice starts today at the earliest.
+  if (v.invoiceDate && v.invoiceDate < todayIstKey()) {
+    ctx.addIssue({ code: 'custom', path: ['invoiceDate'], message: 'Invoice date cannot be backdated' })
+  }
+  if (v.dueDate && v.invoiceDate && v.dueDate < v.invoiceDate) {
+    ctx.addIssue({ code: 'custom', path: ['dueDate'], message: 'Due date cannot be before the invoice date' })
+  }
 })
 
 export type InvoiceFormValues = z.infer<typeof invoiceFormSchema>

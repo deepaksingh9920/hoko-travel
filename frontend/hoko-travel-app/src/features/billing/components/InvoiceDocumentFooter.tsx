@@ -19,6 +19,13 @@ function PaymentInfo({ invoice, business }: Props) {
       {business.bankName && <p className="mt-0.5 text-[12px] text-[#5b6760]">{business.bankName}</p>}
       {business.bankAccountNo && <p className="text-[12px] text-[#5b6760]">A/c {business.bankAccountNo}</p>}
       {business.bankIfsc && <p className="text-[12px] text-[#5b6760]">IFSC {business.bankIfsc}</p>}
+      {business.qrCodeUrl && (
+        <img
+          src={business.qrCodeUrl}
+          alt={`${business.name} QR code`}
+          className="mt-2 size-24 rounded-lg border border-[#e1e5e8] bg-white object-contain p-1"
+        />
+      )}
       <p className="mt-1.5 break-words text-[11px] leading-4 text-[#5b6760]">Quote {invoice.number} as the payment reference.</p>
     </section>
   )
