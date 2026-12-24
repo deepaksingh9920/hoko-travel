@@ -36,3 +36,14 @@ export const INDIAN_STATES: ReadonlyArray<{ code: string; name: string }> = [
   { code: '37', name: 'Andhra Pradesh' },
   { code: '38', name: 'Ladakh' },
 ];
+
+/** The GSTIN's leading two digits are the state code it was issued under (29 = Karnataka). */
+export function gstinStateCode(gstin: string | null | undefined): string | null {
+  const match = /^(\d{2})/.exec((gstin ?? '').trim().toUpperCase());
+  return match ? match[1] : null;
+}
+
+export function stateName(code: string | null | undefined): string | undefined {
+  if (!code) return undefined;
+  return INDIAN_STATES.find((state) => state.code === code)?.name;
+}

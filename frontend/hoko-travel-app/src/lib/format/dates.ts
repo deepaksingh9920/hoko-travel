@@ -52,6 +52,15 @@ export function parseDateIN(text: string): string | null {
   return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+/** Today's calendar date in Asia/Kolkata as ISO yyyy-mm-dd (money documents follow IST). */
+export function todayIstKey(now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).formatToParts(now);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}`;
+}
+
 export function toDateInputValue(value: string | null | undefined): string {
   if (!value) {
     return '';

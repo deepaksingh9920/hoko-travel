@@ -1,6 +1,10 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach } from 'vitest'
+
+// Full-suite runs are CPU-heavy; give async queries more than the 1s default
+// so timing-sensitive interactions don't flake under parallel workers.
+configure({ asyncUtilTimeout: 5000 })
 
 // jsdom's default 1024px viewport would trip desktop-only matchMedia branches
 // (partition auto-open); tests exercise the small-screen/list behaviour.

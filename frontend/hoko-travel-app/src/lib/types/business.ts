@@ -22,6 +22,8 @@ export interface BusinessDetails {
   phone: string | null;
   email: string | null;
   logo: string | null;
+  /** Scan-to-pay QR image shown on invoices (agency configured). */
+  qrCodeUrl?: string | null;
   upiId: string | null;
   bankName: string | null;
   bankAccountNo: string | null;

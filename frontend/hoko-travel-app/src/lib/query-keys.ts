@@ -43,5 +43,9 @@ export const queryKeys = {
     detail: (paymentId: string) => ['receipts', 'detail', paymentId] as const,
   },
   taxRules: (version?: string) => ['tax-rules', version ?? null] as const,
+  audit: {
+    all: ['audit'] as const,
+    list: (params?: object) => ['audit', 'list', params ?? {}] as const,
+  },
   search: (q: string) => ['search', q] as const,
 } as const

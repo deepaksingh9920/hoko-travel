@@ -21,6 +21,7 @@ describe('file size limit', () => {
   it('keeps every source file at or under 200 lines', () => {
     // Vendor-generated shadcn primitives (components/ui) are exempt — the limit guards hand-written code.
     const offenders = collectCodeFiles(SRC_DIR)
+      .map((f) => f.replaceAll('\\', '/'))
       .filter((f) => !f.includes('/components/ui/'))
       .map((file) => ({
         file: relative(process.cwd(), file),
