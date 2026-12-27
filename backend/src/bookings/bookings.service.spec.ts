@@ -1,8 +1,8 @@
-import { BookingsService } from './bookings.service';
+﻿import { BookingsService } from './bookings.service';
 
 /**
  * Contract test (ADR D2): list/detail must carry the money totals the
- * frontend Booking type declares. Regression guard for the ₹0/SETTLED
+ * frontend Booking type declares. Regression guard for the �,10/SETTLED
  * booking-detail bug.
  */
 describe('BookingsService money totals', () => {
@@ -82,5 +82,53 @@ describe('BookingsService money totals', () => {
         title: 'Dubai Trip',
       }),
     ).rejects.toThrow(/travelStart/);
+  });
+
+  it('create: persists amount charged and advance received (review fix)', async () => {
+    let captured: any = null;
+    const createTx = {
+      client: { findFirst: async () => ({ id: 'c1', name: 'Client' }) },
+      booking: { create: async (args: any) => { captured = args; return { id: 'b-new', ...args.data }; } },
+    };
+    const createPrisma = {
+      runInTenantContext: async (_id: string, fn: (tx: typeof createTx) => unknown) =>
+        fn(createTx),
+    };
+    const createService = new BookingsService(createPrisma as never, {
+      record: async () => undefined,
+    } as never);
+    await createService.create('biz1', 'u1', {
+      clientId: '11111111-1111-4111-8111-111111111111',
+      title: 'Singapore Family Trip',
+      travelStart: '2026-12-20',
+      amountChargedPaise: 14500000,
+      advanceReceivedPaise: 5000000,
+    });
+    expect(captured.data).toMatchObject({
+      amountChargedPaise: 14500000,
+      advanceReceivedPaise: 5000000,
+    });
+  });
+
+  it('create: rejects end date before start date (review fix)', async () => {
+    const createTx = {
+      client: { findFirst: async () => ({ id: 'c1', name: 'Client' }) },
+      booking: { create: async () => ({}) },
+    };
+    const createPrisma = {
+      runInTenantContext: async (_id: string, fn: (tx: typeof createTx) => unknown) =>
+        fn(createTx),
+    };
+    const createService = new BookingsService(createPrisma as never, {
+      record: async () => undefined,
+    } as never);
+    await expect(
+      createService.create('biz1', 'u1', {
+        clientId: '11111111-1111-4111-8111-111111111111',
+        title: 'Backwards',
+        travelStart: '2026-12-20',
+        travelEnd: '2026-12-10',
+      }),
+    ).rejects.toThrow(/travelEnd/i);
   });
 });
