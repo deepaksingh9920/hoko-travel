@@ -30,6 +30,7 @@ export class AppConfigService {
   readonly databaseUrl: string;
   readonly frontendUrl: string;
   readonly smtp: SmtpConfig | null;
+  readonly smtpMissing: string[];
 
   constructor() {
     this.nodeEnv = this.parseNodeEnv(process.env.NODE_ENV);
@@ -37,7 +38,9 @@ export class AppConfigService {
     this.corsOrigins = this.parseCorsOrigins(process.env.CORS_ORIGIN);
     this.databaseUrl = this.parseDatabaseUrl(process.env.DATABASE_URL);
     this.frontendUrl = this.parseFrontendUrl(process.env.FRONTEND_URL);
-    this.smtp = this.parseSmtpConfig();
+    const parsed = this.parseSmtpConfig();
+    this.smtp = parsed.config;
+    this.smtpMissing = parsed.missing;
   }
 
   get isProduction(): boolean {
@@ -98,24 +101,33 @@ export class AppConfigService {
     return value.replace(/\/+$/, '');
   }
 
-  private parseSmtpConfig(): SmtpConfig | null {
+  private parseSmtpConfig(): { config: SmtpConfig | null; missing: string[] } {
     const host = process.env.SMTP_HOST?.trim();
     const username = process.env.SMTP_USERNAME?.trim();
     const password = process.env.SMTP_PASSWORD;
     const fromEmail =
       process.env.SMTP_FROM_EMAIL?.trim() || username || undefined;
 
-    if (!host || !username || !password || !fromEmail) {
-      return null;
+    const missing: string[] = [];
+    if (!host) missing.push('SMTP_HOST');
+    if (!username) missing.push('SMTP_USERNAME');
+    if (!password) missing.push('SMTP_PASSWORD');
+    if (!fromEmail) missing.push('SMTP_FROM_EMAIL');
+
+    if (missing.length > 0) {
+      return { config: null, missing };
     }
 
     return {
-      host,
-      port: this.parseSmtpPort(process.env.SMTP_PORT),
-      username,
-      password,
-      fromName: process.env.SMTP_FROM_NAME?.trim() || 'Hoko Travel',
-      fromEmail,
+      config: {
+        host: host!,
+        port: this.parseSmtpPort(process.env.SMTP_PORT),
+        username: username!,
+        password: password!,
+        fromName: process.env.SMTP_FROM_NAME?.trim() || 'Hoko Travel',
+        fromEmail: fromEmail!,
+      },
+      missing: [],
     };
   }
 

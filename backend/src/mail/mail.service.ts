@@ -43,8 +43,11 @@ export class MailService {
       : null;
 
     if (!this.smtp) {
+      const missing = this.config.smtpMissing?.length
+        ? ` Missing: ${this.config.smtpMissing.join(', ')}.`
+        : '';
       this.logger.warn(
-        'SMTP is not configured. Verification emails will be skipped. Set SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD and SMTP_FROM_EMAIL to enable delivery.',
+        `SMTP is not configured. Verification/reset/invite emails will not be delivered.${missing} Set SMTP_* in backend/.env (see .env.example) and restart the backend.`,
       );
     }
   }

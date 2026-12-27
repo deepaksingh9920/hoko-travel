@@ -29,8 +29,11 @@ async function main(): Promise<void> {
   const recipient = (process.argv[2] ?? '').trim() || config.smtp?.username;
 
   if (!config.smtp) {
+    const missing = config.smtpMissing.length
+      ? ` Missing: ${config.smtpMissing.join(', ')}`
+      : '';
     console.error(
-      'SMTP is not configured. Add SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD and SMTP_FROM_EMAIL to backend/.env, then try again.',
+      `SMTP is not configured.${missing} Add SMTP_* values to backend/.env (see .env.example), then try again.`,
     );
     process.exitCode = 1;
     return;
