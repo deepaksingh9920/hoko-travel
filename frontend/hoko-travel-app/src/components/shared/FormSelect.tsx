@@ -22,6 +22,8 @@ interface FormSelectProps<T extends FieldValues> {
   onChanged?: (value: string) => void
   className?: string
   disabled?: boolean
+  'aria-invalid'?: boolean
+  'aria-describedby'?: string
 }
 
 export function FormSelect<T extends FieldValues>({
@@ -35,6 +37,7 @@ export function FormSelect<T extends FieldValues>({
   onChanged,
   className,
   disabled,
+  ...ariaProps
 }: FormSelectProps<T>) {
   return (
     <Controller
@@ -52,7 +55,13 @@ export function FormSelect<T extends FieldValues>({
               onChanged?.(raw)
             }}
           >
-            <SelectTrigger id={id} className={className ?? 'h-11 w-full'} disabled={disabled}>
+            <SelectTrigger
+              id={id}
+              className={className ?? 'h-11 w-full'}
+              disabled={disabled}
+              aria-invalid={ariaProps['aria-invalid']}
+              aria-describedby={ariaProps['aria-describedby']}
+            >
               <SelectValue placeholder={placeholder} />
             </SelectTrigger>
             <SelectContent>

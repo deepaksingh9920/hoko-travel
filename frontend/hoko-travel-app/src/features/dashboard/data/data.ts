@@ -17,8 +17,8 @@ export async function getDashboardView(signal?: AbortSignal): Promise<DashboardV
   return mapDashboardSummary(await api.getDashboardSummary({ signal }))
 }
 
-// Agency-local timezone (Indian travel businesses, GST states) — V1 fixed.
-// Business-tz date strings from the backend are parsed by components, never shifted.
+// Agency-local timezone (Indian travel businesses, GST states) — V1 fixed; business-tz date
+// strings from the backend are parsed by components, never shifted.
 const TZ = 'Asia/Kolkata'
 const DAY_MS = 86_400_000
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -127,12 +127,8 @@ export function mapDashboardSummary(summary: DashboardSummary, now: Date = new D
 
   const aging: AgingBucket[] = (summary.agingBuckets ?? []).map((b) => {
     const noun = b.count === 1 ? '1 invoice' : `${b.count} invoices`
-    const suffix =
-      b.label === 'CURRENT'
-        ? ' · not yet due'
-        : b.label === '60+ DAYS' && b.count <= 1
-          ? ' · write-off review'
-          : ''
+    const suffix = b.label === 'CURRENT' ? ' · not yet due'
+      : b.label === '60+ DAYS' && b.count <= 1 ? ' · write-off review' : ''
     return {
       id: `age-${b.label}`,
       label: b.label,

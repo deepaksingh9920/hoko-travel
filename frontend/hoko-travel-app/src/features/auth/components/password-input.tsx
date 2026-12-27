@@ -8,10 +8,12 @@ interface PasswordInputProps {
   placeholder: string
   autoComplete: string
   registration: UseFormRegisterReturn
+  'aria-invalid'?: boolean
+  'aria-describedby'?: string
 }
 
 /** Password field with a show/hide toggle; the label lives in the surrounding Field. */
-export function PasswordInput({ id, placeholder, autoComplete, registration }: PasswordInputProps) {
+export function PasswordInput({ id, placeholder, autoComplete, registration, ...ariaProps }: PasswordInputProps) {
   const [visible, setVisible] = useState(false)
   const label = visible ? 'Hide password' : 'Show password'
 
@@ -23,6 +25,8 @@ export function PasswordInput({ id, placeholder, autoComplete, registration }: P
         autoComplete={autoComplete}
         placeholder={placeholder}
         className="h-11 w-full pr-11"
+        aria-invalid={ariaProps['aria-invalid']}
+        aria-describedby={ariaProps['aria-describedby']}
         {...registration}
       />
       <button

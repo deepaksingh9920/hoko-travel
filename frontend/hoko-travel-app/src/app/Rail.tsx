@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils'
 const ACTIVE = 'bg-white/12 text-white'
 const IDLE = 'text-[var(--muted-dark)] hover:bg-white/10 hover:text-white'
 const ROW =
-  'relative flex h-12 w-full shrink-0 items-center rounded-xl transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70'
+  'relative flex h-12 w-full shrink-0 items-center rounded-xl transition-colors duration-200 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70'
 const SLOT = 'relative flex w-[50px] shrink-0 justify-center'
 
 function initials(name: string): string {
@@ -29,8 +29,8 @@ export function Rail({ badges }: { badges: NavBadges }) {
   // Labels keep natural width in both states; the nav's overflow-hidden clips them
   // while collapsed, and they fade in (delayed) as the sidebar extends to the right.
   const labelCls = cn(
-    'overflow-hidden whitespace-nowrap transition-opacity duration-200',
-    open ? 'opacity-100 delay-75' : 'opacity-0 delay-0',
+    'overflow-hidden whitespace-nowrap transition-opacity duration-200 motion-reduce:transition-none',
+    open ? 'opacity-100 delay-75 motion-reduce:delay-0' : 'opacity-0 delay-0',
   )
 
   return (
@@ -44,8 +44,8 @@ export function Rail({ badges }: { badges: NavBadges }) {
         onFocus={() => setOpen(true)}
         onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}
         className={cn(
-          'no-print fixed left-0 top-[14px] z-50 hidden h-[calc(100dvh-28px)] shrink-0 flex-col overflow-hidden rounded-[24px] border border-white/10 bg-[var(--surface-dark)] px-3 py-4 shadow-lg transition-[width] duration-200 ease-out min-[821px]:flex',
-          open ? 'w-64' : 'w-[74px]',
+          'no-print fixed left-0 top-[14px] z-50 hidden h-[calc(100dvh-28px)] shrink-0 flex-col overflow-hidden rounded-[24px] border border-white/10 bg-[var(--surface-dark)] px-3 py-4 shadow-lg transition-[width] duration-200 ease-out motion-reduce:transition-none min-[821px]:flex',
+          open ? 'w-64 shadow-2xl' : 'w-[74px]',
         )}
       >
         <NavLink
@@ -86,7 +86,7 @@ export function Rail({ badges }: { badges: NavBadges }) {
                         aria-hidden="true"
                         style={{ left: open ? 'calc(100% - 32px)' : '32px' }}
                         className={cn(
-                          'absolute top-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold text-white transition-[left] duration-200 ease-out',
+                          'absolute top-1 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-bold text-white transition-[left] duration-200 ease-out motion-reduce:transition-none',
                           badgeCls(item.to),
                         )}
                       >

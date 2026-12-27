@@ -142,7 +142,7 @@ describe('AuthPage', () => {
     renderAuth()
     expect(screen.getByText('Billing for Travel Agents')).toBeVisible()
     expect(screen.queryByText('Billing console')).toBeNull()
-    expect(screen.getByRole('heading', { name: /travel billing, made simple\./i })).toBeVisible()
+    expect(screen.getByText(/travel billing,/i)).toBeVisible()
     expect(screen.queryByText('Every rupee.')).toBeNull()
     expect(screen.queryByText('System ready')).toBeNull()
     expect(screen.queryByText('Counter slip')).toBeNull()

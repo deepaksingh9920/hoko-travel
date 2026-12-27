@@ -118,10 +118,10 @@ export function AuthPage() {
 
           <div className="max-w-xl lg:py-0">
             <p className="hidden font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-primary sm:block">For travel agencies</p>
-            <h2 className="font-display text-[1.75rem] font-bold leading-[0.95] tracking-tight text-balance sm:mt-3 sm:text-5xl xl:text-6xl">
+            <p className="font-display text-[1.75rem] font-bold leading-[0.95] tracking-tight text-balance sm:mt-3 sm:text-5xl xl:text-6xl">
               <span>Travel billing,</span>{' '}
               <span className="text-primary sm:block">made simple.</span>
-            </h2>
+            </p>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground sm:mt-4 sm:text-base">
               Bookings, invoices, and receipts in one counter.
             </p>

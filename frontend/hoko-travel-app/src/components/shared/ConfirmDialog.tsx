@@ -36,7 +36,7 @@ export function ConfirmDialog({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel className="rounded-xl border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive">Cancel</AlertDialogCancel>
+          <AlertDialogCancel className="rounded-xl">Cancel</AlertDialogCancel>
           <AlertDialogAction
             variant={destructive ? 'destructive' : 'default'}
             className="rounded-xl"

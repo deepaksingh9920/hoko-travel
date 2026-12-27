@@ -4,6 +4,7 @@ import { ArrowLeft, Plus, Search, X } from 'lucide-react'
 import { NAV_ITEMS } from '@/lib/nav-items'
 import { useSession } from '@/lib/session/session'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { ThemeTools } from './ThemeTools'
 
 function pageTitle(pathname: string): string {
@@ -81,7 +82,7 @@ export function TopBar() {
               aria-label={`Back to ${title}`}
               className="group inline-flex items-center gap-1.5 rounded-md font-display text-[22px] font-bold leading-tight tracking-tight focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-[640px]:text-[18px] lg:hidden"
             >
-              <ArrowLeft aria-hidden="true" className="size-5 shrink-0 transition-transform group-hover:-translate-x-0.5" />
+              <ArrowLeft aria-hidden="true" className="size-5 shrink-0 transition-transform motion-reduce:transition-none group-hover:-translate-x-0.5 motion-reduce:group-hover:translate-x-0" />
               {title}
             </Link>
             <p className="hidden font-display text-[22px] font-bold leading-tight tracking-tight lg:block">
@@ -147,13 +148,14 @@ export function TopBar() {
         <ThemeTools />
       </div>
 
-      {mobileSearchOpen && (
-        <div
-          role="dialog"
-          aria-label="Search"
-          className="fixed inset-0 z-50 flex flex-col bg-background min-[641px]:hidden"
-          onKeyDown={(e) => { if (e.key === 'Escape') setMobileSearchOpen(false) }}
+      <Dialog open={mobileSearchOpen} onOpenChange={setMobileSearchOpen}>
+        <DialogContent
+          showCloseButton={false}
+          aria-describedby={undefined}
+          className="fixed inset-0 top-0 left-0 z-50 flex h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none bg-background p-0 ring-0 min-[641px]:hidden"
         >
+          <DialogTitle className="sr-only">Search</DialogTitle>
+          <DialogDescription className="sr-only">Search clients, bookings, invoices and receipts.</DialogDescription>
           <form
             role="search"
             onSubmit={onSearch}
@@ -172,8 +174,8 @@ export function TopBar() {
               <X className="size-5" />
             </Button>
           </form>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </header>
   )
 }

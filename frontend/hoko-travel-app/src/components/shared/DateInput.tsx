@@ -12,6 +12,8 @@ interface DateInputProps {
   className?: string
   placeholder?: string
   disabled?: boolean
+  'aria-invalid'?: boolean
+  'aria-describedby'?: string
 }
 
 function progressive(digits: string): string {
@@ -26,10 +28,11 @@ function progressive(digits: string): string {
  * separators, bare DDMMYYYY is accepted, impossible dates are rejected inline.
  * Emits ISO yyyy-mm-dd via onChange only for complete valid dates ('' when cleared).
  */
-export function DateInput({ id, value, onChange, className, placeholder = 'DD/MM/YYYY', disabled }: DateInputProps) {
+export function DateInput({ id, value, onChange, className, placeholder = 'DD/MM/YYYY', disabled, ...ariaProps }: DateInputProps) {
   const [text, setText] = useState(() => formatDateIN(value))
   const [error, setError] = useState<string | null>(null)
   const pickerRef = useRef<HTMLInputElement>(null)
+  const errorId = id ? `${id}-format-error` : undefined
 
   useEffect(() => {
     if (parseDateIN(text) !== value) setText(formatDateIN(value))
@@ -66,7 +69,8 @@ export function DateInput({ id, value, onChange, className, placeholder = 'DD/MM
           placeholder={placeholder}
           value={text}
           disabled={disabled}
-          aria-invalid={error !== null || undefined}
+          aria-invalid={error !== null || ariaProps['aria-invalid'] || undefined}
+          aria-describedby={[ariaProps['aria-describedby'], error ? errorId : undefined].filter(Boolean).join(' ') || undefined}
           onChange={(e) => handleChange(e.target.value)}
           onBlur={() => {
             if (text && !parseDateIN(text) && !error) setError('Enter the full date as DD/MM/YYYY')
@@ -104,7 +108,7 @@ export function DateInput({ id, value, onChange, className, placeholder = 'DD/MM
         />
       </span>
       {error && (
-        <span role="alert" className="text-xs font-normal text-destructive">
+        <span id={errorId} role="alert" className="text-xs font-normal text-destructive">
           {error}
         </span>
       )}

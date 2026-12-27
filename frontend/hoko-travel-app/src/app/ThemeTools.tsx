@@ -30,7 +30,6 @@ export function ThemeTools({ forceSwatches = false }: { forceSwatches?: boolean 
             key={id}
             type="button"
             aria-label={LABELS[id]}
-            title={LABELS[id]}
             aria-pressed={accent === id}
             onClick={() => setAccent(id)}
             className="flex size-11 items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -49,9 +48,8 @@ export function ThemeTools({ forceSwatches = false }: { forceSwatches?: boolean 
       <button
         type="button"
         aria-label={toggleLabel}
-        title={toggleLabel}
         onClick={toggleTheme}
-        className="flex size-11 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm transition-[transform,background-color] duration-150 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] hover:bg-muted active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex size-11 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm transition-[transform,background-color] duration-150 [transition-timing-function:cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none hover:bg-muted active:scale-95 motion-reduce:active:scale-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         {theme === 'dark' ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
       </button>
