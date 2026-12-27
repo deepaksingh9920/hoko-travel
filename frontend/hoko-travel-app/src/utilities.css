@@ -23,4 +23,11 @@
 * { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .dash-in, .detail-in { animation: none; }
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-content"],
+  [data-slot="sheet-overlay"],
+  [data-slot="sheet-content"] {
+    animation: none !important;
+    transition: none !important;
+  }
 }

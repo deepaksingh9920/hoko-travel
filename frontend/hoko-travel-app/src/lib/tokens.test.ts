@@ -6,11 +6,8 @@ import { describe, expect, it } from 'vitest'
 const css = readFileSync(join(process.cwd(), 'src/index.css'), 'utf8')
 
 describe('design token contract (src/index.css)', () => {
-  it('loads Fontshare before Tailwind so the import is not dropped', () => {
-    const fontshare = css.indexOf('@import url(')
-    const tailwind = css.indexOf('@import "tailwindcss"')
-    expect(fontshare).toBeGreaterThanOrEqual(0)
-    expect(fontshare).toBeLessThan(tailwind)
+  it('keeps token CSS free of render-blocking font @imports', () => {
+    expect(css).not.toContain("@import url('https://api.fontshare.com")
   })
 
   it('defines primitive palette tokens', () => {
