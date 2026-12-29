@@ -39,7 +39,10 @@ function moneyTotals(invoices: InvoiceMoneyRow[]) {
   };
 }
 
-function optionalPaise(value: unknown, field: string): number | null | undefined {
+function optionalPaise(
+  value: unknown,
+  field: string,
+): number | null | undefined {
   if (value === undefined) return undefined;
   if (value === null || value === '') return null;
   if (typeof value !== 'number' || !Number.isInteger(value)) {
@@ -108,9 +111,7 @@ export class BookingsService {
           travelStart,
           travelEnd: travelEnd ?? null,
           notes: notes ?? null,
-          ...(amountChargedPaise !== undefined
-            ? { amountChargedPaise }
-            : {}),
+          ...(amountChargedPaise !== undefined ? { amountChargedPaise } : {}),
           ...(advanceReceivedPaise !== undefined
             ? { advanceReceivedPaise }
             : {}),
@@ -380,7 +381,9 @@ export class BookingsService {
       });
       if (!existing) throw new NotFoundException('Booking not found');
       if (existing.travelStart && existing.travelStart.getTime() < Date.now()) {
-        throw new BadRequestException('Past travel bookings cannot be deleted.');
+        throw new BadRequestException(
+          'Past travel bookings cannot be deleted.',
+        );
       }
       const deleted = await tx.booking.update({
         where: { id: existing.id },

@@ -1,7 +1,9 @@
-import { Link, Outlet } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Link, Outlet, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { api } from '@/lib/api'
+import { ApiError, api } from '@/lib/api'
 import { queryKeys } from '@/lib/query-keys'
 import { useSession } from '@/lib/session/session'
 import { BottomBar } from './BottomBar'
@@ -21,8 +23,29 @@ export function AppShell() {
     role,
     notice,
     clearNotice,
+    refreshMe,
     refreshSubscription,
   } = useSession()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const verifyHandled = useRef(false)
+
+  useEffect(() => {
+    const token = searchParams.get('verifyToken')
+    if (!token || verifyHandled.current) return
+    verifyHandled.current = true
+    const next = new URLSearchParams(searchParams)
+    next.delete('verifyToken')
+    setSearchParams(next, { replace: true })
+    api
+      .confirmEmailVerification(token)
+      .then(async () => {
+        await refreshMe()
+        toast.success('Email address verified.')
+      })
+      .catch((err: unknown) => {
+        toast.error(err instanceof ApiError ? err.message : 'Email verification failed.')
+      })
+  }, [searchParams, setSearchParams, refreshMe])
 
   const { data: summary } = useQuery({
     queryKey: queryKeys.dashboard,

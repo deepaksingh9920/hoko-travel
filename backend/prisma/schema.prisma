@@ -118,19 +118,21 @@ model Business {
 }
 
 model User {
-  id                         String    @id @default(uuid()) @db.Uuid
-  name                       String
-  email                      String    @unique
-  phone                      String?
-  passwordHash               String
-  emailVerifiedAt            DateTime?
-  emailVerificationTokenHash String?
-  emailVerificationExpiresAt DateTime?
-  passwordResetTokenHash     String?
-  passwordResetExpiresAt     DateTime?
-  lastLoginAt                DateTime?
-  createdAt                  DateTime  @default(now())
-  updatedAt                  DateTime  @updatedAt
+  id                           String    @id @default(uuid()) @db.Uuid
+  name                         String
+  email                        String    @unique
+  phone                        String?
+  passwordHash                 String
+  emailVerifiedAt              DateTime?
+  emailVerificationTokenHash   String?
+  emailVerificationOtpHash     String?
+  emailVerificationOtpAttempts Int       @default(0)
+  emailVerificationExpiresAt   DateTime?
+  passwordResetTokenHash       String?
+  passwordResetExpiresAt       DateTime?
+  lastLoginAt                  DateTime?
+  createdAt                    DateTime  @default(now())
+  updatedAt                    DateTime  @updatedAt
 
   memberships Membership[]
   sessions    UserSession[]

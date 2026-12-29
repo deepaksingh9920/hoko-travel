@@ -11,50 +11,59 @@ describe('DashboardService contract', () => {
 
   const tx = {
     business: {
-      findFirst: async () => ({ timezone: 'Asia/Kolkata', currency: 'INR' }),
+      findFirst: () =>
+        Promise.resolve({ timezone: 'Asia/Kolkata', currency: 'INR' }),
     },
     invoice: {
-      findMany: async () => [
-        {
-          id: 'inv1',
-          number: 'INV/2026-27/0001',
-          docType: 'TAX_INVOICE',
-          total: 5900000,
-          dueDate: future,
-          cancelledAt: null,
-          client: { id: 'c1', name: 'Rohan Mehta', phone: null },
-          booking: { id: 'b1', title: 'Dubai Family Holiday', travelStart: future },
-          paymentSchedules: [],
-          payments: [{ amount: 2500000 }],
-        },
-      ],
+      findMany: () =>
+        Promise.resolve([
+          {
+            id: 'inv1',
+            number: 'INV/2026-27/0001',
+            docType: 'TAX_INVOICE',
+            total: 5900000,
+            dueDate: future,
+            cancelledAt: null,
+            client: { id: 'c1', name: 'Rohan Mehta', phone: null },
+            booking: {
+              id: 'b1',
+              title: 'Dubai Family Holiday',
+              travelStart: future,
+            },
+            paymentSchedules: [],
+            payments: [{ amount: 2500000 }],
+          },
+        ]),
     },
     payment: {
-      aggregate: async () => ({ _sum: { amount: 2500000 } }),
-      count: async () => 1,
-      findMany: async () => [{ paymentDate: now, amount: 2500000 }],
+      aggregate: () => Promise.resolve({ _sum: { amount: 2500000 } }),
+      count: () => Promise.resolve(1),
+      findMany: () => Promise.resolve([{ paymentDate: now, amount: 2500000 }]),
     },
     booking: {
-      findMany: async (args: { where?: Record<string, unknown> }) =>
-        args.where?.travelStart
-          ? [
-              {
-                id: 'b1',
-                title: 'Dubai Family Holiday',
-                destination: 'Dubai, UAE',
-                travelStart: future,
-                travelEnd: future,
-                client: { id: 'c1', name: 'Rohan Mehta', phone: null },
-                _count: { travellers: 2 },
-                invoices: [],
-              },
-            ]
-          : [],
+      findMany: (args: { where?: Record<string, unknown> }) =>
+        Promise.resolve(
+          args.where?.travelStart
+            ? [
+                {
+                  id: 'b1',
+                  title: 'Dubai Family Holiday',
+                  destination: 'Dubai, UAE',
+                  travelStart: future,
+                  travelEnd: future,
+                  client: { id: 'c1', name: 'Rohan Mehta', phone: null },
+                  _count: { travellers: 2 },
+                  invoices: [],
+                },
+              ]
+            : [],
+        ),
     },
   };
 
   const prisma = {
-    runInTenantContext: async (_id: string, fn: (tx: typeof tx) => unknown) => fn(tx),
+    runInTenantContext: (_id: string, fn: (tx: typeof tx) => unknown) =>
+      Promise.resolve(fn(tx)),
   };
 
   it('returns every field the frontend contract requires', async () => {
@@ -87,7 +96,11 @@ describe('DashboardService contract', () => {
     expect(summary.receivedTodayPaise).toBe(2500000);
     expect(summary.receivedSeries14).toHaveLength(14);
     expect(summary.receivedSeries14[13].amountPaise).toBe(2500000);
-    expect(summary.agingBuckets[0]).toMatchObject({ label: 'CURRENT', count: 1, amountPaise: 3400000 });
+    expect(summary.agingBuckets[0]).toMatchObject({
+      label: 'CURRENT',
+      count: 1,
+      amountPaise: 3400000,
+    });
     expect(summary.upcomingDepartures[0]).toMatchObject({ travellerCount: 2 });
   });
 });

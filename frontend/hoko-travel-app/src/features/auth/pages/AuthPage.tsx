@@ -14,7 +14,7 @@ type Mode = 'login' | 'register' | 'verify' | 'forgot' | 'reset'
 const MODE_COPY: Record<Mode, { title: string; subtitle: string }> = {
   login: { title: 'Sign in', subtitle: 'Back to your counter — bookings, invoices, collections.' },
   register: { title: 'Set up your agency', subtitle: 'Create your account and start your 15-day free trial.' },
-  verify: { title: 'Verify your email', subtitle: 'Paste the token from your email to activate the account.' },
+  verify: { title: 'Verify your email', subtitle: 'Enter the 8-digit OTP or token from your email to activate the account.' },
   forgot: { title: 'Forgot your password?', subtitle: 'Enter your email and we will send you a reset link.' },
   reset: { title: 'Set a new password', subtitle: 'Choose a password you have not used before.' },
 }
@@ -45,16 +45,16 @@ export function AuthPage() {
   }
 
   const handleVerifyToken = useCallback(
-    async (token: string) => {
-      const res = await api.confirmEmailVerification(token)
+    async (input: string | { otp: string; email: string }) => {
+      const res = await api.confirmEmailVerification(input)
       if (user) await refreshMe()
       return `Email verified on ${new Date(res.emailVerifiedAt).toLocaleString('en-IN')}. You can sign in.`
     },
     [user, refreshMe],
   )
 
-  const onVerify = async (token: string) => {
-    const message = await handleVerifyToken(token)
+  const onVerify = async (input: string | { otp: string; email: string }) => {
+    const message = await handleVerifyToken(input)
     setInfo(message)
     setMode('login')
     setSearchParams({}, { replace: true })
@@ -92,7 +92,13 @@ export function AuthPage() {
     )
   }
 
-  if (user) return <Navigate to="/dashboard" replace />
+  if (user) {
+    const verifyToken = searchParams.get('verifyToken')
+    const target = verifyToken
+      ? `/dashboard?verifyToken=${encodeURIComponent(verifyToken)}`
+      : '/dashboard'
+    return <Navigate to={target} replace />
+  }
 
   const copy = MODE_COPY[mode]
 

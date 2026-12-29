@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import {
@@ -39,15 +43,14 @@ export class ClientsService {
           where: {
             businessId,
             deletedAt: null,
-            OR: [
-              ...(phone ? [{ phone }] : []),
-              ...(email ? [{ email }] : []),
-            ],
+            OR: [...(phone ? [{ phone }] : []), ...(email ? [{ email }] : [])],
           },
           select: { id: true, name: true },
         });
         if (existing) {
-          throw new ConflictException('A client with this email or phone already exists.');
+          throw new ConflictException(
+            'A client with this email or phone already exists.',
+          );
         }
       }
       const client = await tx.client.create({

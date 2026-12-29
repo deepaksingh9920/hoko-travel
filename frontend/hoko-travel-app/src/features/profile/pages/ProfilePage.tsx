@@ -25,6 +25,7 @@ export function ProfilePage() {
   const [error, setError] = useState<string | null>(null)
   const [token, setToken] = useState('')
   const [devToken, setDevToken] = useState<string | null>(null)
+  const [devOtp, setDevOtp] = useState<string | null>(null)
   const [confirmBusy, setConfirmBusy] = useState(false)
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<ProfileValues>({
@@ -48,6 +49,7 @@ export function ProfilePage() {
       const res = await api.requestEmailVerification()
       if (res.alreadyVerified) { toast.success('Email address already verified.'); await refreshMe(); return }
       setDevToken(res.devVerificationToken ?? null)
+      setDevOtp(res.devVerificationOtp ?? null)
       toast.success(res.note ?? 'Verification email sent.')
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'Could not send the verification email.')
@@ -55,11 +57,14 @@ export function ProfilePage() {
   }
 
   const confirmVerification = async () => {
-    if (!token.trim()) return
+    const trimmed = token.trim()
+    if (!trimmed) return
+    const digits = trimmed.replace(/[\s-]/g, '')
+    const code = /^[0-9]{8}$/.test(digits) ? digits : trimmed
     setConfirmBusy(true)
     try {
-      await api.confirmEmailVerification(token.trim())
-      await refreshMe(); setToken(''); setDevToken(null)
+      await api.confirmEmailVerification(code)
+      await refreshMe(); setToken(''); setDevToken(null); setDevOtp(null)
       toast.success('Email address verified.')
     } catch (err) {
       toast.error(err instanceof ApiError ? err.message : 'Could not verify your email.')
@@ -165,6 +170,7 @@ export function ProfilePage() {
             token={token}
             onTokenChange={setToken}
             devToken={devToken}
+            devOtp={devOtp}
             busy={confirmBusy}
             onSend={() => void sendVerification()}
             onConfirm={() => void confirmVerification()}

@@ -27,9 +27,23 @@ export const registerSchema = z
     }
   })
 
-export const verifySchema = z.object({
-  token: z.string().trim().min(1, 'Enter the verification token'),
-})
+export const verifySchema = z
+  .object({
+    email: z
+      .string()
+      .trim()
+      .refine((v) => v === '' || z.email().safeParse(v).success, 'Enter a valid email address'),
+    token: z.string().trim().min(1, 'Enter the 8-digit code or verification token'),
+  })
+  .superRefine((v, ctx) => {
+    if (/^[0-9]{8}$/.test(v.token.replace(/[\s-]/g, '')) && !v.email) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['email'],
+        message: 'Enter your account email to verify with an 8-digit OTP',
+      })
+    }
+  })
 
 export const forgotSchema = z.object({ email: emailField })
 

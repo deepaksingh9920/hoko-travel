@@ -65,14 +65,18 @@ export const authApi = {
       deliveryMode?: string;
       note?: string;
       devVerificationToken?: string;
+      devVerificationOtp?: string;
     }>('/auth/verify-email/request', { signal: options?.signal, method: 'POST' }),
 
-  confirmEmailVerification: (token: string, options?: ApiCallOptions) =>
+  confirmEmailVerification: (
+    input: string | { token?: string; otp?: string; email?: string },
+    options?: ApiCallOptions,
+  ) =>
     request<{ verified: boolean; emailVerifiedAt: string }>(
       '/auth/verify-email/confirm',
       { signal: options?.signal,
         method: 'POST',
-        body: JSON.stringify({ token }),
+        body: JSON.stringify(typeof input === 'string' ? { token: input } : input),
       },
     ),
 

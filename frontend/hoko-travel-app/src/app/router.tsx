@@ -1,4 +1,4 @@
-import { Navigate, createBrowserRouter } from 'react-router-dom'
+import { Navigate, createBrowserRouter, useLocation } from 'react-router-dom'
 import { AuthPage } from '@/features/auth/pages/AuthPage'
 import { LegalPage } from '@/features/auth/pages/LegalPage'
 import { BookingDetailPage } from '@/features/bookings/pages/BookingDetailPage'
@@ -28,6 +28,15 @@ function PlaceholderPage({ title, message }: { title: string; message: string })
   )
 }
 
+function IndexRedirect() {
+  const { search } = useLocation()
+  const verifyToken = new URLSearchParams(search).get('verifyToken')
+  const target = verifyToken
+    ? `/dashboard?verifyToken=${encodeURIComponent(verifyToken)}`
+    : '/dashboard'
+  return <Navigate to={target} replace />
+}
+
 export const router = createBrowserRouter([
   { path: '/login', element: <AuthPage /> },
   { path: '/privacy', element: <LegalPage kind="privacy" /> },
@@ -38,7 +47,7 @@ export const router = createBrowserRouter([
       {
         element: <AppShell />,
         children: [
-          { index: true, element: <Navigate to="/dashboard" replace /> },
+          { index: true, element: <IndexRedirect /> },
           { path: 'dashboard', element: <DashboardPage /> },
           {
             element: <RequireBusiness />,

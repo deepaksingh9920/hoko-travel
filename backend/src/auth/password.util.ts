@@ -1,6 +1,7 @@
 import {
   createHash,
   randomBytes,
+  randomInt,
   scryptSync,
   timingSafeEqual,
 } from 'node:crypto';
@@ -48,4 +49,28 @@ export function generateOpaqueToken(prefix = 'ht'): {
 
 export function hashOpaqueToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
+}
+
+export function generateNumericOtp(digits = 8): string {
+  return randomInt(0, 10 ** digits)
+    .toString()
+    .padStart(digits, '0');
+}
+
+export function hashEmailOtp(userId: string, otp: string): string {
+  return createHash('sha256')
+    .update(`email-otp:${userId}:${otp}`)
+    .digest('hex');
+}
+
+export function verifySha256Hash(
+  expectedHex: string,
+  candidateHex: string,
+): boolean {
+  const expected = Buffer.from(expectedHex, 'hex');
+  const candidate = Buffer.from(candidateHex, 'hex');
+  if (expected.length === 0 || expected.length !== candidate.length) {
+    return false;
+  }
+  return timingSafeEqual(expected, candidate);
 }

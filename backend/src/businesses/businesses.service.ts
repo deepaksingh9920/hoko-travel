@@ -202,12 +202,16 @@ export class BusinessesService {
       changedFields.push('email');
     }
     if (body.logo !== undefined) {
-      data.logo = optionalNullableString(body.logo, 'logo', { maxLength: 500000 }) ?? null;
+      data.logo =
+        optionalNullableString(body.logo, 'logo', { maxLength: 500000 }) ??
+        null;
       changedFields.push('logo');
     }
     if (body.qrCodeUrl !== undefined) {
       data.qrCodeUrl =
-        optionalNullableString(body.qrCodeUrl, 'qrCodeUrl', { maxLength: 2000 }) ?? null;
+        optionalNullableString(body.qrCodeUrl, 'qrCodeUrl', {
+          maxLength: 2000,
+        }) ?? null;
       changedFields.push('qrCodeUrl');
     }
     if (body.upiId !== undefined) {

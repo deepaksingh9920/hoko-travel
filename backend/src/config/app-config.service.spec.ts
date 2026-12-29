@@ -3,7 +3,8 @@
 const BASE_ENV = {
   NODE_ENV: 'test',
   PORT: '3000',
-  DATABASE_URL: 'postgresql://postgres:pw@localhost:5432/hoko_travel?schema=public',
+  DATABASE_URL:
+    'postgresql://postgres:pw@localhost:5432/hoko_travel?schema=public',
   CORS_ORIGIN: 'http://localhost:5173',
   FRONTEND_URL: 'http://localhost:5173',
 };

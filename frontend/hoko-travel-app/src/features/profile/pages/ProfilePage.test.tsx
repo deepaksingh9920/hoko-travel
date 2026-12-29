@@ -87,6 +87,17 @@ describe('ProfilePage', () => {
     await waitFor(() => expect(mocks.refreshMe).toHaveBeenCalled())
   })
 
+  it('confirms email verification using an 8-digit OTP code', async () => {
+    mocks.confirmEmailVerification.mockResolvedValue({
+      verified: true, emailVerifiedAt: '2026-12-14T00:00:00+05:30',
+    })
+    renderProfile()
+    fireEvent.change(screen.getByLabelText(/8-digit otp/i), { target: { value: '4829 1037' } })
+    fireEvent.click(screen.getByRole('button', { name: /confirm email/i }))
+    await waitFor(() => expect(mocks.confirmEmailVerification).toHaveBeenCalledWith('48291037'))
+    await waitFor(() => expect(mocks.refreshMe).toHaveBeenCalled())
+  })
+
   it('hides verification controls when already verified', async () => {
     setSession({
       user: {

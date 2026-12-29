@@ -12,6 +12,7 @@ interface VerificationEmailParams {
   to: string;
   name: string;
   token: string;
+  otp?: string;
   expiresAt: Date;
 }
 
@@ -73,28 +74,34 @@ export class MailService {
     const safeName = escapeHtml(params.name || 'there');
     const safeUrl = escapeHtml(verifyUrl);
     const safeToken = escapeHtml(params.token);
+    const safeOtp = params.otp ? escapeHtml(params.otp) : undefined;
     const expiresIn = formatExpiry(params.expiresAt);
 
-    const text = [
+    const textLines = [
       `Hi ${params.name || 'there'},`,
       '',
-      'Thanks for creating your Hoko Travel account. Confirm this email address to secure your workspace.',
+      'Thanks for creating your Hoko Travel account. Confirm this email address using either the link or the 8-digit code below.',
       '',
       `Verify your email: ${verifyUrl}`,
       '',
+      ...(params.otp
+        ? [`8-digit verification code (OTP): ${params.otp}`, '']
+        : []),
       `Or enter this verification token in the app: ${params.token}`,
       '',
-      `This link expires in ${expiresIn}.`,
+      `This code and link expire in ${expiresIn}.`,
       '',
       "If you didn't create this account, you can safely ignore this email.",
       '',
       'Hoko Travel',
-    ].join('\n');
+    ];
+    const text = textLines.join('\n');
 
     const html = buildVerificationHtml({
       name: safeName,
       verifyUrl: safeUrl,
       token: safeToken,
+      otp: safeOtp,
       expiresIn,
     });
 
@@ -297,6 +304,7 @@ function buildVerificationHtml(params: {
   name: string;
   verifyUrl: string;
   token: string;
+  otp?: string;
   expiresIn: string;
 }): string {
   return buildActionEmailHtml({
@@ -304,9 +312,10 @@ function buildVerificationHtml(params: {
     preheader: 'Verify your Hoko Travel email address.',
     name: params.name,
     intro:
-      'Thanks for creating your Hoko Travel account. Confirm this email address to secure your workspace and keep your agency details protected.',
+      'Thanks for creating your Hoko Travel account. Confirm this email address using the button below or enter the 8-digit verification code in the app.',
     actionLabel: 'Verify email address',
     actionUrl: params.verifyUrl,
+    otp: params.otp,
     token: params.token,
     expiresIn: params.expiresIn,
   });
@@ -319,9 +328,15 @@ function buildActionEmailHtml(params: {
   intro: string;
   actionLabel: string;
   actionUrl: string;
+  otp?: string;
   token: string;
   expiresIn: string;
 }): string {
+  const otpBlock = params.otp
+    ? `
+                <p style="margin:22px 0 0;font-size:13px;line-height:1.65;color:#5f5751;">8-digit verification code (OTP):</p>
+                <div style="margin-top:8px;padding:14px 16px;border:1px solid #e7e0d8;border-radius:10px;background:#fbf9f6;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:26px;font-weight:700;letter-spacing:0.22em;text-align:center;color:#211d19;">${params.otp}</div>`
+    : '';
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -352,7 +367,7 @@ function buildActionEmailHtml(params: {
                   </tr>
                 </table>
                 <p style="margin:18px 0 0;font-size:13px;line-height:1.65;color:#5f5751;">This link expires in ${params.expiresIn}. If the button does not work, copy this link into your browser:</p>
-                <p style="margin:8px 0 0;font-size:12px;line-height:1.6;word-break:break-all;color:#b84a1a;">${params.actionUrl}</p>
+                <p style="margin:8px 0 0;font-size:12px;line-height:1.6;word-break:break-all;color:#b84a1a;">${params.actionUrl}</p>${otpBlock}
                 <p style="margin:22px 0 0;font-size:13px;line-height:1.65;color:#5f5751;">Or enter this token in the app:</p>
                 <div style="margin-top:8px;padding:14px 16px;border:1px solid #e7e0d8;border-radius:10px;background:#fbf9f6;font-size:14px;font-weight:700;letter-spacing:0.08em;word-break:break-all;color:#211d19;">${params.token}</div>
                 <p style="margin:22px 0 0;font-size:12px;line-height:1.6;color:#8a7f76;">If you did not request this, you can safely ignore this email.</p>

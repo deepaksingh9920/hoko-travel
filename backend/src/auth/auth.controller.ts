@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Post,
@@ -71,7 +72,10 @@ export class AuthController {
 
   @Post('verify-email/confirm')
   @HttpCode(HttpStatus.OK)
-  confirmEmailVerification(@Body() body: unknown) {
-    return this.authService.confirmEmailVerification(body);
+  confirmEmailVerification(
+    @Body() body: unknown,
+    @Headers('authorization') authorizationHeader?: string,
+  ) {
+    return this.authService.confirmEmailVerification(body, authorizationHeader);
   }
 }

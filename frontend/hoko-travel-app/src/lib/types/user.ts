@@ -22,6 +22,7 @@ export interface AuthResponse {
     deliveryMode: string;
     note: string;
     devVerificationToken?: string;
+    devVerificationOtp?: string;
   };
 }
 

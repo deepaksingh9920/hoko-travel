@@ -5,6 +5,7 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { MembershipRole, SubscriptionStatus } from '@prisma/client';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
 import { AuthenticatedUser } from '../common/interfaces/auth-context.interface';
@@ -25,15 +26,20 @@ import { MailService } from '../mail/mail.service';
 import { SUBSCRIPTION_PLANS_CONFIG } from '../subscriptions/subscription-plans.config';
 import { AuthTokenVerifier } from './auth-provider.interface';
 import {
+  generateNumericOtp,
   generateOpaqueToken,
+  hashEmailOtp,
   hashOpaqueToken,
   hashPassword,
   verifyPassword,
+  verifySha256Hash,
 } from './password.util';
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const EMAIL_VERIFY_TTL_MS = 24 * 60 * 60 * 1000;
 const PASSWORD_RESET_TTL_MS = 60 * 60 * 1000;
+const MAX_EMAIL_OTP_ATTEMPTS = 5;
+const EMAIL_OTP_REGEX = /^[0-9]{8}$/;
 
 @Injectable()
 export class AuthService implements AuthTokenVerifier {
@@ -114,10 +120,13 @@ export class AuthService implements AuthTokenVerifier {
     }
 
     const passwordHash = hashPassword(password);
+    const userId = randomUUID();
     const { token: sessionToken, tokenHash: sessionTokenHash } =
       generateOpaqueToken('ht_sess');
     const { token: verifyToken, tokenHash: verifyTokenHash } =
       generateOpaqueToken('ht_verify');
+    const verifyOtp = generateNumericOtp(8);
+    const verifyOtpHash = hashEmailOtp(userId, verifyOtp);
     const now = new Date();
     const sessionExpiresAt = new Date(now.getTime() + SESSION_TTL_MS);
     const verifyExpiresAt = new Date(now.getTime() + EMAIL_VERIFY_TTL_MS);
@@ -128,11 +137,14 @@ export class AuthService implements AuthTokenVerifier {
     const result = await this.prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
         data: {
+          id: userId,
           name,
           email,
           phone: phone ?? null,
           passwordHash,
           emailVerificationTokenHash: verifyTokenHash,
+          emailVerificationOtpHash: verifyOtpHash,
+          emailVerificationOtpAttempts: 0,
           emailVerificationExpiresAt: verifyExpiresAt,
           lastLoginAt: now,
         },
@@ -214,6 +226,7 @@ export class AuthService implements AuthTokenVerifier {
       to: result.user.email,
       name: result.user.name,
       token: verifyToken,
+      otp: verifyOtp,
       expiresAt: verifyExpiresAt,
     });
 
@@ -229,7 +242,10 @@ export class AuthService implements AuthTokenVerifier {
         note: this.verificationDeliveryNote(emailSent, result.user.email),
         ...(this.config.isProduction
           ? {}
-          : { devVerificationToken: verifyToken }),
+          : {
+              devVerificationToken: verifyToken,
+              devVerificationOtp: verifyOtp,
+            }),
       },
     };
   }
@@ -458,12 +474,16 @@ export class AuthService implements AuthTokenVerifier {
     }
 
     const { token, tokenHash } = generateOpaqueToken('ht_verify');
+    const otp = generateNumericOtp(8);
+    const otpHash = hashEmailOtp(user.id, otp);
     const expiresAt = new Date(Date.now() + EMAIL_VERIFY_TTL_MS);
 
     await this.prisma.user.update({
       where: { id: user.id },
       data: {
         emailVerificationTokenHash: tokenHash,
+        emailVerificationOtpHash: otpHash,
+        emailVerificationOtpAttempts: 0,
         emailVerificationExpiresAt: expiresAt,
       },
     });
@@ -472,6 +492,7 @@ export class AuthService implements AuthTokenVerifier {
       to: user.email,
       name: user.name,
       token,
+      otp,
       expiresAt,
     });
 
@@ -480,13 +501,15 @@ export class AuthService implements AuthTokenVerifier {
       expiresAt,
       deliveryMode: emailSent ? 'email' : 'manual_pending_integration',
       note: this.verificationDeliveryNote(emailSent, user.email),
-      ...(this.config.isProduction ? {} : { devVerificationToken: token }),
+      ...(this.config.isProduction
+        ? {}
+        : { devVerificationToken: token, devVerificationOtp: otp }),
     };
   }
 
   private verificationDeliveryNote(sent: boolean, email: string): string {
     if (sent) {
-      return `We sent a verification link to ${email}. Check your inbox and spam folder.`;
+      return `We sent a verification link and 8-digit code to ${email}. Check your inbox and spam folder.`;
     }
     if (this.mail.isConfigured) {
       return 'We could not send the verification email right now. Please try again in a few minutes.';
@@ -580,14 +603,42 @@ export class AuthService implements AuthTokenVerifier {
     return { reset: true };
   }
 
-  async confirmEmailVerification(rawBody: unknown) {
+  async confirmEmailVerification(
+    rawBody: unknown,
+    authorizationHeader?: string,
+  ) {
     const body = requireObject(rawBody);
-    const token = requireString(body.token, 'token', {
-      minLength: 10,
+    const otpInput =
+      body.otp !== undefined
+        ? requireString(body.otp, 'otp', { minLength: 8, maxLength: 16 })
+        : null;
+
+    if (otpInput !== null) {
+      const otp = otpInput.replace(/[\s-]/g, '');
+      if (!EMAIL_OTP_REGEX.test(otp)) {
+        throw new BadRequestException('otp must be an 8-digit code');
+      }
+      return this.confirmEmailWithOtp(otp, body.email, authorizationHeader);
+    }
+
+    const rawToken = requireString(body.token, 'token', {
+      minLength: 8,
       maxLength: 256,
     });
-    const tokenHash = hashOpaqueToken(token);
+    const normalizedOtp = rawToken.replace(/[\s-]/g, '');
+    if (EMAIL_OTP_REGEX.test(normalizedOtp)) {
+      return this.confirmEmailWithOtp(
+        normalizedOtp,
+        body.email,
+        authorizationHeader,
+      );
+    }
 
+    if (rawToken.length < 10) {
+      throw new BadRequestException('token must be at least 10 character(s)');
+    }
+
+    const tokenHash = hashOpaqueToken(rawToken);
     const user = await this.prisma.user.findFirst({
       where: {
         emailVerificationTokenHash: tokenHash,
@@ -604,12 +655,96 @@ export class AuthService implements AuthTokenVerifier {
       );
     }
 
+    return this.markUserEmailVerified(user.id);
+  }
+
+  private async confirmEmailWithOtp(
+    otp: string,
+    rawEmail: unknown,
+    authorizationHeader?: string,
+  ) {
+    let user: {
+      id: string;
+      email: string;
+      emailVerificationOtpHash: string | null;
+      emailVerificationOtpAttempts: number;
+      emailVerificationExpiresAt: Date | null;
+    } | null = null;
+
+    if (rawEmail !== undefined && rawEmail !== null && rawEmail !== '') {
+      const email = requireEmail(rawEmail);
+      user = await this.prisma.user.findUnique({
+        where: { email },
+        select: {
+          id: true,
+          email: true,
+          emailVerificationOtpHash: true,
+          emailVerificationOtpAttempts: true,
+          emailVerificationExpiresAt: true,
+        },
+      });
+    } else if (authorizationHeader?.startsWith('Bearer ')) {
+      const bearer = authorizationHeader.slice(7).trim();
+      const authUser = bearer ? await this.verifyBearerToken(bearer) : null;
+      if (authUser) {
+        user = await this.prisma.user.findUnique({
+          where: { id: authUser.id },
+          select: {
+            id: true,
+            email: true,
+            emailVerificationOtpHash: true,
+            emailVerificationOtpAttempts: true,
+            emailVerificationExpiresAt: true,
+          },
+        });
+      }
+    } else {
+      throw new BadRequestException(
+        'Email address is required when verifying with an 8-digit code',
+      );
+    }
+
+    if (
+      !user ||
+      !user.emailVerificationOtpHash ||
+      !user.emailVerificationExpiresAt ||
+      user.emailVerificationExpiresAt.getTime() <= Date.now()
+    ) {
+      throw new BadRequestException(
+        'Invalid or expired email verification code',
+      );
+    }
+
+    const expectedHash = hashEmailOtp(user.id, otp);
+    if (!verifySha256Hash(user.emailVerificationOtpHash, expectedHash)) {
+      const nextAttempts = (user.emailVerificationOtpAttempts ?? 0) + 1;
+      const exhausted = nextAttempts >= MAX_EMAIL_OTP_ATTEMPTS;
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          emailVerificationOtpAttempts: nextAttempts,
+          ...(exhausted ? { emailVerificationOtpHash: null } : {}),
+        },
+      });
+      throw new BadRequestException(
+        exhausted
+          ? 'Too many invalid attempts. Request a new verification email.'
+          : 'Invalid or expired email verification code',
+      );
+    }
+
+    return this.markUserEmailVerified(user.id);
+  }
+
+  private async markUserEmailVerified(userId: string) {
     const now = new Date();
     await this.prisma.user.update({
-      where: { id: user.id },
+      where: { id: userId },
       data: {
         emailVerifiedAt: now,
         emailVerificationTokenHash: null,
+        emailVerificationOtpHash: null,
+        emailVerificationOtpAttempts: 0,
         emailVerificationExpiresAt: null,
       },
     });

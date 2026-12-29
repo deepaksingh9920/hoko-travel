@@ -26,8 +26,13 @@ function BootScreen() {
 /** Client-side route guards are UX navigation only; the server authorizes APIs. */
 export function RequireAuth() {
   const { booting, user } = useSession()
+  const { search } = useLocation()
   if (booting) return <BootScreen />
-  if (!user) return <Navigate to="/login" replace />
+  if (!user) {
+    const params = new URLSearchParams(search)
+    const carry = params.get('verifyToken') || params.get('resetToken') ? search : ''
+    return <Navigate to={`/login${carry}`} replace />
+  }
   return <Outlet />
 }
 

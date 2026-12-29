@@ -1,4 +1,4 @@
-﻿import { BookingsService } from './bookings.service';
+import { BookingsService } from './bookings.service';
 
 /**
  * Contract test (ADR D2): list/detail must carry the money totals the
@@ -19,24 +19,27 @@ describe('BookingsService money totals', () => {
 
   const tx = {
     booking: {
-      findMany: async () => [
-        {
+      findMany: () =>
+        Promise.resolve([
+          {
+            id: 'b1',
+            title: 'Dubai Family Holiday',
+            _count: { travellers: 1, services: 1, invoices: 2 },
+            invoices: [invoiceRow, cancelledRow],
+          },
+        ]),
+      count: () => Promise.resolve(1),
+      findFirst: () =>
+        Promise.resolve({
           id: 'b1',
           title: 'Dubai Family Holiday',
-          _count: { travellers: 1, services: 1, invoices: 2 },
           invoices: [invoiceRow, cancelledRow],
-        },
-      ],
-      count: async () => 1,
-      findFirst: async () => ({
-        id: 'b1',
-        title: 'Dubai Family Holiday',
-        invoices: [invoiceRow, cancelledRow],
-      }),
+        }),
     },
   };
   const prisma = {
-    runInTenantContext: async (_id: string, fn: (tx: typeof tx) => unknown) => fn(tx),
+    runInTenantContext: (_id: string, fn: (tx: typeof tx) => unknown) =>
+      Promise.resolve(fn(tx)),
   };
   const service = new BookingsService(prisma as never, {} as never);
 
@@ -66,16 +69,21 @@ describe('BookingsService money totals', () => {
 
   it('create: travel start date is mandatory', async () => {
     const createTx = {
-      client: { findFirst: async () => ({ id: 'c1', name: 'Client' }) },
-      booking: { create: async () => ({}) },
+      client: {
+        findFirst: () => Promise.resolve({ id: 'c1', name: 'Client' }),
+      },
+      booking: { create: () => Promise.resolve({}) },
     };
     const createPrisma = {
-      runInTenantContext: async (_id: string, fn: (tx: typeof createTx) => unknown) =>
-        fn(createTx),
+      runInTenantContext: (_id: string, fn: (tx: typeof createTx) => unknown) =>
+        Promise.resolve(fn(createTx)),
     };
-    const createService = new BookingsService(createPrisma as never, {
-      record: async () => undefined,
-    } as never);
+    const createService = new BookingsService(
+      createPrisma as never,
+      {
+        record: () => Promise.resolve(undefined),
+      } as never,
+    );
     await expect(
       createService.create('biz1', 'u1', {
         clientId: '11111111-1111-4111-8111-111111111111',
@@ -85,18 +93,28 @@ describe('BookingsService money totals', () => {
   });
 
   it('create: persists amount charged and advance received (review fix)', async () => {
-    let captured: any = null;
+    let captured: { data: Record<string, unknown> } | null = null;
     const createTx = {
-      client: { findFirst: async () => ({ id: 'c1', name: 'Client' }) },
-      booking: { create: async (args: any) => { captured = args; return { id: 'b-new', ...args.data }; } },
+      client: {
+        findFirst: () => Promise.resolve({ id: 'c1', name: 'Client' }),
+      },
+      booking: {
+        create: (args: { data: Record<string, unknown> }) => {
+          captured = args;
+          return Promise.resolve({ id: 'b-new', ...args.data });
+        },
+      },
     };
     const createPrisma = {
-      runInTenantContext: async (_id: string, fn: (tx: typeof createTx) => unknown) =>
-        fn(createTx),
+      runInTenantContext: (_id: string, fn: (tx: typeof createTx) => unknown) =>
+        Promise.resolve(fn(createTx)),
     };
-    const createService = new BookingsService(createPrisma as never, {
-      record: async () => undefined,
-    } as never);
+    const createService = new BookingsService(
+      createPrisma as never,
+      {
+        record: () => Promise.resolve(undefined),
+      } as never,
+    );
     await createService.create('biz1', 'u1', {
       clientId: '11111111-1111-4111-8111-111111111111',
       title: 'Singapore Family Trip',
@@ -104,7 +122,7 @@ describe('BookingsService money totals', () => {
       amountChargedPaise: 14500000,
       advanceReceivedPaise: 5000000,
     });
-    expect(captured.data).toMatchObject({
+    expect(captured?.data).toMatchObject({
       amountChargedPaise: 14500000,
       advanceReceivedPaise: 5000000,
     });
@@ -112,16 +130,21 @@ describe('BookingsService money totals', () => {
 
   it('create: rejects end date before start date (review fix)', async () => {
     const createTx = {
-      client: { findFirst: async () => ({ id: 'c1', name: 'Client' }) },
-      booking: { create: async () => ({}) },
+      client: {
+        findFirst: () => Promise.resolve({ id: 'c1', name: 'Client' }),
+      },
+      booking: { create: () => Promise.resolve({}) },
     };
     const createPrisma = {
-      runInTenantContext: async (_id: string, fn: (tx: typeof createTx) => unknown) =>
-        fn(createTx),
+      runInTenantContext: (_id: string, fn: (tx: typeof createTx) => unknown) =>
+        Promise.resolve(fn(createTx)),
     };
-    const createService = new BookingsService(createPrisma as never, {
-      record: async () => undefined,
-    } as never);
+    const createService = new BookingsService(
+      createPrisma as never,
+      {
+        record: () => Promise.resolve(undefined),
+      } as never,
+    );
     await expect(
       createService.create('biz1', 'u1', {
         clientId: '11111111-1111-4111-8111-111111111111',

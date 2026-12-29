@@ -141,21 +141,29 @@ export function RegisterForm() {
   )
 }
 
-export function VerifyForm({ onVerify }: { onVerify: (token: string) => Promise<void> }) {
+export function VerifyForm({
+  onVerify,
+}: {
+  onVerify: (input: string | { otp: string; email: string }) => Promise<void>
+}) {
   const [error, setError] = useState<string | null>(null)
   const {
     register,
+    watch,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<VerifyValues>({
     resolver: zodResolver(verifySchema),
-    defaultValues: { token: '' },
+    defaultValues: { email: '', token: '' },
   })
+
+  const isOtp = /^[0-9]{8}$/.test((watch('token') ?? '').replace(/[\s-]/g, ''))
 
   const onSubmit = async (v: VerifyValues) => {
     setError(null)
     try {
-      await onVerify(v.token)
+      const digits = v.token.replace(/[\s-]/g, '')
+      await onVerify(/^[0-9]{8}$/.test(digits) ? { otp: digits, email: v.email } : v.token)
     } catch (err) {
       setError(formError(err, 'Email verification failed.'))
     }
@@ -163,12 +171,17 @@ export function VerifyForm({ onVerify }: { onVerify: (token: string) => Promise<
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-3">
-      <Field label="Verification token *" htmlFor="verify-token" error={errors.token?.message}>
-        <Input id="verify-token" placeholder="Verification token" className={`h-11 w-full font-mono`} {...register('token')} />
+      <Field label="8-digit OTP or verification token *" htmlFor="verify-token" error={errors.token?.message}>
+        <Input id="verify-token" placeholder="8-digit code or verification token" className={`h-11 w-full font-mono`} {...register('token')} />
       </Field>
+      {isOtp && (
+        <Field label="Email address *" htmlFor="verify-email" error={errors.email?.message}>
+          <Input id="verify-email" type="email" autoComplete="email" placeholder="you@agency.com" className="h-11 w-full" {...register('email')} />
+        </Field>
+      )}
       <FormError message={error} />
       <Button type="submit" size="lg" disabled={isSubmitting} className="h-11 w-full rounded-xl">
-        Verify email token
+        Verify email
         <ArrowRight />
       </Button>
     </form>
